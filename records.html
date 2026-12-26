@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prisoner records · Andersonville</title>
+    <link rel="icon" href="./star.svg" />
+    <link rel="stylesheet" href="./src/records.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="./"><img src="./star.svg" width="22" height="22" alt="" /> Andersonville</a
+        ><a href="./">Return to the walk <span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
+    <main>
+      <p class="kicker">Camp Sumter, Georgia &nbsp; / &nbsp; 1864–1865</p>
+      <h1>Prisoner records</h1>
+      <p class="intro">
+        Search biographies, burial lists and the Wirz trial index. Enter names in either order. A grave number can lead to several names. Check the original pages before identifying anyone.
+      </p>
+      <form role="search">
+        <div class="scope">
+          <label for="scope">Search in</label>
+          <select id="scope" disabled>
+            <option value="all">All records</option>
+            <option value="sections">Ransom by section</option>
+            <option value="august">Ransom by August day</option>
+            <option value="walk">Profiles in the walk</option>
+            <option value="escape">NPS escape table</option>
+            <option value="trial">Wirz trial index</option>
+            <optgroup label="Evidence for August 17, 1864">
+              <option value="entry">Dated entries</option>
+              <option value="interval">Presence inferred</option>
+              <option value="detail">Hospital or work detail</option>
+              <option value="unknown">Date unresolved</option>
+              <option value="excluded">Outside the date</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="scope" id="sectionPicker" hidden>
+          <label for="section">1881 section</label>
+          <select id="section" disabled>
+            <option value="">Choose a section</option>
+          </select>
+        </div>
+        <div class="scope" id="dayPicker" hidden>
+          <label for="day">Printed date</label>
+          <select id="day"></select>
+        </div>
+        <label id="queryLabel" for="query">Name or grave number</label>
+        <div class="bar">
+          <input
+            type="search"
+            id="query"
+            placeholder="Surname or #3664"
+            maxlength="90"
+            autocomplete="off"
+          /><button id="search" disabled>Search</button>
+        </div>
+        <div class="examples">
+          Try <button type="button" data-term="Gibson">Gibson</button
+          ><button type="button" data-term="Baty">Baty</button
+          ><button type="button" data-term="#3664">#3664</button><button type="reset">Reset</button>
+        </div>
+      </form>
+      <p id="status" role="status">Loading the records…</p>
+      <div id="sources" role="group" aria-label="Jump to matching records"></div>
+      <div id="notice" hidden>
+        <p id="missing" role="status"></p>
+        <button type="button" id="retry">Retry missing lists</button>
+      </div>
+      <noscript>Enable JavaScript to search these records.</noscript>
+      <section id="profiles"></section>
+      <section id="trial"></section>
+      <section id="ransom"></section>
+      <section id="atwater"></section>
+      <footer>
+        <h2>Reading the sources</h2>
+        <p>
+          Biographies include survivors. Only records with dated or supporting interval evidence are
+          considered for the August 17 walk. Individual positions and appearances are reconstructed.
+        </p>
+        <p>
+          The
+          <a href="https://www.gutenberg.org/cache/epub/71609/pg71609-images.html#LIST_OF_THE_DEAD"
+            >1881 Ransom list</a
+          >
+          retains printed abbreviations and ditto marks. The
+          <a href="https://www.loc.gov/item/01003304/">1866 Atwater list</a> uses incomplete machine
+          transcription from the Library of Congress. Dates and names may be misread. Neither list can
+          establish who was inside the stockade on a specific day.
+        </p>
+        <a href="https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm"
+          >Request a lookup from the National Park Service ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="./src/records.js"></script>
+  </body>
+</html>

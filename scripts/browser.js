@@ -1,0 +1,481 @@
+import { people, present } from '../src/identity.js'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { mkdirSync } from 'node:fs'
+import assert from 'node:assert/strict'
+mkdirSync('.cache', { recursive: true })
+const server = await preview({ preview: { host: '127.0.0.1', port: 4213 } })
+const channel = process.argv[2] || 'chrome'
+const browser = await chromium.launch({ channel, headless: true })
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+page.setDefaultTimeout(45000)
+const failures = []
+page.on('pageerror', (e) => {
+  console.error(e)
+  failures.push(e.message)
+})
+page.on('console', (m) => {
+  if (['warning', 'error'].includes(m.type())) console.log(m.type(), m.text().slice(0, 1800))
+  if (m.type() === 'error') failures.push(m.text())
+})
+const snap = (name) => page.screenshot({ path: '.cache/' + channel + '-' + name + '.jpg', quality: 91 })
+const press = (key) => page.keyboard.press(key)
+try {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('camp-settings'))
+      localStorage.setItem('camp-settings', JSON.stringify({ quality: 'obsolete' }))
+    const Native = window.AudioContext
+    window.AudioContext = class extends Native {
+      constructor() {
+        super()
+        window.sound = this
+      }
+    }
+  })
+  await page.goto(server.resolvedUrls.local[0])
+  await page.evaluate(() => document.fonts.ready)
+  await snap('cover')
+  await page.locator('.date').press('Enter')
+  assert.equal(await page.innerText('#heading'), 'Why August 17?')
+  assert.ok(await page.isVisible('#evidence'))
+  const links = await page.locator('#evidence a').evaluateAll((nodes) => nodes.map((n) => n.href))
+  assert.equal(links.length, 4)
+  assert.ok(
+    links[0].endsWith('#page=4') &&
+      links[1].endsWith('#Page_92') &&
+      links[2].includes('2017650849') &&
+      links[3].endsWith('#page=3'),
+  )
+  await snap('evidence')
+  await press('Escape')
+  assert.equal(await page.locator('.date:focus').count(), 1)
+  await page.click('.mute')
+  assert.equal(await page.getAttribute('.mute', 'aria-label'), 'Enable audio')
+  await press('m')
+  assert.equal(await page.getAttribute('.mute', 'aria-label'), 'Mute audio')
+  await press('f')
+  await page.waitForFunction(() => !!document.fullscreenElement)
+  await press('f')
+  await page.waitForFunction(() => !document.fullscreenElement)
+  await page.click('[data-show=help]')
+  await press('Escape')
+  await page.click('[data-show=settings]')
+  assert.equal(await page.inputValue('#quality'), 'Auto')
+  assert.ok(await page.locator('#quality').evaluate((n) => n === document.activeElement))
+  await page.focus('#turn')
+  await press('ArrowRight')
+  assert.equal(await page.inputValue('#turn'), '75')
+  assert.equal(await page.getAttribute('#turn', 'aria-valuetext'), '75 degrees per second')
+  await snap('settings')
+  await press('ArrowLeft')
+  await page.check('#metrics')
+  await page.selectOption('#quality', process.argv[3] || 'Balanced')
+  await page.click('#done')
+  await page.click('#enter')
+  await page.waitForSelector('#walk')
+  await page.waitForFunction(() => document.querySelector('#stats').textContent.length)
+  await snap('scene')
+  console.log(
+    await page.evaluate(() => {
+      const gl = document.querySelector('canvas').getContext('webgl2')
+      return [
+        gl.getParameter(
+          gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL || gl.RENDERER,
+        ),
+        document.querySelector('#stats').textContent,
+        document.pointerLockElement?.id,
+      ]
+    }),
+  )
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const start = performance.now(),
+          times = (window.samples = [])
+        let previous = start
+        function next(now) {
+          times.push(now - previous)
+          previous = now
+          if (now - start < 3500) requestAnimationFrame(next)
+          else resolve()
+        }
+        requestAnimationFrame(next)
+      }),
+  )
+  console.log(
+    'timings',
+    await page.evaluate(() => {
+      const times = window.samples.slice(1).sort((a, b) => a - b)
+      return {
+        frames: times.length,
+        median: times[Math.floor(times.length / 2)],
+        p95: times[Math.floor(times.length * 0.95)],
+        stats: document.querySelector('#stats').textContent,
+      }
+    }),
+  )
+  const aim = async (movementX, movementY) =>
+    page.evaluate(
+      ([movementX, movementY]) => {
+        document.dispatchEvent(new MouseEvent('mousemove', { movementX, movementY }))
+      },
+      [movementX, movementY],
+    )
+  assert.equal(await page.evaluate(() => window.sound.state), 'running')
+  await aim(71, 39)
+  await page.waitForTimeout(480)
+  await snap('profile')
+  await page.waitForSelector('#identity', { timeout: 4000 })
+  assert.match(await page.innerText('#identity'), /Chadwick/)
+  await press('e')
+  await page.waitForSelector('#record')
+  assert.match(await page.innerText('#record'), /1831-08-22/)
+  await snap('record')
+  const target = page.locator('#record a[href*="records.html#profile="]')
+  assert.equal(await target.getAttribute('target'), '_blank')
+  const [biography] = await Promise.all([page.waitForEvent('popup'), target.click()])
+  await biography.waitForSelector('#profiles details[open]')
+  assert.equal(await biography.locator('#profiles summary').count(), 1)
+  assert.match(await biography.innerText('#profiles'), /Chadwick/)
+  assert.equal(await biography.inputValue('#query'), 'Ransom Augustus Chadwick')
+  await biography.reload()
+  await biography.waitForSelector('#profiles details[open]')
+  await biography.close()
+  await page.bringToFront()
+  assert.ok(await page.isVisible('#record'))
+  // Exercise an actual WebGL loss while reading, then while moving.
+  const lose = async () => {
+    const available = await page.evaluate(() => {
+      const ext = document
+        .querySelector('#scene')
+        .getContext('webgl2')
+        .getExtension('WEBGL_lose_context')
+      if (!ext) return false
+      window.restoreGL = () => ext.restoreContext()
+      ext.loseContext()
+      return true
+    })
+    assert.ok(available, 'WebGL test extension unavailable')
+    await page.waitForSelector('#recovery[open]')
+    await press('Escape')
+    assert.ok(await page.isVisible('#recovery'))
+    await page.evaluate(() => window.restoreGL())
+    await page.waitForSelector('#recovery', { state: 'hidden' })
+  }
+  await lose()
+  assert.match(await page.innerText('#record'), /1831-08-22/)
+  const w = await page.locator('#scene').evaluate((el) => el.width)
+  await page.setViewportSize({ width: 1152, height: 648 })
+  await page.waitForFunction((old) => document.querySelector('#scene').width < old, w)
+  await snap('restored')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.click('#done')
+  await page.waitForTimeout(1250)
+  if (!(await page.evaluate(() => !!document.pointerLockElement))) {
+    await page.mouse.move(400, 300)
+    await page.mouse.down()
+  }
+  await aim(-71, -39)
+  await page.waitForSelector('#identity', { state: 'hidden', timeout: 3500 })
+  await page.keyboard.down('w')
+  await page.waitForTimeout(900)
+  await page.keyboard.up('w')
+  await page.waitForTimeout(350)
+  await snap('near')
+  await lose()
+  assert.ok(await page.isVisible('#paused'))
+  assert.equal(await page.evaluate(() => !!document.pointerLockElement), false)
+  await page.click('#done')
+  await page.waitForFunction(() => document.pointerLockElement?.id === 'scene')
+  await press('p')
+  await page.waitForSelector('#paused')
+  await page.click('#paused [data-show=evidence]')
+  await page.waitForSelector('#evidence')
+  await press('Escape')
+  await page.waitForSelector('#paused [data-show=evidence]:focus')
+  await page.click('#paused [data-show=plan]')
+  await page.waitForSelector('#plan [data-marker]')
+  assert.ok(await page.locator('#heading').evaluate((n) => n === document.activeElement))
+  assert.match(await page.innerText('#bearing'), /180° from north/)
+  await snap('plan')
+  assert.match(await page.innerText('#distance'), /180° from north/)
+  const marker = await page.getAttribute('[data-marker]', 'transform')
+  for (const label of [
+    'Providence Spring',
+    'North gate',
+    'South gate',
+    'Nearest deadline rail',
+    'Nearest guard post',
+  ]) {
+    await page.selectOption('#place', { label })
+    assert.ok((await page.innerText('#account')).length > 40)
+    assert.match(await page.getAttribute('#plan a', 'href'), /^https:\/\//)
+    assert.equal(await page.getAttribute('[data-marker]', 'transform'), marker)
+  }
+  await page.selectOption('#place', { label: 'Providence Spring' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.ok(await page.locator('#plan').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  await snap('plan-phone')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.focus('#place')
+  await press('ArrowDown')
+  assert.match(await page.innerText('#estimate'), /northern approach/)
+  await page.click('#done')
+  await page.waitForSelector('#paused')
+  assert.ok(await page.locator('#paused [data-show=plan]').evaluate((n) => n === document.activeElement))
+  await page.click('#paused [data-show=settings]')
+  assert.equal(await page.inputValue('#turn'), '74')
+  await page.selectOption('#quality', 'Auto')
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('camp-settings')).quality),
+    'Auto',
+  )
+  await page.selectOption('#quality', 'Low')
+  await page.check('#reduce')
+  await page.click('#done')
+  await page.waitForSelector('#paused')
+  await page.click('#done')
+  await page.keyboard.down('ArrowRight')
+  await page.waitForTimeout(740)
+  await page.keyboard.up('ArrowRight')
+  await snap('wall')
+  await press('p')
+  await page.click('#leave')
+  await page.waitForSelector('#cover')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await snap('phone')
+  await page.click('.recordsLink')
+  await page.waitForSelector('#profiles summary')
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('10,707'))
+  assert.equal(await page.locator('#profiles summary').count(), people.length)
+  await page.selectOption('#scope', 'trial')
+  assert.equal(await page.locator('#trial li').count(), 25)
+  await page.getByRole('button', { name: /Show 25 more from Wirz trial/ }).press('Enter')
+  assert.equal(await page.locator('#trial li').count(), 50)
+  assert.ok(await page.locator('#trial li:nth-child(26):focus').count())
+  assert.equal(await page.locator('#sources button').count(), 0)
+  assert.equal(await page.locator('#profiles summary').count(), 0)
+  await page.getByRole('button', { name: '233', exact: true }).click()
+  assert.equal(await page.inputValue('#query'), '233')
+  await page.reload()
+  await page.waitForSelector('#trial li')
+  assert.equal(await page.inputValue('#scope'), 'trial')
+  assert.equal(await page.locator('#trial li').count(), 2)
+  assert.equal(await page.locator('#trial li a[href$="#page=271"]').count(), 1)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  await snap('trial')
+  await page.fill('#query', 'Charles Smith')
+  await press('Enter')
+  assert.match(await page.innerText('#trial'), /36-371/)
+  assert.equal(await page.locator('#trial li a[href$="#page=407"]').count(), 1)
+  await page.click('[type=reset]')
+  assert.equal(await page.locator('#trial li').count(), 0)
+  assert.equal(await page.inputValue('#scope'), 'all')
+  await page.selectOption('#scope', 'sections')
+  await page.selectOption('#section', 'UNITED STATES NAVY')
+  assert.match(await page.innerText('#status'), /99 of 99/)
+  await snap('navy')
+  await page.locator('#ransom li button').first().click()
+  assert.equal(await page.inputValue('#scope'), 'all')
+  await page.goBack()
+  await page.waitForFunction(() => document.querySelector('#scope').value === 'sections')
+  await page.reload()
+  await page.waitForSelector('#ransom li')
+  assert.equal(await page.inputValue('#section'), 'UNITED STATES NAVY')
+  assert.equal(await page.locator('#ransom li').count(), 25)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  await page.selectOption('#scope', 'walk')
+  assert.equal(await page.locator('#profiles summary').count(), present.length)
+  await page.fill('#query', 'Thomas Hall')
+  await press('Enter')
+  await page.click('#profiles summary')
+  assert.match(await page.innerText('#profiles'), /1864-03-02/)
+  assert.match(await page.innerText('#profiles'), /1864-09-08/)
+  await page.click('#profiles .profileLink')
+  await page.waitForFunction(
+    () => location.hash === '#profile=hall-t' && document.querySelector('#scope').value === 'all',
+  )
+  await page.goBack()
+  await page.waitForFunction(() => document.querySelector('#scope').value === 'walk')
+  assert.equal(await page.inputValue('#query'), 'Thomas Hall')
+  await page.fill('#query', 'Hawkins, Isaac')
+  await press('Enter')
+  assert.equal(await page.locator('#profiles summary').count(), 0)
+  await page.selectOption('#scope', 'detail')
+  assert.equal(await page.locator('#profiles summary').count(), 1)
+  assert.match(await page.innerText('#profiles'), /Isaac S. Hawkins/)
+  await page.click('#profiles summary')
+  assert.match(await page.innerText('#profiles'), /cemetery work/)
+  await page.fill('#query', 'Henry Lull')
+  await page.selectOption('#scope', 'walk')
+  assert.match(await page.innerText('#profiles'), /Henry C. Lull/)
+  assert.equal(await page.locator('#ransom li').count(), 0)
+  await snap('walk-profiles')
+  await page.fill('#query', '')
+  await page.selectOption('#scope', 'entry')
+  assert.equal(await page.locator('#profiles summary').count(), 2)
+  await page.selectOption('#scope', 'detail')
+  await page.fill('#query', 'Lewis Dyer')
+  await press('Enter')
+  await page.click('#profiles summary')
+  assert.match(await page.innerText('#profiles'), /February|1865-02-02/)
+  assert.match(await page.innerText('#profiles'), /12th USCT/)
+  assert.equal(await page.locator('#profiles a[href$="#page=446"]').count(), 1)
+  await page.fill('#query', 'Mardix')
+  await press('Enter')
+  assert.equal(await page.locator('#profiles summary').count(), 1)
+  assert.match(await page.innerText('#profiles summary'), /Frank Maddox/)
+  assert.match(await page.innerText('#profiles summary small'), /Frank Mardix/)
+  await page.click('#profiles summary')
+  assert.match(
+    await page.getByRole('link', { name: /Name in source · Frank Mardix/ }).getAttribute('href'),
+    /#page=42$/,
+  )
+  await snap('variant')
+  await page.fill('#query', 'Kellogg')
+  await press('Enter')
+  await page.reload()
+  await page.waitForSelector('#profiles summary')
+  assert.equal(await page.inputValue('#scope'), 'detail')
+  assert.equal(await page.locator('#profiles summary').count(), 1)
+  assert.match(await page.innerText('#profiles'), /Edward S. Kellogg/)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  await snap('hospital')
+  await page.selectOption('#scope', 'interval')
+  assert.equal(await page.locator('#profiles summary').count(), 2)
+  await page.goBack()
+  await page.waitForFunction(() => document.querySelector('#scope').value === 'detail')
+  await page.fill('#query', '')
+  await page.selectOption('#scope', 'escape')
+  assert.equal(await page.locator('#profiles summary').count(), 32)
+  await page.selectOption('#scope', 'august')
+  assert.match(
+    await page.innerText('#status'),
+    /110 register entries marked Aug 17 · 104 with no year mark/,
+  )
+  await page.selectOption('#day', '15')
+  await page.reload()
+  await page.waitForSelector('#ransom li')
+  assert.match(await page.innerText('#status'), /122 register entries marked Aug 15/)
+  await page.selectOption('#day', '17')
+  await page.fill('#query', 'Frisbie')
+  await press('Enter')
+  assert.match(await page.innerText('#ransom'), /Year blank/)
+  assert.match(await page.getAttribute('#ransom li a[target]', 'href'), /#Page_194$/)
+  await page.click('#ransom li button')
+  await page.waitForSelector('#dayPicker', { state: 'hidden' })
+  assert.equal(await page.inputValue('#query'), '#5913')
+  await page.goBack()
+  await page.waitForSelector('#dayPicker')
+  assert.equal(await page.inputValue('#day'), '17')
+  assert.equal(await page.inputValue('#query'), 'Frisbie')
+  await snap('august')
+  await page.fill('#query', 'Everett')
+  await page.selectOption('#day', '30')
+  await page.click('a[href="#row=12291"]')
+  await page.waitForSelector('#ransom [aria-current]:focus')
+  await page.reload()
+  await page.waitForSelector('#ransom [aria-current]:focus')
+  assert.equal(await page.locator('#ransom li').count(), 5)
+  assert.match(await page.innerText('#ransom [aria-current]'), /Grave unknown/)
+  assert.match(await page.getAttribute('#ransom [aria-current] a', 'href'), /#Page_285$/)
+  await snap('register-row')
+  await page.goBack()
+  await page.waitForSelector('#dayPicker')
+  assert.equal(await page.inputValue('#day'), '30')
+  await page.fill('#query', '')
+  await page.selectOption('#scope', 'escape')
+  await page.fill('#query', 'Head Adam')
+  await press('Enter')
+  await page.click('#profiles summary')
+  assert.match(await page.innerText('#profiles'), /Outside the date/)
+  assert.match(await page.innerText('#profiles'), /Departed 1864-07-12/)
+  assert.match(await page.innerText('#profiles'), /August 24, 1864/)
+  assert.match(await page.getAttribute('#profiles a', 'href'), /escapefromandersonville.htm$/)
+  await page.click('[data-term="Gibson"]')
+  assert.equal(await page.locator('#profiles summary').count(), 2)
+  await page.locator('#profiles summary').first().click()
+  await snap('records-phone')
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  await page.fill('#query', 'John Baty')
+  await press('Enter')
+  assert.match(await page.innerText('#ransom'), /Baty John/)
+  await page.fill('#query', '#3664')
+  await press('Enter')
+  assert.match(await page.innerText('#ransom'), /Baty John/)
+  assert.match(await page.innerText('#status'), /1 Ransom entry · 1 Atwater reading/)
+  assert.match(await page.getAttribute('#atwater li a', 'href'), /sp=17$/)
+  await page.setViewportSize({ width: 1280, height: 870 })
+  await snap('register')
+  assert.match(page.url(), /#q=%233664$/)
+  await page.goBack()
+  await page.waitForFunction(() => document.querySelector('#query').value === 'John Baty')
+  await page.goForward()
+  await page.waitForFunction(() => document.querySelector('#query').value === '#3664')
+  assert.match(await page.innerText('#status'), /1 Ransom entry/)
+  await page.fill('#query', 'Smith')
+  await press('Enter')
+  assert.equal(await page.locator('#ransom li').count(), 25)
+  const smithUrl = page.url()
+  for (const id of ['atwater', 'ransom']) {
+    await page.locator('#sources [aria-controls=' + id + ']').press('Enter', { timeout: 5000 })
+    assert.equal(await page.locator('#' + id + ' h2:focus').count(), 1)
+    assert.equal(page.url(), smithUrl)
+  }
+  await page.click('#ransom > button')
+  assert.equal(await page.locator('#ransom li').count(), 50)
+  const reading = page.locator('#ransom li').nth(32).locator('button')
+  const grave = await reading.innerText()
+  await reading.press('Enter')
+  assert.match(await page.inputValue('#query'), /^#\d+/)
+  assert.equal(await page.inputValue('#query'), grave)
+  await page.goBack()
+  await page.waitForSelector('#ransom li:nth-child(33) button:focus', { timeout: 5000 })
+  assert.equal(page.url(), smithUrl)
+  assert.equal(await page.locator('#ransom li').count(), 50)
+  assert.equal(await reading.innerText(), grave)
+  await page.goForward()
+  await page.waitForFunction((grave) => document.querySelector('#query').value === grave, grave)
+  await page.fill('#query', '#abc')
+  await press('Enter')
+  assert.equal(await page.locator('#sources button').count(), 0)
+  assert.match(await page.innerText('#status'), /Use a surname/)
+  await page.click('[type=reset]')
+  assert.ok((await page.locator('#profiles summary').count()) > 10)
+  // A partial data transfer cannot turn a missing list into zero matches.
+  const partial = '**/assets/atwater-*.tsv'
+  await page.route(partial, (route) => route.fulfill({ status: 200, body: 'scan\\tline\\n17\\t1' }))
+  await page.reload()
+  await page.waitForSelector('#retry')
+  assert.equal(await page.locator('#profiles summary').count(), people.length)
+  await page.fill('#query', '#3664')
+  await press('Enter')
+  assert.match(await page.innerText('#ransom'), /Baty John/)
+  assert.match(await page.innerText('#status'), /Atwater unavailable/)
+  await page.unroute(partial)
+  await page.click('#retry')
+  await page.waitForSelector('#atwater li')
+  assert.ok(await page.isHidden('#notice'))
+  assert.equal(await page.inputValue('#query'), '#3664')
+  await page.click('nav a:last-child')
+  await page.waitForSelector('#cover')
+  assert.deepEqual(failures, [])
+} catch (error) {
+  console.error(
+    'Browser state',
+    await page
+      .evaluate(() => ({
+        dialog: document.querySelector('dialog[open]')?.id,
+        active: document.activeElement?.id,
+        hidden: document.hidden,
+        quality: document.querySelector('#quality')?.value,
+        recovery: document.querySelector('#recovery[open]')?.innerText,
+      }))
+      .catch(() => null),
+  )
+  await snap('failure').catch(() => {})
+  throw error
+} finally {
+  await browser.close()
+  server.httpServer.close()
+}

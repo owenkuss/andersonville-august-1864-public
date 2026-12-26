@@ -1,0 +1,5 @@
+* text=auto
+*.tsv text eol=lf -whitespace
+*.js text eol=lf
+*.jpg binary
+*.cmd text eol=crlf

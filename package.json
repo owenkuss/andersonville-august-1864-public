@@ -1,0 +1,24 @@
+{
+  "name": "andersonville-august-1864",
+  "private": true,
+  "version": "0.110.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node scripts/data.js && vite build --base=./",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test",
+    "smoke": "node scripts/browser.js",
+    "bench": "node scripts/benchmark.js"
+  },
+  "dependencies": {
+    "@fontsource/eb-garamond": "^5.2.0",
+    "@fontsource/source-sans-3": "^5.2.0",
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.58.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.0.0"
+  }
+}

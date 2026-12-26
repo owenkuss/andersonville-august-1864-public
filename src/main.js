@@ -1,0 +1,440 @@
+import { Walking } from './walking.js'
+import { KeyboardLook } from './keyboard.js'
+import { plan, heading } from './plan.js'
+import { updateLandmark } from './landmarks.js'
+import { START, branch, clamp } from './world.js'
+import { age, sources } from './identity.js'
+import { Soundscape } from './audio.js'
+
+const $ = (id) => document.getElementById(id)
+const canvas = $('scene'),
+  panel = $('panel'),
+  body = $('walk'),
+  audio = new Soundscape()
+const pos = { ...START },
+  walking = new Walking(),
+  keyboard = new KeyboardLook()
+let lossCount = 0
+let sim,
+  active = false,
+  running = false,
+  drag = false,
+  focused,
+  elapsed = 0
+let last = 0,
+  frames = 0,
+  measure = 0,
+  lookAt = 0,
+  lockSeen = false,
+  muted = false,
+  view = ''
+const fields = ['quality', 'sensitivity', 'turn', 'volume', 'reduce', 'metrics']
+$('reduce').checked = matchMedia('(prefers-reduced-motion: reduce)').matches
+try {
+  const prefs = JSON.parse(localStorage.getItem('camp-settings')) || {}
+  for (const key of fields)
+    if (key in prefs) $(key)[$(key).type === 'checkbox' ? 'checked' : 'value'] = prefs[key]
+  if ($('quality').selectedIndex < 0) $('quality').value = 'Auto'
+  muted = !!prefs.muted
+} catch {}
+function volume() {
+  audio.gain(running && !muted ? +$('volume').value / 100 : 0)
+  const off = muted || +$('volume').value === 0
+  const btn = document.querySelector('.mute')
+  btn.title = off ? 'Enable audio' : 'Mute audio'
+  btn.setAttribute('aria-label', btn.title)
+  btn.querySelector('use').setAttribute('href', off ? '#silent' : '#sound')
+}
+function save() {
+  volume()
+  $('turnValue').textContent = $('turn').value + '°/s'
+  $('turn').setAttribute('aria-valuetext', $('turn').value + ' degrees per second')
+  $('stats').hidden = !$('metrics').checked
+  const prefs = { muted }
+  for (const key of fields) prefs[key] = $(key).type === 'checkbox' ? $(key).checked : $(key).value
+  try {
+    localStorage.setItem('camp-settings', JSON.stringify(prefs))
+  } catch {}
+}
+function mute() {
+  if (+$('volume').value === 0) {
+    $('volume').value = 45
+    muted = false
+  } else muted = !muted
+  save()
+}
+for (const key of fields)
+  $(key).oninput = () => {
+    if (key === 'volume') muted = false
+    if (key === 'quality' && sim) {
+      sim.setQuality($('quality').selectedIndex)
+      if (active && !running) sim.draw(pos, elapsed, walking.bob)
+    }
+    save()
+  }
+save()
+
+async function fullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    ;(active ? $('hint') : $('status')).textContent = 'Fullscreen unavailable. Try F11.'
+  }
+}
+document.querySelectorAll('.fs').forEach((b) => (b.onclick = fullscreen))
+document.querySelector('.mute').onclick = mute
+
+function identify(p) {
+  if (p === focused) return
+  focused = p
+  const tag = $('identity')
+  tag.hidden = !p
+  if (!p) return
+  const profile = p.profile
+  const title = document.createElement('h3'),
+    summary = document.createElement('div'),
+    details = document.createElement('small')
+  title.textContent = profile?.name || 'Unidentified prisoner'
+  if (profile)
+    summary.textContent = [
+      profile.rank,
+      age(profile) && 'Age ' + age(profile),
+      profile.regiment,
+      profile.company && 'Co. ' + profile.company,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  details.textContent = profile
+    ? (profile.basis === 'entry' ? 'Diary entry' : 'Presence inferred') +
+      ' · Reconstructed appearance · E to inspect'
+    : 'Reconstructed figure · E for details'
+  tag.replaceChildren(title, summary, details)
+}
+function inspect() {
+  const p = focused?.profile,
+    record = $('record')
+  record.replaceChildren()
+  if (!p) {
+    record.innerHTML =
+      '<p>This figure represents someone among the thousands held here. No individual record has been assigned. Name, age, unit, capture and outcome are unknown.</p>'
+  } else {
+    const list = document.createElement('dl')
+    for (const [label, value] of Object.entries({
+      Age: age(p),
+      Born: p.birth,
+      Rank: p.rank,
+      Regiment: p.regiment,
+      Company: p.company,
+      'State of service': p.state,
+      Captured: p.capture,
+      Location: p.location,
+      Arrived: p.arrival,
+      Departed: p.departure,
+    })) {
+      const dt = document.createElement('dt'),
+        dd = document.createElement('dd')
+      dt.textContent = label
+      dd.textContent = value ?? 'Unknown'
+      list.append(dt, dd)
+    }
+    record.append(list)
+    for (const text of [
+      p.outcome,
+      (p.basis === 'entry' ? 'Dated entry. ' : 'Presence inferred. ') + p.note,
+    ]) {
+      const para = document.createElement('p')
+      para.textContent = text
+      record.append(para)
+    }
+    for (const id of p.sources) {
+      const a = document.createElement('a')
+      a.textContent = sources[id][0]
+      a.href = sources[id][1]
+      a.target = '_blank'
+      a.rel = 'noopener noreferrer'
+      record.append(a)
+    }
+  }
+  const note = document.createElement('p')
+  note.textContent =
+    'Appearance, location and activity are reconstructed. No verified likeness is implied.'
+  record.append(note)
+  if (p) {
+    const link = document.createElement('a')
+    link.href = './records.html#profile=' + encodeURIComponent(p.id)
+    link.textContent = 'Open biography in Prisoner records ↗'
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    record.append(link)
+  }
+  show('record', p?.name || 'Unidentified prisoner')
+}
+function stop() {
+  running = false
+  walking.clear()
+  keyboard.clear()
+  drag = false
+  volume()
+  if (document.pointerLockElement) document.exitPointerLock()
+  lockSeen = false
+}
+for (const a of document.querySelectorAll('#evidence [data-source]'))
+  a.href = sources[a.dataset.source][1]
+function show(id, title) {
+  stop()
+  view = id
+  for (const key of ['settings', 'help', 'paused', 'record', 'plan', 'evidence'])
+    $(key).hidden = key !== id
+  if (id === 'plan') {
+    plan($('plan').querySelector('svg'), pos)
+    updateLandmark($('plan'), pos)
+    const offset = pos.z - branch(pos.x)
+    const creek =
+      Math.abs(offset) < 0.5
+        ? 'At the creek'
+        : Math.round(Math.abs(offset)) + ' m ' + (offset < 0 ? 'north' : 'south') + ' of the creek'
+    $('bearing').textContent = 'Facing ' + heading(pos.yaw) + '° from north · ' + creek
+  }
+  $('heading').textContent =
+    title ||
+    {
+      settings: 'Settings',
+      help: 'Controls',
+      paused: 'Walk paused',
+      plan: 'Stockade plan',
+      evidence: 'Why August 17?',
+    }[id]
+  $('done').textContent = id === 'paused' || id === 'record' ? 'Resume walk' : active ? 'Back' : 'Done'
+  if (!panel.open) panel.showModal()
+  panel.scrollTop = 0
+  const initial = id === 'settings' ? $('quality') : id === 'paused' ? $('done') : $('heading')
+  initial.focus({ preventScroll: true })
+}
+document.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => show(b.dataset.show)))
+function closePanel() {
+  if (active && ['settings', 'help', 'plan', 'evidence'].includes(view)) {
+    const launcher = $('paused').querySelector('[data-show="' + view + '"]')
+    show('paused')
+    launcher?.focus()
+    return
+  }
+  panel.close()
+  if (active) resume()
+}
+$('closePanel').onclick = $('done').onclick = closePanel
+panel.oncancel = (e) => {
+  e.preventDefault()
+  closePanel()
+}
+$('leave').onclick = () => {
+  stop()
+  panel.close()
+  active = false
+  body.hidden = true
+  $('cover').hidden = false
+  identify(null)
+  $('enter').focus()
+}
+function hint(text) {
+  $('hint').textContent = text
+  clearTimeout(hint.timer)
+  hint.timer = setTimeout(() => ($('hint').textContent = ''), 5400)
+}
+function resume() {
+  active = running = true
+  body.hidden = false
+  $('cover').hidden = true
+  canvas.focus()
+  sim.resetTiming()
+  last = measure = performance.now()
+  frames = 0
+  volume()
+  try {
+    const request = canvas.requestPointerLock?.()
+    request?.catch(() => {})
+  } catch {}
+  if (!document.pointerLockElement) hint('WASD to walk · Drag or use arrow keys to look · P to pause')
+  cancelAnimationFrame(frame.id)
+  frame.id = requestAnimationFrame(frame)
+}
+$('enter').onclick = async () => {
+  const enter = $('enter'),
+    status = $('status')
+  const generation = lossCount
+  enter.disabled = true
+  try {
+    try {
+      audio.start()?.catch(() => {})
+    } catch {}
+    if (!sim) {
+      if (!canvas.getContext('webgl2', { powerPreference: 'high-performance', antialias: true }))
+        throw Error('WebGL 2 unavailable. Enable graphics acceleration and reopen in Chrome or Edge.')
+      status.textContent = 'Loading materials…'
+      const { createRenderer } = await import('./renderer.js')
+      sim = await createRenderer(
+        canvas,
+        $('quality').selectedIndex,
+        (text) => (status.textContent = text),
+      )
+    }
+    status.textContent = 'Preparing the first view…'
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    if (generation !== lossCount || recovery.open) return
+    sim.draw(START, 0, 0)
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    if (generation !== lossCount || recovery.open) return
+    $('stats').textContent = ''
+    Object.assign(pos, START)
+    elapsed = lookAt = 0
+    walking.reset()
+    status.textContent = ''
+    if (!panel.open) resume()
+    else {
+      active = true
+      body.hidden = false
+      $('cover').hidden = true
+      show('paused')
+    }
+  } catch (e) {
+    console.error(e)
+    status.textContent = e.message.startsWith('WebGL')
+      ? e.message
+      : 'Could not load the walk. Reload the page to retry.'
+  } finally {
+    enter.disabled = false
+  }
+}
+function rotate(x, y) {
+  const scale = +$('sensitivity').value * 0.000027
+  pos.yaw -= x * scale
+  pos.pitch = clamp(pos.pitch - y * scale, -1.38, 1.38)
+}
+canvas.onpointerdown = (e) => {
+  if (running) {
+    canvas.setPointerCapture(e.pointerId)
+    drag = true
+  }
+}
+canvas.onpointerup = canvas.onpointercancel = () => (drag = false)
+document.onmousemove = (e) => {
+  if (running && (drag || document.pointerLockElement === canvas)) rotate(e.movementX, e.movementY)
+}
+document.onpointerlockchange = () => {
+  if (document.pointerLockElement === canvas) {
+    if (!running) {
+      document.exitPointerLock()
+      return
+    }
+    lockSeen = true
+    if (elapsed < 1) hint('WASD to walk · Mouse to look · E to inspect · Esc to pause')
+    else hint('')
+  } else if (lockSeen && running) show('paused')
+}
+window.onblur = () => {
+  if (running) show('paused')
+}
+document.onvisibilitychange = () => {
+  if (document.hidden && running) show('paused')
+}
+window.onkeydown = (e) => {
+  if (recovery.open) return
+  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
+  if (e.code === 'KeyM') mute()
+  if (e.code === 'KeyF') fullscreen()
+  if (panel.open) {
+    if (e.code === 'KeyP' && view === 'paused') closePanel()
+    return
+  }
+  if (!running) return
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    e.preventDefault()
+    show('paused')
+    return
+  }
+  if (e.code === 'KeyE' && focused) {
+    inspect()
+    return
+  }
+  if (keyboard.change(e.code, true, pos, performance.now(), +$('turn').value)) {
+    e.preventDefault()
+    return
+  }
+  if (walking.change(e.code, true, performance.now(), pos, sim.world, audio, $('reduce').checked))
+    e.preventDefault()
+}
+window.onkeyup = (e) => {
+  if (running)
+    walking.change(e.code, false, performance.now(), pos, sim.world, audio, $('reduce').checked)
+  if (running) keyboard.change(e.code, false, pos, performance.now(), +$('turn').value)
+}
+function frame(now) {
+  if (!running) return
+  sim.frameTime(now - last)
+  const dt = clamp((now - last) / 1000, 0, 0.25)
+  last = now
+  elapsed += dt
+  keyboard.advance(pos, performance.now(), +$('turn').value)
+  walking.advance(performance.now(), pos, sim.world, audio, $('reduce').checked)
+  sim.draw(pos, elapsed, walking.bob)
+  if (elapsed >= lookAt) {
+    identify(sim.focus())
+    audio.update(pos, sim.world, elapsed)
+    lookAt = elapsed + 0.066
+  }
+  frames++
+  if (now - measure >= 1000) {
+    const { visible, width, height, quality } = sim.stats()
+    $('stats').textContent =
+      Math.round((frames * 1000) / (now - measure)) +
+      ' fps · ' +
+      width +
+      ' × ' +
+      height +
+      ' · ' +
+      visible +
+      ' near models · ' +
+      quality
+    frames = 0
+    measure = now
+  }
+  frame.id = requestAnimationFrame(frame)
+}
+// Keep the CPU scene, camera and open record while Three rebuilds GPU state.
+// A restored event fires before Three's own listener has finished.
+const recovery = $('recovery')
+recovery.oncancel = (e) => e.preventDefault()
+$('reloadWalk').onclick = () => location.reload()
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  lossCount++
+  stop()
+  cancelAnimationFrame(frame.id)
+  $('recoveryText').textContent =
+    'Waiting for the browser to restore graphics. The walk will stay paused. Reloading will return you to the beginning.'
+  if (!recovery.open) recovery.showModal()
+})
+canvas.addEventListener('webglcontextrestored', () => {
+  const current = lossCount
+  requestAnimationFrame(() => {
+    if (current !== lossCount) return
+    try {
+      if (sim) {
+        sim.resize()
+        if (active) sim.draw(pos, elapsed, walking.bob)
+      }
+      recovery.close()
+      if (active && !panel.open) show('paused')
+      if (!active) $('status').textContent = 'Graphics restored. Enter to start the walk.'
+    } catch (error) {
+      console.error(error)
+      $('recoveryText').textContent =
+        'The scene could not be restored. Reload to restart and try Low in Settings.'
+    }
+  })
+})
+window.addEventListener('resize', () => {
+  if (!sim || recovery.open) return
+  sim.resize()
+  if (active && !running) sim.draw(pos, elapsed, walking.bob)
+})

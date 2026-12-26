@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#191611" />
+    <title>Andersonville · August 17, 1864</title>
+    <link rel="icon" href="./star.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7" /></symbol>
+      <symbol id="adjust" viewBox="0 0 24 24">
+        <path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h5m4 0h11" />
+        <circle cx="9" cy="6" r="2" />
+        <circle cx="16" cy="12" r="2" />
+        <circle cx="9" cy="18" r="2" />
+      </symbol>
+      <symbol id="keys" viewBox="0 0 24 24">
+        <rect x="1" y="5" width="22" height="14" rx="2" />
+        <path
+          d="M5 9h.3m3 0h.3m3.2 0h.3m3.2 0h.3m3.1 0h.3M5 12h.3m3 0h.3m3.2 0h.3m3.2 0h.3m3.1 0h.3M8 15h8"
+        />
+      </symbol>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+      </symbol>
+      <symbol id="silent" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 11v5m0-9v.5" />
+      </symbol>
+    </svg>
+    <main id="walk" hidden>
+      <canvas
+        id="scene"
+        tabindex="-1"
+        aria-label="First-person view of Camp Sumter. Press P to pause and view controls."
+      ></canvas>
+      <div id="dot"></div>
+      <div id="hint" role="status"></div>
+      <aside id="identity" hidden aria-live="polite"></aside>
+      <output id="stats" hidden></output>
+    </main>
+    <section id="cover" aria-labelledby="title">
+      <div class="intro">
+        <div class="kicker">
+          <svg class="star" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M16 1 19.7 11.4 31 11.8 22.1 18.6 25.2 29.5 16 23 6.8 29.5 9.9 18.6 1 11.8 12.3 11.4Z"
+            />
+            <path
+              fill="#795832"
+              d="M16 16V1l3.7 10.4zm0 0L31 11.8l-8.9 6.8zm0 0 9.2 13.5L16 23zm0 0L6.8 29.5l3.1-10.9zm0 0L1 11.8l11.3-.4z"
+            /></svg
+          ><span></span>Camp Sumter, Georgia
+        </div>
+        <h1 id="title">Andersonville</h1>
+        <button class="date" data-show="evidence" aria-label="August 17, 1864 — why this date?" aria-haspopup="dialog">
+          August 17, 1864 <svg aria-hidden="true"><use href="#info" /></svg>
+        </button>
+        <p class="lead">
+          A first-person historical reconstruction of the Civil War prison at the height of its
+          overcrowding.
+        </p>
+        <div class="actions">
+          <button class="primary" id="enter">
+            <span>Enter the stockade</span><svg><use href="#arrow" /></svg>
+          </button>
+          <button data-show="settings">
+            <svg><use href="#adjust" /></svg>Settings
+          </button>
+        </div>
+        <div id="status" role="status"></div>
+      </div>
+      <footer>
+        <div class="advisory">
+          <svg><use href="#info" /></svg>
+          <div>
+            <strong>Content advisory</strong
+            ><span>Depictions of captivity, malnutrition, illness, and human suffering.</span>
+          </div>
+        </div>
+        <div class="tools">
+          <button data-show="help">
+            <svg><use href="#keys" /></svg>Controls
+          </button>
+          <a class="recordsLink" href="./records.html">Prisoner records</a>
+          <button class="mute" title="Mute audio" aria-label="Mute audio">
+            <svg><use href="#sound" /></svg>
+          </button>
+          <button class="fs" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+            <svg><use href="#expand" /></svg>
+          </button>
+        </div>
+      </footer>
+      <noscript>This walk requires JavaScript and WebGL 2.</noscript>
+    </section>
+    <dialog id="recovery" aria-labelledby="graphicsTitle" aria-describedby="recoveryText">
+      <h2 id="graphicsTitle" tabindex="-1" autofocus>Graphics interrupted</h2>
+      <p id="recoveryText" role="status"></p>
+      <button id="reloadWalk">Reload page</button>
+    </dialog>
+    <dialog id="panel" aria-labelledby="heading">
+      <button id="closePanel" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="kicker">Andersonville &nbsp; / &nbsp; August 1864</div>
+      <h2 id="heading" tabindex="-1"></h2>
+      <div id="settings" hidden>
+        <label
+          >Graphics<select id="quality">
+            <option>Low</option>
+            <option>Balanced</option>
+            <option>High</option>
+            <option selected>Auto</option>
+          </select></label
+        >
+        <label
+          >Mouse sensitivity<input type="range" id="sensitivity" min="15" max="180" value="76"
+        /></label>
+        <label><span>Keyboard turn <span id="turnValue"></span></span><input type="range" id="turn" min="20" max="140" value="74" /></label>
+        <label>Ambient volume<input type="range" id="volume" min="0" max="100" value="45" /></label>
+        <label>Reduce motion<input type="checkbox" id="reduce" /></label>
+        <label>Show performance<input type="checkbox" id="metrics" /></label>
+      </div>
+      <div id="help" hidden>
+        <dl>
+          <dt>Walk</dt>
+          <dd>W A S D</dd>
+          <dt>Look around</dt>
+          <dd>Mouse or arrow keys</dd>
+          <dt>Look slowly</dt>
+          <dd>Shift + arrow keys</dd>
+          <dt>Inspect a prisoner</dt>
+          <dd>Aim nearby and press E</dd>
+          <dt>Pause</dt>
+          <dd>Esc or P</dd>
+          <dt>Mute / fullscreen</dt>
+          <dd>M / F</dd>
+        </dl>
+        <p>If the pointer stays visible, drag to look around. The rail marks the limit of the walk.</p>
+        <p>
+          Most people are unidentified. The opening illustration, all appearances, positions and actions
+          are reconstructions. The record panel distinguishes diary evidence from inferred presence.
+        </p>
+      </div>
+      <div id="record" hidden></div>
+      <div id="evidence" hidden>
+        <p>
+          Two prisoners left accounts for Wednesday, August 17, 1864. Ransom Augustus Chadwick
+          described the heat and a visit to the hospital. John L. Ransom wrote that whole
+          groups who had camped nearby had died.
+        </p>
+        <a data-source="CD" target="_blank" rel="noopener noreferrer">Chadwick’s handwritten journal · p. 11 ↗</a>
+        <a data-source="JR" target="_blank" rel="noopener noreferrer">Ransom’s published diary · p. 92 ↗</a>
+        <h3>Photographs of the stockade</h3>
+        <p>
+          The Library of Congress dates a south-end view by A. J. Riddle to August 17.
+          The National Park Service dates a view of the latrines to August 16. These
+          photographs help reconstruct the shelters and the slope. They leave the exact
+          moment, individual positions and daily head count uncertain.
+        </p>
+        <a href="https://www.loc.gov/item/2017650849/" target="_blank" rel="noopener noreferrer">Library of Congress · South end ↗</a>
+        <a href="https://www.nps.gov/common/uploads/teachers/lessonplans/DBQ%20-%20Conditions%20at%20Andersonville.pdf#page=3" target="_blank" rel="noopener noreferrer">National Park Service · Document C, PDF ↗</a>
+      </div>
+      <div id="plan" hidden>
+        <div>
+        <svg viewBox="-272 -255 544 510" role="img" aria-label="Reconstructed enclosure with the north and south gates on the west wall and Stockade Branch flowing east"></svg>
+        <p id="bearing"></p>
+        </div>
+        <div class="guide">
+          <label class="kicker" for="place">Landmark</label>
+          <select id="place"></select>
+          <div aria-live="polite" aria-atomic="true">
+            <p id="distance"></p>
+            <p id="account"></p>
+            <p id="estimate"></p>
+            <a target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <p class="mapKey">The ring marks the selected feature. Distances are straight lines. The dashed boundary limits the walk.</p>
+        </div>
+      </div>
+      <div id="paused" hidden>
+        <button data-show="evidence"><svg><use href="#info" /></svg>Why August 17?</button>
+        <button data-show="plan"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg>Stockade plan</button>
+        <button data-show="settings">
+          <svg><use href="#adjust" /></svg>Settings
+        </button>
+        <button data-show="help">
+          <svg><use href="#keys" /></svg>Controls
+        </button>
+        <button class="fs">
+          <svg><use href="#expand" /></svg>Fullscreen
+        </button>
+        <button id="leave">Return to title</button>
+      </div>
+      <button class="primary" id="done">Done</button>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

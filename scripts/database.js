@@ -1,0 +1,150 @@
+import { verifyEvidence } from './evidence.js'
+import { readTrial } from './trial.js'
+import { variants } from '../src/profile-names.js'
+import './data.js'
+import assert from 'node:assert/strict'
+import { rows, atwater } from './lists.js'
+import { DatabaseSync } from 'node:sqlite'
+import { mkdirSync } from 'node:fs'
+import { people, sources, date, age, present } from '../src/identity.js'
+
+mkdirSync('.cache', { recursive: true })
+const db = new DatabaseSync('.cache/andersonville.sqlite')
+db.exec(`
+  BEGIN;
+  CREATE TABLE IF NOT EXISTS source(id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL) STRICT;
+  CREATE TABLE IF NOT EXISTS person(
+    id TEXT PRIMARY KEY,name TEXT NOT NULL,birth TEXT,age INTEGER,rank TEXT,regiment TEXT,company TEXT,
+    state TEXT,capture TEXT,location TEXT,arrival TEXT,departure TEXT,outcome TEXT,
+    reference_date TEXT NOT NULL,basis TEXT NOT NULL,note TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS evidence(
+    profile TEXT REFERENCES person(id),citation TEXT REFERENCES source(id),PRIMARY KEY(profile,citation)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS register(
+    source_id TEXT REFERENCES source(id),row_number INTEGER,section TEXT,grave TEXT,
+    printed_name TEXT,arm TEXT,unit_company TEXT,month_day TEXT,year_mark TEXT,
+    PRIMARY KEY(source_id,row_number)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS atwater_ocr(
+   source_id TEXT REFERENCES source(id),scan INTEGER,line INTEGER,grave_ocr TEXT,
+   entry_ocr TEXT,date_ocr TEXT,PRIMARY KEY(scan,line)
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS atwater_grave ON atwater_ocr(grave_ocr);
+  CREATE VIEW IF NOT EXISTS shared_grave_readings AS
+   SELECT r.row_number, r.grave, r.printed_name, a.scan, a.line, a.entry_ocr,a.date_ocr
+   FROM register r JOIN atwater_ocr a ON a.grave_ocr=r.grave;
+  DELETE FROM atwater_ocr;
+  CREATE INDEX IF NOT EXISTS name_index ON register(printed_name COLLATE NOCASE);
+  CREATE VIEW IF NOT EXISTS conflicts AS
+    SELECT grave,count(*) AS readings FROM register WHERE grave IS NOT NULL GROUP BY grave HAVING count(*)>1;
+  CREATE VIEW IF NOT EXISTS eligible AS SELECT * FROM person WHERE basis IN ('entry','interval');
+  CREATE TABLE IF NOT EXISTS trial_index(
+    row_number INTEGER PRIMARY KEY, source_id TEXT NOT NULL REFERENCES source(id),
+    printed_name TEXT NOT NULL, party TEXT, unit TEXT, affiliation TEXT, printed_pages TEXT NOT NULL, navigation TEXT NOT NULL
+  ) STRICT;
+  DELETE FROM trial_index;
+  CREATE TABLE IF NOT EXISTS name_variant(
+    profile TEXT NOT NULL, name TEXT NOT NULL, citation TEXT NOT NULL,
+    PRIMARY KEY(profile,name,citation),
+    FOREIGN KEY(profile,citation) REFERENCES evidence(profile,citation)
+  ) STRICT;
+  DELETE FROM name_variant;
+  DELETE FROM evidence;
+  DELETE FROM person;
+  DELETE FROM register;
+  DELETE FROM source;
+`)
+const source = db.prepare('INSERT INTO source VALUES(?,?,?)')
+for (const [id, meta] of Object.entries(sources)) source.run(id, ...meta)
+source.run(
+  'JR-list',
+  'Ransom, List of the Dead',
+  'https://www.gutenberg.org/cache/epub/71609/pg71609-images.html#LIST_OF_THE_DEAD',
+)
+source.run('DA-list', 'Atwater 1866 · Library of Congress OCR', 'https://www.loc.gov/item/01003304/')
+const ocr = db.prepare('INSERT INTO atwater_ocr VALUES(?,?,?,?,?,?)')
+for (const [scan, line, grave, entry, date] of atwater)
+  ocr.run('DA-list', Number(scan), Number(line), grave, entry, date || null)
+const person = db.prepare('INSERT INTO person VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+const evidence = db.prepare('INSERT INTO evidence VALUES(?,?)')
+for (const p of people) {
+  person.run(
+    p.id,
+    p.name,
+    p.birth,
+    age(p),
+    p.rank,
+    p.regiment,
+    p.company,
+    p.state,
+    p.capture,
+    p.location,
+    p.arrival,
+    p.departure,
+    p.outcome,
+    date,
+    p.basis,
+    p.note,
+  )
+  for (const s of p.sources) evidence.run(p.id, s)
+}
+const record = db.prepare('INSERT INTO register VALUES(?,?,?,?,?,?,?,?,?)')
+const variant = db.prepare('INSERT INTO name_variant VALUES(?,?,?)')
+for (const v of variants) variant.run(v.profile, v.name, v.source)
+const trial = readTrial()
+const witness = db.prepare('INSERT INTO trial_index VALUES(?,?,?,?,?,?,?,?)')
+for (const r of trial)
+  witness.run(
+    r.row,
+    'NWT',
+    r.name,
+    r.party || null,
+    r.unit || null,
+    r.affiliation || null,
+    r.pages,
+    r.navigation,
+  )
+for (const [n, ...values] of rows) {
+  record.run('JR-list', Number(n), ...values.map((s) => s || null))
+}
+// Verify the generated tables inside the transaction. A failed check closes
+// the connection without committing over the previous working database.
+try {
+  const ids = (query) =>
+    db
+      .prepare(query)
+      .all()
+      .map((row) => row.id)
+      .sort()
+  assert.deepEqual(ids('SELECT id FROM eligible'), present.map((p) => p.id).sort())
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM trial_index').get().n, trial.length)
+  verifyEvidence(db, people, sources)
+  const aliases = db.prepare('SELECT profile,name,citation FROM name_variant ORDER BY rowid').all()
+  assert.deepEqual(
+    aliases.map((v) => [v.profile, v.name, v.citation]),
+    variants.map((v) => [v.profile, v.name, v.source]),
+  )
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+  const check = db.prepare('PRAGMA integrity_check').all()
+  assert.deepEqual(
+    check.map((row) => row.integrity_check),
+    ['ok'],
+  )
+  console.log(check[0])
+  db.exec('COMMIT')
+} catch (error) {
+  db.exec('ROLLBACK')
+  db.close()
+  throw error
+}
+for (const table of [
+  'eligible',
+  'register',
+  'conflicts',
+  'atwater_ocr',
+  'shared_grave_readings',
+  'trial_index',
+])
+  console.log(table, db.prepare('SELECT COUNT(*) AS n FROM ' + table).get().n)
+db.close()

@@ -1,0 +1,508 @@
+import { reasons, profileGroup, people, age, sources } from './identity.js'
+import { ransomURL as sourcePage, nearbyRows } from './registers.js'
+import { augustRows, sectionRows, normalize, checkedList, searchReadings } from './registers.js'
+import { namesFor, profileMatcher } from './profile-names.js'
+import ransomURL from '../data/register.tsv?url'
+import atwaterURL from '../data/atwater.tsv?url'
+
+import trialText from '../data/trial.tsv?raw'
+import { trialIndex, searchTrial } from './trial.js'
+const trialRows = trialIndex(trialText)
+const $ = (id) => document.getElementById(id)
+const scope = $('scope'),
+  day = $('day'),
+  section = $('section'),
+  counts = new Map()
+for (let i = 1; i <= 31; i++) day.add(new Option('August ' + i, String(i), i === 17, i === 17))
+const field = $('query'),
+  form = field.form
+const labels = {
+  entry: 'Dated entry',
+  interval: 'Presence inferred',
+  unknown: 'Date unresolved',
+  excluded: 'Outside the date',
+  detail: 'Work detail',
+}
+function el(tag, text, parent) {
+  const node = document.createElement(tag)
+  if (text) node.textContent = text
+  parent.append(node)
+  return node
+}
+function link(parent, text, url) {
+  const a = el('a', text, parent)
+  a.href = url
+  a.target = '_blank'
+  a.rel = 'noopener noreferrer'
+}
+function profile(p, match) {
+  const d = el('details', null, $('profiles'))
+  const title = el('summary', null, d)
+  el('strong', p.name, title)
+  el('span', labels[p.basis], title)
+  const variants = namesFor(p)
+  if (match && match !== p.name) el('small', 'Matched ' + match, title)
+  el(
+    'p',
+    [p.rank, p.regiment, p.company && 'Company ' + p.company, p.state, age(p) && 'Age ' + age(p)]
+      .filter(Boolean)
+      .join(' · ') || 'Service details unknown',
+    d,
+  )
+  const dates = [
+    p.birth && 'Born ' + p.birth,
+    p.capture && 'Captured ' + p.capture,
+    p.location,
+    p.arrival && 'Arrived ' + p.arrival,
+    p.departure && 'Departed ' + p.departure,
+  ].filter(Boolean)
+  if (dates.length) el('p', dates.join(' · '), d)
+  el('p', p.note, d)
+  el('p', p.outcome || 'Outcome unknown', d)
+  for (const v of variants) link(d, 'Name in source · ' + v.name + ' ↗', sources[v.source][1])
+  for (const source of p.sources) link(d, ...sources[source])
+  const direct = el('a', 'Link to this biography', d)
+  direct.href = '#profile=' + encodeURIComponent(p.id)
+  direct.className = 'profileLink'
+  direct.setAttribute('aria-label', 'Link to the biography of ' + p.name)
+}
+function trialRow(li, r) {
+  el('strong', r.name, li)
+  const role = { P: 'Prosecution', D: 'Defense' }[r.party]
+  const affiliation = { U: 'Union', C: 'Confederate' }[r.affiliation]
+  const unit = ['-', 'n/a'].includes(r.unit) ? '' : r.unit
+  el('span', [role, unit, affiliation, 'NPS row ' + r.row].filter(Boolean).join(' · '), li)
+  if (r.pages !== r.navigation)
+    el('span', 'The park lists ' + r.pages + '. Links follow the printed heading.', li)
+  for (const page of r.ranges)
+    link(li, (page.first === page.last ? 'Page ' : 'Pages ') + page.label + ' ↗', page.source)
+}
+function trialList(rows) {
+  if (!rows.length) return
+  list(
+    'trial',
+    rows,
+    'Wirz trial · 1865',
+    'The index includes guards, officials and civilians. A listing alone cannot establish imprisonment. Links open the Library of Congress PDF at the first page of each span.',
+  )
+  link($('trial'), 'View the National Park Service index ↗', sources.NWT[1])
+}
+function list(id, rows, title, sub, selected) {
+  if (!rows.length) return
+  const parent = $(id)
+  el('h2', title + ' · ' + rows.length, parent)
+  el('p', sub, parent)
+  const ul = el('ul', null, parent),
+    more = el('button', 'Show more', parent)
+  let rendered = 0
+  const next = (limit = rendered + 25) => {
+    for (const r of rows.slice(rendered, limit)) {
+      const li = el('li', null, ul)
+      rendered++
+      if (id === 'trial') {
+        trialRow(li, r)
+        continue
+      }
+      if (r.grave) {
+        const b = el('button', '#' + r.grave, li)
+        const row = rendered - 1
+        b.setAttribute('aria-label', 'Compare all readings for grave ' + r.grave)
+        b.onclick = () => {
+          history.replaceState({ ...history.state, returnTo: { id, row, grave: r.grave } }, '')
+          scope.value = 'all'
+          visit('#' + r.grave, true)
+        }
+      } else el('span', 'Grave unknown', li)
+      el('strong', r.printed || r.entry, li)
+      if (id === 'ransom') {
+        el(
+          'span',
+          [
+            r.section,
+            r.arm,
+            r.unit,
+            r.day,
+            scope.value === 'august' || selected
+              ? r.year
+                ? 'Year mark ' + r.year
+                : 'Year blank'
+              : r.year,
+            'Row ' + r.row,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          li,
+        )
+        link(li, 'Open page ' + r.page + ' ↗', sourcePage(r.page))
+        if (selected === r.row) {
+          li.setAttribute('aria-current', 'true')
+          li.tabIndex = -1
+          el('b', 'Selected row', li)
+        } else {
+          const rowLink = el('a', 'View row ' + r.row + ' in context', li)
+          rowLink.href = '#row=' + r.row
+        }
+      } else {
+        el(
+          'span',
+          [r.date || 'Date unclear', 'OCR line ' + r.line, r.ransom && 'Ransom rows ' + r.ransom]
+            .filter(Boolean)
+            .join(' · '),
+          li,
+        )
+        link(li, 'Open scan ' + r.scan + ' ↗', r.source)
+      }
+      if (r.readings > 1) el('span', 'Repeated number · ' + r.readings + ' readings in this source', li)
+    }
+    more.hidden = rendered >= rows.length
+    if (!more.hidden) {
+      more.textContent = 'Show ' + Math.min(25, rows.length - rendered) + ' more'
+      more.setAttribute('aria-label', more.textContent + ' from ' + title + ' (' + rendered + ' shown)')
+    }
+  }
+  // Store pagination in the current history entry only. Bookmarks stay compact.
+  const saved = history.state?.shown?.[id]
+  next(Number.isInteger(saved) && saved > 25 ? Math.min(rows.length, saved) : 25)
+  const marker = history.state?.returnTo
+  if (marker?.id === id && rows[marker.row]?.grave === marker.grave) {
+    const target = ul.children[marker.row]?.querySelector('button')
+    if (target) {
+      history.replaceState({ ...history.state, returnTo: null }, '')
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'center' })
+    }
+  }
+  more.onclick = () => {
+    const at = rendered
+    next()
+    history.replaceState({ ...history.state, shown: { ...history.state?.shown, [id]: rendered } }, '')
+    const focus = ul.children[at]
+    focus.tabIndex = -1
+    focus.focus()
+  }
+}
+async function read(url, id) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000), cache: 'no-cache' })
+  if (!response.ok) throw Error('Could not load ' + id)
+  return checkedList(await response.text(), id)
+}
+let a = [],
+  b = []
+const state = { ransom: 'loading', atwater: 'loading' }
+const loaded = (id) => state[id] === 'ready'
+function count(id, n, one, many) {
+  if (loaded(id)) return n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many)
+  return (id === 'ransom' ? 'Ransom' : 'Atwater') + ' ' + state[id]
+}
+function displayRegister(value) {
+  if (!loaded('ransom')) {
+    $('status').textContent = 'Ransom register ' + state.ransom + '.'
+    return
+  }
+  if (scope.value === 'august') {
+    if (!day.value) {
+      $('status').textContent = 'Choose a printed day from August 1 through 31.'
+      return
+    }
+    const rows = augustRows(a, day.value, value)
+    const blank = rows.filter((r) => !r.year).length
+    $('status').textContent =
+      rows.length +
+      ' register ' +
+      (rows.length === 1 ? 'entry' : 'entries') +
+      ' marked Aug ' +
+      day.value +
+      (rows.length ? ' · ' + blank + ' with no year mark' : ' · Try another day or spelling.')
+    list(
+      'ransom',
+      rows,
+      'Ransom · 1881',
+      'These are transcribed dates in a burial list. Blank years stay blank. The number of rows cannot establish a daily death toll or presence inside the stockade. Select a grave to compare the readings.',
+    )
+    return
+  }
+  if (!section.value) {
+    $('status').textContent = 'Choose a section to browse or search the 1881 register.'
+    return
+  }
+  const rows = sectionRows(a, section.value, value)
+  const total = counts.get(section.value)
+  $('status').textContent =
+    rows.length.toLocaleString('en-US') +
+    ' of ' +
+    total.toLocaleString('en-US') +
+    ' Ransom entries · ' +
+    section.selectedOptions[0].textContent
+  list(
+    'ransom',
+    rows,
+    'Ransom · 1881',
+    'The headings follow the printed register. Select a grave to compare every indexed reading across both lists.',
+  )
+  if (!rows.length) $('status').textContent += ' · Try another section or spelling.'
+}
+function queryHints() {
+  const trial = scope.value === 'trial'
+  $('queryLabel').textContent = trial ? 'Name, unit or printed page' : 'Name or grave number'
+  field.placeholder = trial ? 'Surname, 12th USCT or 233' : 'Surname or #3664'
+  const examples = { Gibson: 'Kellogg', Baty: '12th USCT', '#3664': '233' }
+  for (const button of form.querySelectorAll('[data-term]'))
+    button.textContent = trial ? examples[button.dataset.term] : button.dataset.term
+}
+function search(value, refocus = false, preserveProfiles = false) {
+  $('sources').replaceChildren()
+  queryHints()
+  if (!preserveProfiles) field.value = value
+  if (refocus) field.focus()
+  const all = scope.value === 'all'
+  $('sectionPicker').hidden = scope.value !== 'sections'
+  $('dayPicker').hidden = scope.value !== 'august'
+  for (const id of preserveProfiles ? ['ransom', 'atwater'] : ['profiles', 'trial', 'ransom', 'atwater'])
+    $(id).replaceChildren()
+  const name = value.trim()
+  if (scope.value === 'trial') {
+    const results = searchTrial(trialRows, name)
+    $('status').textContent =
+      results.length +
+      ' of ' +
+      trialRows.length +
+      ' trial references' +
+      (!results.length ? ' · Try a name, unit or printed page such as 233.' : '')
+    trialList(results)
+    return
+  }
+  if ((name && !normalize(name)) || (name.startsWith('#') && !/^#\d+$/.test(name))) {
+    $('status').textContent = 'Use a surname or a grave number such as #3664.'
+    return
+  }
+  if (scope.value === 'sections' || scope.value === 'august') return displayRegister(name)
+  if (!all && name.startsWith('#')) {
+    $('status').textContent = 'Choose All records to compare grave numbers.'
+    return
+  }
+  const pool = profileGroup(scope.value)
+  const matches = profileMatcher(name)
+  const reviewed = name.startsWith('#') ? [] : pool.filter(matches)
+  const { register, atwater } = name && all ? searchReadings(a, b, name) : { register: [], atwater: [] }
+  $('status').textContent = !name
+    ? [
+        count('ransom', a.length, 'Ransom entry', 'Ransom entries'),
+        count('atwater', b.length, 'unverified Atwater reading', 'unverified Atwater readings'),
+      ].join(' · ')
+    : [
+        reviewed.length + (reviewed.length === 1 ? ' biography' : ' biographies'),
+        count('ransom', register.length, 'Ransom entry', 'Ransom entries'),
+        count('atwater', atwater.length, 'Atwater reading', 'Atwater readings'),
+      ].join(' · ')
+  const trial = all && name && !/^\d+$/.test(name) ? searchTrial(trialRows, name) : []
+  if (trial.length)
+    $('status').textContent +=
+      ' · ' + trial.length + (trial.length === 1 ? ' trial reference' : ' trial references')
+  if (!preserveProfiles) trialList(trial)
+  if (!all) {
+    const explanation = reasons[scope.value]
+    $('status').textContent = reviewed.length + ' of ' + pool.length + ' profiles · ' + explanation
+  }
+  if (
+    name &&
+    (!all || (loaded('ransom') && loaded('atwater'))) &&
+    !trial.length &&
+    !reviewed.length &&
+    !register.length &&
+    !atwater.length
+  ) {
+    $('status').textContent += ' · Try a surname or a different spelling.'
+  }
+  if (reviewed.length && !preserveProfiles) {
+    el('h2', 'Reviewed biographies · ' + reviewed.length, $('profiles'))
+    reviewed.forEach((p) => profile(p, matches(p)))
+  }
+  list(
+    'ransom',
+    register,
+    'Ransom · 1881',
+    'Select a grave number to compare every indexed reading for it.',
+  )
+  list(
+    'atwater',
+    atwater,
+    'Atwater · 1866',
+    'Unverified machine text. Includes entries with the same grave numbers even when names differ. Check the Library of Congress scans.',
+  )
+  // Keep the search fragment intact when moving between long result sets.
+  const groups = [
+    ['profiles', 'Biographies'],
+    ['trial', 'Wirz trial'],
+    ['ransom', 'Ransom'],
+    ['atwater', 'Atwater'],
+  ].filter(([id]) => $(id).querySelector('h2'))
+  if (groups.length > 1) {
+    el('span', 'Jump to', $('sources'))
+    for (const [id, label] of groups) {
+      const button = el('button', label, $('sources'))
+      button.setAttribute('aria-controls', id)
+      button.onclick = () => {
+        const heading = $(id).querySelector('h2')
+        heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+        heading.scrollIntoView({ block: 'center' })
+      }
+    }
+  }
+}
+// Keep searches in the fragment so they remain local to the browser.
+// Profile URLs use stable IDs even if the displayed spelling changes.
+function visit(value, refocus = false) {
+  const params = new URLSearchParams()
+  if (scope.value !== 'all') params.set('scope', scope.value)
+  if (scope.value === 'sections' && section.value) params.set('section', section.value)
+  if (scope.value === 'august') params.set('day', day.value)
+  if (value.trim()) params.set('q', value.trim())
+  const hash = params.size ? '#' + params.toString() : ''
+  if (hash !== location.hash) history.pushState(null, '', location.pathname + location.search + hash)
+  search(value, refocus)
+}
+function openRow(key) {
+  scope.value = 'all'
+  search('')
+  if (!loaded('ransom')) {
+    $('status').textContent = 'Ransom register ' + state.ransom + '.'
+    return
+  }
+  const rows = nearbyRows(a, key)
+  if (!rows.length) {
+    $('status').textContent = 'This link does not match a Ransom register row.'
+    return
+  }
+  $('status').textContent = 'Ransom register · Row ' + key
+  list(
+    'ransom',
+    rows,
+    'Nearby entries',
+    'Up to two rows on either side in the same printed section. Blank fields and ditto marks have not been expanded.',
+    key,
+  )
+  if (!$('ransom').contains(document.activeElement)) {
+    const current = $('ransom').querySelector('[aria-current]')
+    current.focus({ preventScroll: true })
+    current.scrollIntoView({ block: 'center' })
+  }
+}
+function restore() {
+  const params = new URLSearchParams(location.hash.slice(1))
+  if (params.has('row')) return openRow(params.get('row'))
+  const id = params.get('profile')
+  if (id !== null) {
+    $('sectionPicker').hidden = true
+    $('dayPicker').hidden = true
+    const p = people.find((p) => p.id === id)
+    scope.value = 'all'
+    queryHints()
+    if (!p) {
+      search('')
+      $('status').textContent =
+        'This profile link does not match a reviewed biography. Search the records below.'
+      return
+    }
+    field.value = p.name
+    $('sources').replaceChildren()
+    for (const section of ['profiles', 'trial', 'ransom', 'atwater']) $(section).replaceChildren()
+    $('status').textContent = 'Reviewed biography · Search this name to compare the burial lists.'
+    profile(p)
+    const card = $('profiles').querySelector('details')
+    card.open = true
+    card.querySelector('summary').focus({ preventScroll: true })
+    card.scrollIntoView({ block: 'nearest' })
+    return
+  }
+  const filter = params.get('scope')
+  scope.value =
+    filter === 'sections' || filter === 'august' || filter === 'trial' || Object.hasOwn(reasons, filter)
+      ? filter
+      : 'all'
+  day.value = filter === 'august' ? (params.get('day') ?? '17') : '17'
+  const key = params.get('section')
+  section.value = counts.has(key) ? key : ''
+  search((params.get('q') || '').slice(0, field.maxLength))
+}
+window.addEventListener('hashchange', restore)
+form.onsubmit = (e) => {
+  e.preventDefault()
+  visit(field.value)
+}
+day.onchange =
+  section.onchange =
+  scope.onchange =
+    () => {
+      visit(field.value)
+    }
+form.onreset = () => {
+  scope.value = 'all'
+  visit('')
+}
+field.addEventListener('search', () => {
+  if (!field.value) visit('')
+})
+const retry = $('retry')
+async function loadLists() {
+  retry.disabled = true
+  const requests = [
+    ['ransom', ransomURL],
+    ['atwater', atwaterURL],
+  ]
+  await Promise.all(
+    requests.map(async ([id, url]) => {
+      if (loaded(id)) return
+      state[id] = 'loading'
+      try {
+        const rows = await read(url, id)
+        if (id === 'ransom') a = rows
+        else b = rows
+        state[id] = 'ready'
+      } catch {
+        state[id] = 'unavailable'
+      }
+    }),
+  )
+  if (loaded('ransom') && !counts.size) {
+    for (const r of a) counts.set(r[1], (counts.get(r[1]) || 0) + 1)
+    for (const key of counts.keys()) {
+      const label = key
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+        .replace(' Of ', ' of ')
+      section.add(new Option(label, key))
+    }
+    section.disabled = false
+  }
+  if (scope.value === 'sections' || scope.value === 'august') {
+    const params = new URLSearchParams(location.hash.slice(1))
+    const key = params.get('section')
+    section.value = counts.has(key) ? key : ''
+    search((params.get('q') || '').slice(0, field.maxLength), false, true)
+  }
+  const missing = requests
+    .filter(([id]) => !loaded(id))
+    .map(([id]) => (id === 'ransom' ? 'Ransom' : 'Atwater'))
+  $('notice').hidden = !missing.length
+  $('missing').textContent = missing.length
+    ? missing.join(' and ') +
+      ' unavailable. Burial comparisons are incomplete. You can still search the reviewed biographies.'
+    : ''
+  retry.disabled = false
+  const params = new URLSearchParams(location.hash.slice(1))
+  if (params.has('row')) return openRow(params.get('row'))
+  if (scope.value === 'all' && !params.has('profile')) {
+    const current = new URLSearchParams(location.hash.slice(1)).get('q') || ''
+    search(current.slice(0, field.maxLength), false, true)
+  }
+}
+retry.onclick = loadLists
+$('search').disabled = scope.disabled = false
+for (const button of form.querySelectorAll('[data-term]'))
+  button.onclick = () => {
+    if (scope.value !== 'trial') scope.value = 'all'
+    visit(button.textContent, true)
+  }
+restore()
+loadLists()

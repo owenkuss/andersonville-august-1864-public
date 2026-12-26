@@ -1,0 +1,466 @@
+# Development log
+
+## Feasibility
+Empty Git repository on main. No remote. Windows x64, Intel Core Ultra 7 155U, about 15.4 GiB visible RAM. Node 24.14.1, npm 11.11.0, Git, GitHub CLI, Edge and Chrome available. No Blender or standalone Python installation confirmed. Sandbox DNS blocked outbound npm, external check succeeded. GitHub CLI authentication verified outside sandbox. Built-in generation available for cover artwork. Publication and grant of license deferred.
+
+Chose August 17 after comparing the Library of Congress catalog description for Riddle's photograph with Chadwick's journal. Read NPS landscape reports, prison history and testimony. The digital edition lists 1881 as the original publication of Ransom's account and register. Selected WebGL 2 with local assets.
+
+## December 21, 2026 UTC · Foundations
+
+Established a Node 24 project with pinned npm lockfile. Implemented deterministic world generation, local spatial buckets, partial database and independent tests before building the renderer. Initial import handled only six-column rows with numeric graves. Auditing exclusions recovered 99 Navy rows and one blank-grave civilian. Preserved all 12,416 assertions. SQLite conflict view and browser profile eligibility are separate.
+
+## Enclosure and population
+
+Modeled the NPS wall spans in metres. Preserved conflicting dimensions and date uncertainty in HISTORICAL_SOURCES.md. Generated 4,864 shelters and 32,500 prisoner positions. Added a grid-driven instancing pipeline, animations, proximity inspection, guards, spatial ambience and settings. Six named profiles are staged together for inspection. Faces and actions remain illustrative.
+
+## Visual review and QA
+
+Chrome and Edge tests exposed floating seated figures, uniform folds, rigid head distortion, tree edges and a flat water surface. Lowered ground contact, revised shader transforms, varied cloth and posture, added the synthetic face atlas, improved the distant tree silhouettes and introduced moving silt and uneven banks. Some clipping and repetition remain. Added well and latrine collision. Measured the completed renderer on all presets. See TEST_RESULTS.md for scope.
+
+## Distribution
+
+Prepared a Windows launcher, checked dependency notices, source inventory and relative-base output. Sandbox networking prevented the first preview URL from reaching the browser. A loopback-only preview outside the sandbox loaded successfully. Verified title, entry, drag-to-look, Chadwick's summary, pause and return to title in the in-app browser. No public repository, license grant or deployment. Next work is tracked in ROADMAP.md.
+
+## December 21, 2026 UTC · Preview 0.2.0
+
+Pushed the first preview to a new private GitHub repository on main and verified its GitHub Actions result. Publication and license approval remain separate.
+
+Removed the exponential fog that hid the model radius. Added distant figures, antialiasing, a sky panorama, directional sunlight aligned with the panorama, two layers of trees and an extended slope under them. Broke up repeated timber texture offsets. Made scattered twigs follow the ground, increased shoreline resolution and varied reflections with water depth. Maile's description supports new weeds in the strip beyond the rail. The review route now captures that area and the Low view across Stockade Branch.
+
+Reviewed four more people. Linked Isaac S. Hawkins to a seated slot near the opening lane and verified that the inspection ray resolves his record. Kept Gibson and Maile unresolved and excluded Hanaford. Wrote [instructions for a museum request](PRISONER_RESEARCH.md). The park's current database was unavailable online and no correspondence was sent.
+
+## December 21, 2026 UTC · Preview 0.3.0
+
+Kept the seed, crowd size and seven historical profile assignments. Replaced two base poses with seven postures at three mesh resolutions. Split clothing and movement shaders from geometry. Added curved sleeves, worn hems, varying footwear, different hairlines, jointed hands and simple dishes. Revised blanket supports and added clothing drying at some shelters. The May and June diary references and the limits of applying them to August are in the evidence register.
+
+Walking steps now depend on distance along the route. An inverse mapping of the terrain mesh lets the renderer align feet and the supporting palm with the actual triangles. Reused a contact shadow stamp at the stationary foot locations. The camera and obstacle system retain their original continuous height field.
+
+Fixed a shader compilation failure caught by browser checks, fingers overlapping a raised knee and suspenders disappearing through shirts. Added figure tests and a faster visual check with `node scripts/route.js --views-only`. See TEST_RESULTS.md for performance and remaining limitations.
+
+## Preview 0.4.0
+
+Separated portrait selection from clothing and varied the jaw, hairline, beard, shoulders and shirt wear independently. Recessed eye sockets and added cheek contours to the close mesh. The eight source faces remain fictional. No prisoner records changed.
+
+## Preview 0.5.0
+
+Aligned nearby anonymous pairs, turned seated figures away from likely obstacles, added water carriers and cloth wringing near the branch. These roles are illustrative. No additional population slots or unverified named assignments.
+
+## Preview 0.6.0
+
+Cut 116 shallow hollows into the northern slope under low lean-tos. Built the remaining clay walls from staggered courses and put wooden spoons beside a subset of tin cups. The distribution, depth and household arrangements are illustrative.
+
+## Preview 0.7.0
+
+Aligned irregular wear with the open lanes, varied soil roughness with elevation above the creek and sampled the visible channel bed for the water edge. Added independently moving surface ripples, slightly more light in shadows and a breeze bending weed tips. No scene fog.
+
+## Preview 0.8.0
+
+Reviewed John McElroy, Dorence Atwater and Frank Maddox. Only McElroy received an inferred interior assignment. Added offline name, section and grave lookup across the printed register and reviewed profiles. Preserve competing grave readings and blank fields.
+
+## Preview 0.9.0
+
+Added a pause-only plan in metres with heading, scale and the walker's position. Moved the west platform clear of the gate pen, supported the decks and modeled both pairs of doors per pen. Positions are reconstructions. Archaeological registration is outstanding.
+
+## Preview 0.10.0
+
+Linked the stereo mix to the local creek tangent, nearby groups and anonymous movement. Added alternating footfalls, short cloth and washing sounds, and a faster fade on pause. No dialogue or recorded voices.
+
+## Preview 0.11.0
+
+Tiled terrain and grouped static geometry by position. Packed nearby details into shared buffers, reduced the number of submissions compared with the first tiled prototype and rendered the initial view before starting the performance counter. Updated the screenshots. The same 32,500 slots and 4,864 shelters are generated. The repository remains private.
+
+## Preview 0.12.0
+
+The observer now takes shorter angled steps around stationary torsos. Close passing walkers fade over the final 22 cm of approach without changing their paths. Stationary figures remain visible. Early exit from gaze selection avoids labeling a walker that has faded from view.
+
+## Preview 0.13.0
+
+Replaced the distant rectangular figures with 112 pose, facing and hat projections made from the same geometry and clothing colors used in the foreground. The projection sheet is built locally at startup. No downloads or new image licenses.
+
+## Preview 0.14.0
+
+Auto is the new default for visitors without saved settings. It can reduce render resolution, detail distance and shadows, with a delay before recovering. Added a frame timing reset on resume and pixel limits for ultrawide monitors.
+
+## Preview 0.15.0
+
+Added a soft forage cap with visor, strap and buttons, varied the broad-brimmed hats and modeled shortened trousers. A close-view check exposed a gap at the knee that prompted a longer cloth overlap. All outfits are reconstructions.
+
+## Preview 0.16.0
+
+Added 10,707 indexed OCR readings from the 1866 register to the offline lookup and SQLite database. Added scan links and a reproducible comparison with Ransom's register. Retained the eight existing historical assignments.
+
+## Preview 0.17.0
+
+Added a separate searchable records page. Visitors can follow a grave number across both registers, open an original scan or expand a biography. No search request leaves the browser. The walk keeps its own entry point.
+
+## Preview 0.18.0
+
+Built a continuous irregular beard shell and paired curved eyelids. Each nearby figure has a phase-dependent blink cycle. Reused the fictional face texture for the eyelid and jaw colors. No new likenesses or evidence claims.
+
+## Preview 0.19.0
+
+Calculated both walking knees from the planted and swinging ankles, with one shared hip height. Inclined shoes to local terrain and added a small upper-body weight shift. Hands and the carried vessel follow the torso.
+
+## Preview 0.20.0
+
+Replaced the flat placeholder with a depression in the terrain, damp earth, a rippling surface and a cup on a pole. Marked its approximate position on the pause plan. No trough or later spring house.
+
+## Preview 0.21.0
+
+Moved the woodland back beyond a longer clearing, varied the outer ground, added seeded pine stands and fixed sky sampling at the longitude wrap. Updated the walk screenshots and included the spring on the plan.
+
+## Preview 0.22.0
+
+The stream now shares the panorama, follows the eastward slope, and fades into the bank over a varying depth. Separated stationary sediment from two moving ripple layers. Extended the edges under the terrain after finding exposed sections.
+
+## Preview 0.23.0
+
+Synchronized the sun and renderer so materials use the correct shader after quality changes. Anchored the map on whole texels and faded shadows toward its edge. Updated screenshots after verifying the fix.
+
+## Preview 0.24.0
+
+Each roof and supporting pole now has a simpler distant mesh. Keep shirts and bed rolls close and bring the silhouette transition closer on Low and Reduced. Preserve inspection range and slot count. Tightened the opening geometry checks.
+
+## Preview 0.25.0
+
+Added 32 NPS escape rows as research profiles. Preserved dates of return separately from 17 supported departure dates and flagged the Botton and Bolton pair. The research file now has 46 records. Eight qualify for the walk.
+
+## Preview 0.26.0
+
+Added a collection selector for the eight profiles in the walk and 32 NPS escape records. Browser and command-line lookup now accept full name tokens in either order. The command line includes departure, arrival and outcome.
+
+## Preview 0.27.0
+
+The database builder checks its complete set of eligible IDs, profile citations, foreign keys and SQLite integrity before committing. A failed audit rolls the refresh back.
+
+## Preview 0.28.0
+
+Distant terrain uses a second index buffer with fewer triangles, retaining all boundary vertices. The banks get finer sampling than the slopes. Exact triangles still determine contacts, movement and nearby shading.
+
+## Preview 0.29.0
+
+The last mesh layer now shares a crown for hair and two forms of headwear, uses per-vertex lighting and changes to eight-view silhouettes at a distance based on projection, resolution and quality. All population slots remain represented.
+
+## Preview 0.30.0
+
+Reduced isolated bright pixels on the opposite slope. Each facing and hat combination now has its own image layer. Separate material weights let the GPU average neighbouring samples while preserving each slot’s wardrobe.
+
+## Preview 0.31.0
+
+Replaced the uniform scalp edge with an asymmetric crown and overlapping tapered locks on nearby heads. Shader variation follows head motion and the existing appearance seed. Added a side view to the camera checks.
+
+## Preview 0.32.0
+
+Sampled each original face tile at the cheeks and reused the resulting tone on necks, hands, legs and distant models. Added finer variations for exposed skin. The portraits and skin tones remain illustrative.
+
+## Preview 0.33.0
+
+Added Thomas Hall and Henry A. Harman to existing anonymous positions based on testimony and a memoir. Prescott Tracy is research-only because his exchange occurred before the modeled day. There are 49 profile records, ten assignments and 32,490 anonymous figures.
+
+## Preview 0.34.0
+
+Adjusted the overly deep, broad channel against Tracy’s account, retained the larger muddy bottom and placed irregular cut stumps off the four main crossings. Speed changes gradually toward the water. Wet steps follow bank height.
+
+## Preview 0.35.0
+
+Inspection now skips accessories that the shader hides for the current person. A shared local bounding box reduces triangle tests, and a ground check prevents sight through banks.
+
+## Preview 0.36.0
+
+Keyboard look integrates the time keys are held, even between frames. Added keyboard turn speed and a Shift modifier for precision. Restored focus after closing a subpanel and focused headings for reading.
+
+## Preview 0.37.0
+
+Modeled a broader toe, a raised heel, a sole edge and lacing for shod figures. A separate material treatment adds dust and surface creases. Bare feet retain toe geometry and skin tones. The shoes are representative and cannot be attributed to a particular prisoner.
+
+## Preview 0.38.0
+
+Replaced flat discs and rods with clusters of broken timber, tilted to follow the local bank and partly buried in mud. Wood and stumps are described in Tracy’s account (PT). The precise size and concentration are illustrative. Updated the three scene previews.
+
+## Preview 0.39.0
+
+Paused input, movement and sound on graphics loss. Preserve the scene, position and any open record while the browser restores graphics. The visitor explicitly resumes. Paused scenes redraw after a resize or quality change, and an obsolete graphics preference falls back to Auto.
+
+## Preview 0.40.0
+
+Walkers slow to a stop, turn with two small steps and set off again. Pace varies by figure. Near and distant figures now use the same position, terrain height and facing, including on longer walks. Routes still repeat and turning feet can slip.
+
+## Preview 0.41.0
+
+Added a seeded pattern of partial heels, soles and scuffed rims near the viewer, with stronger relief in damp ground. A new view looking down revealed that steep camera angles bypassed crowd rejection. The renderer now checks the camera’s six planes with room for nearby shadows.
+
+## Preview 0.42.0
+
+Named inspection panels now open the matching reviewed biography in a separate tab. Profile links use stable identifiers. Filters, names and grave comparisons can be bookmarked and revisited with Back and Forward. Search terms stay in the URL fragment.
+
+## Preview 0.43.0
+
+Load the reviewed biographies independently of either burial list. Validate complete row counts, source keys and required fields before displaying a list. An unavailable source is clearly identified and can be retried without losing the current search.
+
+## Preview 0.44.0
+
+Added O. S. Belcher, James Clancy and Jacob D. Brown using their testimony. All three have inferred presence. Brown’s exact arrival field remains empty because he separately described reaching the depot and waiting overnight. Thirteen of 32,500 slots now have reviewed assignments. The original ten placements remain unchanged.
+
+## Preview 0.45.0
+
+The SQLite builder compares each profile’s source IDs, titles and full links with the reviewed data before committing the transaction. Valid foreign keys alone could allow two profiles to exchange citations undetected.
+
+## Preview 0.46.0
+
+Unified the list readers so a partial file or swapped columns fail validation before import or display. Preserve empty Ransom grave cells and duplicate grave readings. Database creation uses the same validated rows throughout the transaction.
+
+## Preview 0.47.0
+
+Modeled the exposed sides and cut ends of the pine stockade. Flat joining faces preserve the continuous enclosure while grain, uneven ends and darkening toward the ground break up the wall. Removed an obsolete camera vector from crowd culling.
+
+## Preview 0.48.0
+
+Separated the ground’s shadow response for direct and indirect light. Soil texture remains visible under shelters. On Low and beyond the shadow map, ground contact marks carry more of the shade. Small stones and sticks now sit on the same triangle surface as the figures.
+
+## Preview 0.49.0
+
+Modeled tension between blanket supports and bindings at the uprights. The cloth at each shelter has varied staining, edge wear, small holes or repairs. Both versions of each roof now meet the upright supports at the same points.
+
+## Preview 0.50.0
+
+A staging pass compares seated knees and shoes with nearby bodies and shelter footprints. It found clearer orientations for 1,959 anonymous figures without moving a seat or rotating an assigned profile. The one-pass estimate left 11 flagged seats at the time they were checked.
+
+## Preview 0.51.0
+
+Added an eighth pose for clothing repair. The left hand steadies a folded garment and the right forearm lifts intermittently from the patch. Limited the staged action to 249 anonymous seated people. McElroy’s chapter XLI describes sewing and the sources of thread. The number, poses and details of the cloth are interpretive.
+
+## Preview 0.52.0
+
+The closest audible anonymous walker within six metres now contributes a spatial footstep when a foot takes weight. Bare feet sound softer. Turning and long frame gaps suppress extra contacts. The observer’s own foot alternation remains independent.
+
+## Preview 0.53.0
+
+Integrated velocity over the actual key interval, including taps that fall between frames. Movement, muddy ground, footfalls and optional head movement use the same distance. Subdivide long frames to keep movement responsive and collision checks close together.
+
+## Preview 0.54.0
+
+Browse the 1881 burial list in source order under any of its 30 headings. Name and grave searches stay within the selected section. Selecting a grave reopens the comparison across both lists. Bookmarks retain the section.
+
+## Preview 0.55.0
+
+Reviewed five more witnesses in the Library of Congress trial scan and clarified Frank Maddox’s testimony. The 57 records now support 15 placements, including inferred stays for Fairbanks and Terrell. The two hospital workers and a prisoner transferred around mid-August remain research only.
+
+## Preview 0.56.0
+
+Gave sparse vegetation behind the rail curved leaves, offset seed heads, dried tips and root shadows. Each clump samples the rendered terrain to match the local slope. The distribution remains an interpretation of Maile, without assigning a species. The interior, stream and gate approaches stay clear.
+
+## Preview 0.57.0
+
+Modelled the low barrier from published recollections of a narrow strip laid over stakes. Boards slope between terrain samples with changes in timber tone, grain, thickness and nail heads. The position and observer limits stay fixed. Added source and uncertainty notes.
+
+## Preview 0.58.0
+
+Added six lengths of the middle stockade to the distant slopes using unhewn pine poles. Their construction is inferred from the timing and dimensions in NPS reports. The exact lengths and locations on this date are unknown. Moved the nearest tree line beyond those works. The outermost stockade and earthworks remain omitted.
+
+## Preview 0.59.0
+
+Varied the cleared slopes with soil, intermittent cover and the remains of felled trees. Projected shade from the actual pine stand into a one-time ground texture and omitted terrain hidden under the enclosure. Added a view from the south looking north and refreshed the four scene images in the README.
+
+## Preview 0.60.0
+
+Separated inspection from walking collisions. The gaze ray can pass through the open end of a blanket shelter. It stops at actual fabric, poles, bedrolls, well boards and the rails over the sinks. Reused the drawn shapes and their placement matrices in a local spatial index.
+
+## Preview 0.61.0
+
+Added an uneven raised cap seam, front pinch in broad hats, cloth fading, sweat-darkening and different reflectance for leather and buttons. Tucked upper locks under the crown. The wear is illustrative, without rank insignia or claims about individual dress.
+
+## Preview 0.62.0
+
+Replaced three rigid cylinders per roll with a compressed, textured blanket, including rolled ends, an outer hem and two dark ties. Lengths fit narrow clay shelters. Both ends follow the rendered slope. Weak ground contact persists when cast shadows are disabled.
+
+## Preview 0.63.0
+
+Added one-degree adjustments for crowded seats that still fail after their neighbors settle. The staged Brown figure faces the walking lane to clear an adjacent seated torso. No seats moved. The solver leaves assigned profiles fixed. Facing direction is illustrative.
+
+## Preview 0.64.0
+
+Read seven more witness accounts in the Library of Congress scan. Kennell, Abner A. Kellogg and Charles T. Williams have intervals spanning the scene day. Added them to existing seats. Hospital work, outside assignments, an approximate mid-August arrival and an 1865 capture keep the other four research only. The record count is 64, with 18 assigned to the walk.
+
+## Preview 0.65.0
+
+The five date filters show what is known about each person’s presence. Visitors can search inside one category and bookmark the result. Hospital service, uncertain dates and exclusions remain outside the walk.
+
+## Preview 0.66.0
+
+Sole pitch now pivots at the terrain sample used by the walking calculation. Each foot inside five metres casts an additional small contact shadow that follows the ground triangles and softens with lift. One reusable buffer handles all visible patches.
+
+## Preview 0.67.0
+
+Added an offline command to screen a future CSV or TSV extract. The report sorts dates for review, identifies repeated references, preserves source line numbers and omits names. It leaves the original file, reviewed database and scene unchanged. Included Windows instructions and the field definitions. No bulk park extract is included.
+
+## Preview 0.68.0
+
+Thinned the swept locks around the temples, kept their movement closer to the head and gave each a local strand coordinate. This helps soften uniform tips against the skin and hats without adding triangles. Angular edges are still visible at close range.
+
+## Preview 0.69.0
+
+Nearby soles now roll across the hillside as well as pitching along it. Toe geometry shares the shoe’s pivot and width so each foot tilts as one piece. Both colour and shadow passes use the same calculation. The fitted plane still approximates uneven patches.
+
+## Preview 0.70.0
+
+Walkers turn in four short steps. Each planted sole stays in place as the body turns. Knees and the contact shadows follow the separate foot positions. Distant figures keep the simpler movement.
+
+## Preview 0.71.0
+
+The braced pose rests on an open palm. Fingers spread against a plane sampled under the hand and the supporting arm blends into that slope. Close seats and palms cast soft contact shadows with the soles in one draw.
+
+## Preview 0.72.0
+
+Grasses and broad leaves beyond the rail now receive the shadows of the wall and guard platforms. Light passes through the blades from either side. Wind displacement follows stem height and feeds the same coordinates into lighting and projection. The clumps keep their previous placement and triangle count.
+
+## Preview 0.73.0
+
+Weed clumps thin separately before their wall segment leaves view. Each preset reserves two metres for movement between visibility updates. Wind movement decreases with plant height so tips disappear with their roots.
+
+## Preview 0.74.0
+
+Broadleaf crowns alternate with narrower pines in irregular groups beyond the clearing. The stockade and tree locations are unchanged. Canopy shadows now follow each crown’s spread, depth and the direction of sunlight. The mixture and shapes are interpretive, guided by N3a.
+
+## Preview 0.75.0
+
+The two banks of Stockade Branch vary independently along a continuous bed. Small changes in width and bank steepness are illustrative. The observer’s eye now follows the actual ground triangles underfoot, including on crossings.
+
+## Preview 0.76.0
+
+Surface ripples and streaks of silt follow the bends of Stockade Branch. The same wave takes longer to travel across the wider middle. Fine waves soften when the camera looks along the creek, reducing distant stripes. Speed and suspended sediment are visual estimates.
+
+## Preview 0.77.0
+
+Cross-checked the records of Frank Maddox and William Henry Jennings with the National Park Service and trial scans. Documented conflicting Library of Congress accounts of Samuel J. Gibson’s birth year and distinguished his embarkation from departure from the prison. No placement changed.
+
+## Preview 0.78.0
+
+Added John Fisher, Lewis Dyer and Archibald Bogle from the Wirz trial and federal records. Each biography links to the relevant scans. Approximate dates remain in the notes. Conflicting units remain unassigned. The 67 profiles still support 18 named figures.
+
+## Preview 0.79.0
+
+Reviewed the NPS study of cemetery work. Isaac S. Hawkins remains searchable under work details and his former figure stays anonymous. Henry C. Lull’s testimony supports an interval assignment in a separate seat. Stable profile IDs now determine all named placements, independent of record order. There are 68 profiles and 18 named figures.
+
+## Preview 0.80.0
+
+Added the 158 National Park Service trial index rows to the offline research tools and SQLite. Search by name, unit or printed page. The index preserves repeated entries, separate page spans and two original readings alongside corrected navigation. It cannot add identities to the walk.
+
+## Preview 0.81.0
+
+Added a Wirz trial search to Prisoner records. Browse 158 references in groups of 25, search by unit or printed page and open the relevant Library of Congress scans. The index stays separate from biographies and burial records. No extra network request is needed to search it.
+
+## Preview 0.82.0
+
+Biographies now match documented name variants and show which spelling matched. Each variant links to a specific source in the browser, command line and SQLite. The first three cover Mardix, Boyle and William C. Jennings. Possible duplicates stay separate.
+
+## Preview 0.83.0
+
+Reviewed A. G. Blair and Charles E. Smith on the pages located through the trial index. Blair’s undated return after escape leaves his position open. Smith’s reported interval supports a separate named figure in the lane. The 70 reviewed profiles now include 19 placed identities.
+
+## Preview 0.84.0
+
+Vary shirt openings, placket lengths, button spacing and suspender fit by figure. Break up dark uninterrupted lines at the chest and taper the two bands together across the lower back. These are illustrative clothing variations. Reuse unused portrait coordinates on the shirt, with no extra vertex attributes or texture samples. Added front and rear close cameras for the same figure.
+
+## Preview 0.85.0
+
+Seal the open ends of both upper arms at all three detail levels. Align the sleeve cross section perpendicular to the upper arm before bending the mesh around the elbow. Check each shoulder edge for two opposing faces in every pose.
+
+## Preview 0.86.0
+
+Replace regular path stones with chipped, partly embedded pebbles. Vary their thickness, tilt and footprint without changing the random sequence that places debris. Use the existing gravel normal texture at a separate scale, blend shading toward worn corners and darken the base. Each stone uses 20 triangles, down from 36.
+
+## Preview 0.87.0
+
+Rebuild the Windows preview on each launch so an old dist folder cannot conceal an update after a pull. Add a build-only switch for unattended verification with the same entry point and stop on build errors before serving files.
+
+## Preview 0.88.0
+
+Replace the outdated preview gallery with five captures of the tested renderer. Include the stockade plan and a phone search by trial page. Document the source build for each set and distinguish the witness index from evidence of imprisonment.
+
+## Preview 0.89.0
+
+Add direct keyboard access to each matching source when a name or grave search spans several lists. Keep the bookmarked query unchanged. Give each pagination button a source name and an accurate count of the next group, with focus on its first new row.
+
+## Preview 0.90.0
+
+Remember how much of each source a reader has opened in the current browser history entry. After comparing a numbered grave, Back restores the original list and places keyboard focus on the selected row when the number still matches. Add a worked keyboard example and clarify the trial search shortcuts in the research guide.
+
+## Preview 0.91.0
+
+Preserve the rear palm contact in the seating solver and check it against obstacles, neighboring legs and other palms. Rotate anonymous seats where possible. Ten anonymous figures use the existing knees-up posture when their original stance cannot fit at any sampled heading. Positions, population and named placements are unchanged.
+
+## Preview 0.92.0
+
+Check the entire five metre path of each walker when fitting seats, including the turn at either end. First protect named placements by trying a small sideways path adjustment around a conflict. Then rotate adjacent anonymous figures as needed. The near and distant models, focus checks and sound continue to share the same movement calculation.
+
+## Preview 0.93.0
+
+Curve the slack fabric between shelter supports, narrow the unsupported ends and vary weave density with the dimensions of the covering. Add a finer parallel stripe on some blankets. Fade stitch detail with distance. Both mesh resolutions now sample the same folds and tint at shared positions.
+
+## Preview 0.94.0
+
+Fit low shelter hems to a plane sampled from the rendered terrain. Lean-tos follow their one ground edge and two-sided coverings average four corners. Retain vertical posts, raised canopy clearances and the ridge midpoint. Use the same fitted matrices for sight, shadow and both render distances. Correct the lighting normals for tilted panels.
+
+## Preview 0.95.0
+
+Build a recessed tin cup with a rolled lip, dark interior, uneven rim and attached handle. Shape the wooden spoon with a concave bowl and a continuous carved handle. Fit each to the rendered ground, avoid the main pole, vary orientation and stamp a small contact shadow. Shapes and placement are illustrative, drawing on JR1.
+
+## Preview 0.96.0
+
+Rest the illustrated clay shelter coverings on the upper courses. Anchor staggered blocks to the same local grade as the roof, chip individual edges and retain a simple distant wall when the close geometry leaves view. Mark the construction details as interpretive in the historical register.
+
+## Preview 0.97.0
+
+Fit paired boards inside the clear shelter opening. Orient them by the four surrounding terrain samples. The upper board now turns in the base plane, both surfaces use weathered wood, and their contact shadow follows the shared position and angle.
+
+## Preview 0.98.0
+
+Test close and middle distance figures against a standing or seated volume swept in the direction of sunlight. Keep a person outside the camera view when their shadow can reach it. Precompute the four sets of bounds once per frame and retain the full mesh ranges for visible figures.
+
+## Preview 0.99.0
+
+Connect the displayed date and pause menu to an evidence panel with direct links to both August 17 accounts and two historical photograph sources. The NPS caption on Document C gives August 16 for a view of the sinks. Keep August 17 on the strength of the dated accounts and describe the photographic evidence as mid-August.
+
+## Preview 0.100.0
+
+Add reviewed records for Warren L. Goss from the Library of Congress photograph catalog and Charles Ferren Hopkins from the NPS packet, his edited account and the Medal of Honor Society. Retain both in the unresolved group. Keep the illustrated population and all 19 named placements unchanged.
+
+## Preview 0.101.0
+
+Use the final seated pose when walking around feet, lower legs and bracing hands. A continuous capsule uses the same contact points as the rig. Prefer the tangent leading away from the contact to avoid alternating between two sideways steps.
+
+## Preview 0.102.0
+
+Orient the wear and repair on each trouser leg around its own knee. Derive the cloth direction from the thigh and shin before animation, keep patches on the front and vary the fabric, shape, angle and hand stitching. Add standing and seated close views to the route.
+
+## Preview 0.103.0
+
+Round the sleeve along an arc tangent to the upper arm and forearm, taper the wrist and darken the inner fold on a flexed elbow. Keep the original mesh budget and shoulder and wrist locations.
+
+## Preview 0.104.0
+
+Distinguish sole and bare foot impressions, mirror the arch with each step and run a second set of prints along both gate approaches. Overlap the two patterns at crossings and bring out the compression on dry lanes. Track positions remain an interpretation of traffic, independent of any named person.
+
+## Preview 0.105.0
+
+Add a keyboard-accessible guide to six features on the paused stockade plan. A ring on the reconstructed map tracks the selected place. Show a bearing, straight-line distance and a link to the historical source. Distinguish approximations from the published descriptions, including differing accounts of the spring.
+
+## Preview 0.106.0
+
+Browse Ransom by the August month and day printed in the burial list. Keep all 2,938 matching rows in register order within each day. Show blank years explicitly. The transcribed Aug 17 group has 110 entries, of which 104 lack an explicit year. The count does not give a daily toll or a list of people in the enclosure.
+
+## Preview 0.107.0
+
+Index all 94 page anchors in the Ransom register. Link every reading in the browser and command line to its electronic edition page, including rows without a grave. Rebuild the page index with the same offline import as the transcription.
+
+## Preview 0.108.0
+
+Add direct links to Ransom rows with up to two neighboring entries on each side. Select by transcription number even when the grave number is missing or repeated. Retain the exact year marks and stop at section boundaries.
+
+## Preview 0.109.0
+
+Check a clear inspection position for every profile assigned to a figure, including the six opening placements and McElroy. Adjust the gaze height for standing torsos. Assert that the identities recovered from the rendered scene match the entire date-qualified list.
+
+## Preview 0.110.0
+
+Refresh the local walk gallery from the complete inspection run, including a close view of the trouser repair. Document two worked register searches, with and without a grave number.

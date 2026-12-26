@@ -1,0 +1,70 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { extractTrial, readTrial } from '../scripts/trial.js'
+import { pageRanges, searchTrial, trialHeader, trialIndex } from '../src/trial.js'
+import { readFileSync } from 'node:fs'
+
+const index = readTrial()
+const raw = readFileSync(new URL('../data/trial.tsv', import.meta.url), 'utf8')
+test('trial index preserves repeat listings, units and non-witness material', () => {
+  assert.equal(index.length, 158)
+  assert.deepEqual(
+    ['P', 'D', '-', ''].map((p) => index.filter((r) => r.party === p).length),
+    [119, 36, 1, 2],
+  )
+  assert.deepEqual(
+    searchTrial(index, 'Robert Kellogg').map((r) => r.row),
+    [5, 145],
+  )
+  assert.ok(searchTrial(index, '12th USCT').some((r) => r.name === 'Dyer, Lewis'))
+  assert.equal(index.at(-2).name, 'Dr. Bates & Ford')
+  assert.equal(index.at(-1).party, '')
+  assert.deepEqual(searchTrial(index, '#3664'), [])
+  assert.deepEqual(searchTrial(index, '?'), [])
+})
+test('separate page ranges link to the first scan and keep gaps out of results', () => {
+  const row = index[25]
+  assert.deepEqual(
+    row.ranges.map((p) => new URL(p.source).hash),
+    ['#page=185', '#page=271', '#page=443'],
+  )
+  for (const n of [147, 148, 233, 405, 406, 407]) assert.ok(searchTrial(index, String(n)).includes(row))
+  for (const n of [149, 234, 404]) assert.ok(!searchTrial(index, String(n)).includes(row))
+  for (const [i, raw, printed] of [
+    [88, '323-345', 343],
+    [97, '36-371', 369],
+  ]) {
+    const r = index[i - 1]
+    assert.equal(r.pages, raw)
+    assert.ok(!searchTrial(index, '325').includes(r))
+    assert.ok(searchTrial(index, String(printed)).includes(r))
+    assert.ok(r.ranges[0].source.endsWith('#page=' + (printed + 38)))
+  }
+})
+test('incomplete tables, changed headings and invalid pagination fail before import', () => {
+  for (const value of ['0', '1-816', '5-4', '1,', '1.2', '100--101'])
+    assert.throws(() => pageRanges(value))
+  assert.throws(() => trialIndex(raw.replace('36-371', '369-371')))
+  assert.throws(() => trialIndex(raw.replace(trialHeader, 'name')))
+  assert.throws(() => trialIndex(raw.replace('Kellogg, Robert H.\tP', 'Kellogg, Robert H.\tX')))
+  assert.throws(() => trialIndex(raw.trim().split('\n').slice(0, -1).join('\n')))
+  assert.throws(() => extractTrial('<table>Prosecution or Defense</table>'))
+  const rows = raw
+    .trimEnd()
+    .split('\n')
+    .slice(1)
+    .map((r) => r.split('\t').slice(1))
+  rows.unshift(['Name', 'Prosecution or Defense', 'Unit', 'Union (U) or Confederate (C)', 'Pages'])
+  const html =
+    '<table>' +
+    rows
+      .map(
+        (r) =>
+          '<tr>' +
+          r.map((c) => '<td><p> ' + c.replaceAll('&', '&amp;') + ' </p></td>').join('') +
+          '</tr>',
+      )
+      .join('') +
+    '</table>'
+  assert.equal(extractTrial(html), raw)
+})

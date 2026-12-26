@@ -1,0 +1,259 @@
+import { bedroll, blanketMaterial, rollPlacement, boardStack } from './bedding.js'
+import { tinCup, spoon, utensilPlacement } from './utensils.js'
+import { clayWall, clayCourses, wallOffset, wallTop } from './clay.js'
+import * as T from 'three'
+import { height } from './world.js'
+
+const palette = [
+  0xf7dfbb, 0xd8ccb6, 0xa5a096, 0x776654, 0xe3d2ab, 0x6c6861, 0xa48569, 0xbbac97, 0x7d8181, 0x494951,
+]
+
+// One loosely stretched blanket per mesh, rigged to an uneven ridge or a single slope.
+export function drape(id, cols = 10, rows = 6) {
+  const geo = new T.PlaneGeometry(1, 1, cols, rows)
+  const pos = geo.attributes.position,
+    colors = []
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      z = -pos.getY(i),
+      u = x + 0.5,
+      t = z + 0.5
+    const sag = Math.sin(t * Math.PI)
+    const ridge = 1 - Math.abs(x) * 2
+    const lean = id === 2 || id === 5
+    let y = lean ? u : ridge
+    if (id === 4) y = 0.39 + 0.61 * y
+    if (id === 6) y = 0.6 + 0.4 * u
+    const onBeam = lean || id === 6 ? u > 0.99 : Math.abs(x) < 0.001
+    // The cloth is pulled tight at the upright posts. Slack gathers
+    // between supports, especially below the ridgeline.
+    const side = Math.abs(x) > 0.499
+    const pinned = onBeam || (side && (id === 4 || id === 6))
+    const atPost = pinned && Math.abs(z) > 0.499
+    // Use cloth coordinates, never vertex indices. The far mesh samples the
+    // same fabric, so its outer corners and beam stay fixed at the switch.
+    const panel = lean || id === 6 ? u : ridge
+    const fullness = Math.sin(Math.PI * panel)
+    const pull = Math.sin(17 * z + 2.7 * panel + id) + 0.54 * Math.sin(29 * z - panel * 3 + id * 0.78)
+    const drop = 0.066 + 0.026 * Math.sin(id) + fullness * 0.058
+    if (!onBeam) {
+      const tension = pinned ? sag : 1
+      y -= sag * drop + fullness * (0.035 + 0.015 * Math.cos(4.7 * z + id))
+      y += tension * (0.013 * pull + 0.019 * fullness * Math.sin(9 * panel + id + z))
+    }
+    const ragged =
+      0.5 + 0.27 * Math.sin(34 * x + 21 * z + id) + 0.23 * Math.cos(17 * z - 24 * x + id * 4)
+    const depth = atPost ? Math.sign(z) * 0.478 : z * (0.971 + 0.065 * ragged - 0.08 * fullness)
+    // Grounded hems lie on the local plane. Slack builds toward the
+    // middle of the panel rather than disappearing below the soil.
+    if (id !== 4 && id !== 6 && !onBeam) {
+      const foot = T.MathUtils.smoothstep(panel, 0, 0.32)
+      y = panel + (y - panel) * foot
+    }
+    if (id === 7) y = wallTop + (1 - wallTop) * y
+    y += depth * 0.115 * Math.sin(id + 2)
+    const width = onBeam ? x : atPost ? Math.sign(x) * 0.49 : x + 0.024 * Math.sin(10 * z + id)
+    pos.setXYZ(i, id === 7 ? width * 2 * wallOffset : width, y, depth)
+    const value = (0.56 + Math.min(1, Math.max(0, y)) * 0.44) * (0.84 + ragged * 0.16)
+    const patch = (id % 2 && u > 0.59 && t < 0.4) || (id === 6 && t > 0.7)
+    colors.push(value, value * (patch ? 0.83 : 1), value * (patch ? 0.61 : 1))
+  }
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.computeVertexNormals()
+  return geo
+}
+
+// Fit a plane to the four corners of the footprint. The uprights remain
+// vertical and the ridge midpoint stays at the staged height. Only the
+// loose lower edges need a correction for the tilt built into the mesh.
+export function roofFit(hut, ground) {
+  const { x, y, z, c, s, w, d, h, model } = hut
+  const tilt = 0.115 * Math.sin(model + 2)
+  if (model === 4 || model === 6) return { base: y + 0.07, scale: h, du: 0, dv: 0, rise: tilt * h }
+  const corner = (i, j) =>
+    ground(x + (i * c * w) / 2 + (j * s * d) / 2, z - (i * s * w) / 2 + (j * c * d) / 2)
+  const a = corner(-1, -1),
+    b = corner(1, -1),
+    e = corner(-1, 1),
+    f = corner(1, 1)
+  const base = (a + b + e + f) * 0.25 + 0.012
+  const du = (b + f - a - e) * 0.5
+  const ridge = model === 2 || model === 5 ? 0.5 : 0
+  // A lean-to has only one grounded side. Follow both ends of that hem.
+  const rise = ridge ? e - a : (e + f - a - b) * 0.5
+  const scale = y + 0.07 + h - base - du * ridge
+  return { base, scale, du, dv: rise - tilt * scale, rise }
+}
+
+// A folded shirt drying across a short shelter pole. Both sides curl over
+// the top so it holds its shape from either opening.
+function washedShirt() {
+  const columns = 24,
+    rows = 20
+  const geo = new T.PlaneGeometry(1, 1, columns, rows)
+  const { position, uv } = geo.attributes
+  for (let i = 0; i < position.count; i++) {
+    const u = 2 * uv.getX(i) - 1,
+      t = 2 * uv.getY(i) - 1
+    const arm = Math.max(0, (Math.abs(u) - 0.66) / 0.34)
+    const hang = Math.abs(t),
+      curve = Math.min(1, hang * 6)
+    const fold = Math.sin(u * 17 + t * 0.94) + 0.41 * Math.cos(29 * u + t)
+    const length = (t < 0 ? 0.384 : 0.348) * (1 - 0.61 * arm)
+    const x = u * (0.318 - 0.035 * arm + 0.009 * hang)
+    const y =
+      0.038 * Math.cos(curve * Math.PI * 0.5) -
+      Math.max(0, hang - 1 / 6) * length -
+      0.125 * arm +
+      0.012 * hang * fold
+    const z =
+      Math.sign(t) * (0.037 * Math.sin(curve * Math.PI * 0.5) + hang * 0.029) + 0.022 * hang * fold
+    position.setXYZ(i, x, y, z)
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+
+export function shelters(world, m, b, ground = height) {
+  const { solid: add, levels } = b
+  const pole = levels(
+    new T.CylinderGeometry(0.46, 0.5, 1, 7),
+    new T.CylinderGeometry(0.46, 0.5, 1, 3, 1, true),
+  )
+  const fabrics = Array.from({ length: 8 }, (_, i) => levels(drape(i), drape(i, 4, 2)))
+  const shirt = levels(washedShirt())
+  const clay = levels(clayWall(), clayWall(false))
+  // Two narrow turns just below each joint. The bands share one mesh
+  // and use the same short-distance batch as other small possessions.
+  const binding = levels(new T.CylinderGeometry(0.5, 0.49, 1, 7, 1, true))
+  const cord = new T.MeshStandardMaterial({ map: m.cloth.map, roughness: 0.97 })
+  const linen = new T.MeshStandardMaterial({
+    map: m.cloth.map,
+    normalMap: m.cloth.normalMap,
+    normalScale: new T.Vector2(0.17, 0.17),
+    side: T.DoubleSide,
+    roughness: 0.97,
+  })
+  const roll = levels(bedroll()),
+    wool = blanketMaterial(m.cloth)
+  const ladle = levels(spoon())
+  const tin = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.44, roughness: 0.51 })
+  const cup = levels(tinCup())
+  for (const hut of world.huts) {
+    const { x, y, z, w, d, h, angle: a, c, s, model: k, tint, seed } = hut
+    const local = (u, v) => [x + c * u + s * v, z - s * u + c * v]
+    const lean = k === 2 || k === 5 || k === 6,
+      ridge = lean ? w * 0.5 : 0
+    const color = palette[Math.floor(tint * palette.length)]
+    const fit = roofFit(hut, ground)
+    add(m.cloth, fabrics[k], x, fit.base, z, w, fit.scale, d, color, a, 0, 0, fit)
+    const wood = seed > 0.5 ? 0x918675 : 0xd5b58a
+    for (const dir of [-1, 1]) {
+      const along = dir * d * 0.478
+      const rise = dir * 0.478 * fit.rise
+      function post(u, top, diameter) {
+        const [px, pz] = local(u, along)
+        const base = ground(px, pz) - 0.081
+        add(m.wood, pole, px, (base + top) / 2, pz, diameter, top - base, diameter * 0.93, wood, a)
+        const joint = top - (u === ridge ? 0.112 : 0.044)
+        for (const turn of [-1, 1]) {
+          add(
+            cord,
+            binding,
+            px,
+            joint + turn * 0.01,
+            pz,
+            diameter + 0.012,
+            0.014,
+            diameter + 0.01,
+            seed > 0.64 ? 0xa28c6c : 0xcab896,
+            a,
+            turn * 0.18,
+          )
+        }
+      }
+      post(ridge, y + h + 0.135 + rise, 0.062)
+      if (k === 6 || k === 4) {
+        const top = y + 0.07 + (k === 4 ? 0.39 : 0.6) * h + rise
+        post(-w * 0.49, top + 0.033, 0.054)
+        if (k === 4) post(w * 0.49, top + 0.033, 0.051)
+        if (k === 4 && seed < 0.34 && h > 1.18 && dir === (seed < 0.17 ? 1 : -1)) {
+          const [sx, sz] = local(-w * 0.245, along)
+          const bar = top - 0.073
+          add(m.wood, pole, sx, bar, sz, 0.042, w * 0.49 + 0.098, 0.042, wood, a, 0, Math.PI / 2)
+          add(linen, shirt, sx, bar, sz, 0.93 + seed * 0.25, 1, 1, seed > 0.17 ? 0x939388 : 0xd6c9b4, a)
+        }
+      }
+    }
+    const [px, pz] = local(ridge, 0)
+    add(
+      m.wood,
+      pole,
+      px,
+      y + h + 0.03,
+      pz,
+      0.066,
+      d + 0.35,
+      0.073,
+      wood,
+      a,
+      Math.PI / 2 - Math.atan2(fit.rise, d),
+    )
+    if (k === 7) clayCourses(hut, fit, (...args) => add(m.clay, clay, ...args))
+    if (hut.dug) continue
+    if (seed < 0.38) {
+      const place = rollPlacement(hut, ground)
+      const shade = [0x97775c, 0x716761, 0x806c52, 0xb6a181, 0x666364][Math.floor(tint * 5)]
+      add(
+        wool,
+        roll,
+        place.x,
+        place.y,
+        place.z,
+        place.length,
+        place.thickness,
+        0.23,
+        shade,
+        a,
+        0,
+        place.bank,
+      )
+    } else if (seed < 0.64) {
+      const mug = utensilPlacement(hut, ground)
+      add(
+        tin,
+        cup,
+        mug.x,
+        mug.y,
+        mug.z,
+        1,
+        1,
+        1,
+        tint < 0.5 ? 0xbbafa4 : 0xc7c4ba,
+        mug.yaw,
+        mug.tilt,
+        mug.bank,
+      )
+      if (seed > 0.54) {
+        const p = utensilPlacement(hut, ground, true)
+        add(m.wood, ladle, p.x, p.y, p.z, 1, 1, 1, 0xbb9463, p.yaw, p.tilt, p.bank)
+      }
+    } else if (seed < 0.82) {
+      for (const [i, p] of boardStack(hut, ground).entries())
+        add(
+          m.wood,
+          null,
+          p.pos.x,
+          p.pos.y,
+          p.pos.z,
+          p.w,
+          p.h,
+          p.d,
+          i ? 0xcab299 : 0x967857,
+          p.angle,
+          p.tilt,
+          p.bank,
+        )
+    }
+  }
+}

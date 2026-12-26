@@ -1,0 +1,106 @@
+import { X, Z, LINE, GATES, spring, branch } from './world.js'
+import { stations, heading } from './plan.js'
+
+// Coordinates refer to the reconstructed walk. Distances are horizontal,
+// including when a point lies beyond the walkable limit.
+const guards = [0, 1, 2, 3].flatMap((side) =>
+  stations(side).map((u) => ({
+    x: side < 2 ? (side ? X : -X) : u,
+    z: side < 2 ? u : side === 2 ? -Z : Z,
+  })),
+)
+const history = [
+  'NPS · Prison history',
+  'https://www.nps.gov/ande/learn/historyculture/camp_sumter_history.htm',
+]
+const gateSource = [
+  'NPS · Cultural landscape report (PDF)',
+  'https://irma.nps.gov/DataStore/FileSource/Get/2233553?filename=ANDE+CLR+final+June+2015.pdf#page=30',
+]
+export const landmarks = [
+  {
+    name: 'Stockade Branch',
+    points: ({ x }) => [{ x, z: branch(x) }],
+    evidence:
+      'Prisoners drew water and washed in a stream already contaminated upstream. Riddle photographed the latrines along the branch.',
+    estimate:
+      'The bends and water level are estimates. The ring marks the channel at your east–west position.',
+    source: ['Library of Congress · South end', 'https://www.loc.gov/item/2017650849/'],
+  },
+  {
+    name: 'Providence Spring',
+    points: () => [spring],
+    evidence:
+      'Water emerged on the western slope beyond the deadline. Ransom described it on August 13. The park tour gives August 14.',
+    estimate: 'The small pool and collecting cup illustrate how prisoners might have reached the water.',
+    source: [
+      'NPS · Walking tour, p. 8 (PDF)',
+      'https://www.nps.gov/common/uploads/teachers/lessonplans/Self-guided%20Prison%20Site%20Walking%20Tour%20508.pdf#page=8',
+    ],
+  },
+  ...GATES.map((z, i) => ({
+    name: i ? 'South gate' : 'North gate',
+    points: () => [{ x: -X, z }],
+    evidence:
+      'Two gate pens stood along the west wall. Each enclosed a space about 30 feet square. Enslaved people helped build the prison.',
+    estimate:
+      'The ' +
+      (i ? 'southern' : 'northern') +
+      ' approach and the placement of its timber doors are approximate.',
+    source: gateSource,
+  })),
+  {
+    name: 'Nearest deadline rail',
+    points: ({ x, z }) => [
+      { x: -X + LINE, z },
+      { x: X - LINE, z },
+      { x, z: -Z + LINE },
+      { x, z: Z - LINE },
+    ],
+    evidence:
+      'Guards could shoot prisoners who crossed the deadline. The park describes a line 19 feet inside the stockade.',
+    estimate:
+      'The dashed line marks this boundary. The walk stops just short of it. Individual rails and posts are reconstructed.',
+    source: history,
+  },
+  {
+    name: 'Nearest guard post',
+    points: () => guards,
+    evidence:
+      'Sentries watched the enclosure from elevated boxes. The park describes an interval of about 30 yards.',
+    estimate:
+      'The plan shows 54 posts. Their spacing varies slightly near the gates. Exact positions and roof shapes are unknown.',
+    source: history,
+  },
+]
+export function locate(place, pos) {
+  const distance = (q) => Math.hypot(q.x - pos.x, q.z - pos.z)
+  const target = place.points(pos).reduce((a, b) => (distance(a) <= distance(b) ? a : b))
+  const metres = distance(target)
+  const degrees = heading(Math.atan2(pos.x - target.x, pos.z - target.z))
+  const direction = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(degrees / 45) % 8]
+  return { target, metres, degrees, direction }
+}
+
+export function updateLandmark(panel, pos) {
+  const select = panel.querySelector('select')
+  if (!select.options.length) for (const place of landmarks) select.add(new Option(place.name))
+  const show = () => {
+    const place = landmarks[select.selectedIndex]
+    const { target, metres, degrees, direction } = locate(place, pos)
+    const ring = panel.querySelector('[data-landmark]')
+    ring.setAttribute('cx', target.x)
+    ring.setAttribute('cy', target.z)
+    panel.querySelector('#distance').textContent =
+      metres < 0.5
+        ? 'At your position'
+        : Math.round(metres) + ' m ' + direction + ' · ' + degrees + '° from north'
+    panel.querySelector('#account').textContent = place.evidence
+    panel.querySelector('#estimate').textContent = place.estimate
+    const link = panel.querySelector('a')
+    link.href = place.source[1]
+    link.textContent = place.source[0] + ' ↗'
+  }
+  select.onchange = show
+  show()
+}
