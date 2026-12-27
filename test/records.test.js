@@ -22,6 +22,15 @@ test('presences have retrievable source keys, eligibility and uncertainty', () =
   assert.equal(age(shea), null)
   assert.ok(!present.includes(shea))
 })
+test('Maile’s detachment date supports arrival but leaves the transfer open', () => {
+  const p = people.find((p) => p.id === 'maile-jl')
+  assert.equal(p.arrival, '1864-05-23')
+  assert.equal(p.departure, null)
+  assert.equal(p.rank, null)
+  assert.equal(p.basis, 'unknown')
+  assert.match(sources[p.sources[0]][1], /#Page_55$/)
+  assert.ok(!present.includes(p))
+})
 test('photograph and water accounts preserve uncertainty about locations on August 17', () => {
   const goss = people.find((p) => p.id === 'goss-wl'),
     hopkins = people.find((p) => p.id === 'hopkins-cf')

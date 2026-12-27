@@ -476,3 +476,7 @@ Standing prisoners now shift their weight with pauses and look around at differe
 ## Preview 0.113.0
 
 Keep the sentries planted on their platforms. Turn the head first, follow with the shoulders and pause between changes in direction. Use the same watch timing on the detailed and distant models. The movements are illustrative.
+
+## Preview 0.114.0
+
+Record John L. Maile’s May 23 arrival from page 55 of his memoir. Link the page directly, distinguish his later stay at Florence and retain the unresolved August 17 status. Update the park research questions to ask about corroboration and the missing transfer date.

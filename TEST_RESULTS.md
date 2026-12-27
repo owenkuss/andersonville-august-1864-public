@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.113.0
+# Test results · Windows preview 0.114.0
+
+146 Node tests passed. SQLite integrity and the production build passed. Verified the page 55 anchor in the electronic edition, checked John Maile in the command-line results and asserted that no transfer date, rank or placement was inferred.
+
+## Earlier baseline · Windows preview 0.113.0
 
 145 Node tests passed. SQLite integrity and the production build passed. Sampled 54 phases at 60 Hz for 30 seconds. Checked angular velocity, dwell time and delayed shoulder turns. Rendered a west wall post at two times in the Chrome route. All inspection views passed.
 

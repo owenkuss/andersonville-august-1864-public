@@ -61,7 +61,7 @@ Is there an existing public or shareable electronic extract of the prisoner data
 
 Please let me know which fields can be cited or redistributed in a public GitHub repository and an educational website, and what credit you require. I am seeking historical records only. Please omit private donor or descendant information and restricted material.
 
-If an extract is unavailable, could you check Hugh Gibson, Company I, 114th Illinois Infantry, captured June 10, 1864, and John L. Maile, Company F, 8th Michigan Infantry, captured May 6, 1864? In particular, do you have dates or references establishing whether each was held at Andersonville on August 17?
+If an extract is unavailable, could you check Hugh Gibson, Company I, 114th Illinois Infantry, captured June 10, 1864, and John L. Maile, Company F, 8th Michigan Infantry, captured May 6, 1864? Maile recalled entering with detachment 55 on May 23. Can you confirm that entry, identify the date he left and locate any records of either man at Andersonville on August 17?
 
 Thank you for your help.
 

@@ -215,12 +215,13 @@
     "state": "Michigan",
     "capture": "1864-05-06",
     "location": "Battle of the Wilderness, Virginia",
-    "arrival": null,
+    "arrival": "1864-05-23",
     "departure": null,
-    "outcome": "Survived imprisonment and wrote a memoir.",
+    "outcome": "Survived imprisonment. Describes the following winter at Florence, South Carolina, and later published a memoir.",
     "basis": "unknown",
-    "note": "Maile describes illness at Andersonville in August. This record leaves his location on August 17 open pending a dated cross-check. The effective date of his commission is unclear.",
+    "note": "Maile dates his detachment’s entry to May 23 on page 55. He describes illness at Andersonville in August without specifying the day. His date of transfer to Florence and the effective date of his commission are unclear.",
     "sources": [
+      "JME",
       "JM"
     ]
   },
