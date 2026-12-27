@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.126.0
+# Test results · Windows preview 0.127.0
+
+161 Node tests passed. SQLite integrity and the production build passed. The initial seed filled the instance allocation. Reduced placement attempts, then verified 3,243 clumps in one batch, triangle contacts by raycast and clear corridors. Inspected the opening view at 1,177,785 triangles. All 21 named checks passed. The Chrome moving sample averaged 52.5 fps on Low, 25.7 on Balanced and 20.2 on High.
+
+## Earlier baseline · Windows preview 0.126.0
 
 160 Node tests passed. SQLite integrity and the production build passed. Checked every lower limb against the trunk centerline and the corresponding branch on the crown. Each trunk and five limbs together use 60 triangles. The Chrome route, 21 named inspections and canopy motion check passed. Reviewed the treeline above Stockade Branch.
 

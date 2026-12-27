@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { weedCover, vegetation, tuft, leafMaterial } from '../src/weeds.js'
-import { ShaderLib, Mesh, Matrix4, Vector3 } from 'three'
+import { ShaderLib, Mesh, Matrix4, Vector3, Raycaster } from 'three'
 import { fadeShadows } from '../src/shadows.js'
 import { X, Z, GATES, LINE, branch } from '../src/world.js'
 
@@ -115,7 +115,30 @@ test('partial middle wall follows the hillside beyond the enclosure and stops sh
     }
   })
 })
-import { clearingColors, exteriorFloor, cutTrees } from '../src/clearing.js'
+import { clearingColors, exteriorFloor, cutTrees, fieldGrass } from '../src/clearing.js'
+test('distant grass follows the clearing triangles and leaves gate and creek corridors open', () => {
+  const floor = exteriorFloor(),
+    map = clearingColors(woodlandStand())
+  const grass = fieldGrass(floor, map),
+    ground = new Mesh(floor)
+  assert.ok(grass.count > 1500 && grass.count < 4800)
+  assert.ok((grass.count * grass.geometry.attributes.position.count) / 3 < 34000)
+  const m = new Matrix4(),
+    down = new Vector3(0, -1, 0)
+  for (let i = 0; i < grass.count; i++) {
+    grass.getMatrixAt(i, m)
+    const center = new Vector3().setFromMatrixPosition(m)
+    const { x, z } = center
+    assert.ok(Math.max(Math.abs(x) - X, Math.abs(z) - Z) > 17)
+    assert.ok(Math.abs(z - branch(x)) > 9.99)
+    if (x < -X) assert.ok(GATES.every((g) => Math.abs(g - z) > 6.99))
+    if (i % 211 === 0) {
+      const ray = new Raycaster(center.clone().addScaledVector(down, -2), down)
+      const [hit] = ray.intersectObject(ground)
+      assert.ok(hit.point.distanceTo(center) < 0.0001)
+    }
+  }
+})
 import { woodlandStand, crownGeometry, crownMaterial, treeGeometry } from '../src/woodland.js'
 test('each exposed limb connects one trunk to its own lower spray in a single batch', () => {
   const trees = woodlandStand()

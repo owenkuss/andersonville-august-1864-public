@@ -14,7 +14,7 @@ Select **August 17, 1864** on the title screen or **Why August 17?** while pause
 
 ## Start on Windows
 
-Current preview 0.126.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.127.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 

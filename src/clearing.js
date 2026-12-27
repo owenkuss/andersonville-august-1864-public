@@ -103,6 +103,92 @@ export function cutTrees() {
   return items
 }
 
+// The exterior is seen from across the stockade. At this distance a blade
+// is smaller than a pixel. Each taper represents a small group of shoots.
+export function fieldGrass(floor, map) {
+  const shape = new T.BufferGeometry(),
+    vertices = [],
+    colors = []
+  const rand = random(186418)
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      c = Math.cos(a),
+      s = Math.sin(a)
+    const reach = 0.16 + rand() * 0.38
+    for (const side of [-1, 1]) {
+      vertices.push(c * 0.12 - side * s * 0.162, -0.042, s * 0.12 + side * c * 0.162)
+      colors.push(0.29, 0.3, 0.26)
+    }
+    vertices.push(c * reach, 0.57 + rand() * 0.5, s * reach)
+    colors.push(1.18, 1.12, 0.96)
+  }
+  shape.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+  shape.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  const material = new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true })
+  const mesh = new T.InstancedMesh(shape, material, 4800)
+  mesh.count = 0
+  const { widthSegments: cols, heightSegments: rows } = floor.parameters
+  const p = floor.attributes.position,
+    texels = map.image.data
+  const color = new T.Color(),
+    m = new T.Matrix4()
+  for (let n = 0; n < 3960 && mesh.count < mesh.instanceMatrix.count; n++) {
+    const along = n % 4 < 2,
+      sign = n % 2 ? 1 : -1
+    const t = (rand() * 2 - 1) * ((along ? Z : X) + 17)
+    const edge = sign * ((along ? X : Z) + 19 + rand() * 44)
+    const cx = along ? edge : t,
+      cz = along ? t : edge
+    const sample = 4 * (Math.floor(cx + width / 2) + width * Math.floor(depth / 2 - cz))
+    // The same dry areas and green patches that tint the earth also govern density.
+    const green = clamp((texels[sample + 1] / Math.max(1, texels[sample]) - 0.73) * 1.15, 0, 1)
+    if (rand() > 0.09 + 0.68 * green) continue
+    const count = 1 + Math.floor(rand() * 4)
+    for (let k = 0; k < count && mesh.count < mesh.instanceMatrix.count; k++) {
+      const x = cx + rand() * 3 - 1.5,
+        z = cz + rand() * 3 - 1.5
+      if (Math.abs(z - branch(x)) < 10 || (x < -X && GATES.some((g) => Math.abs(z - g) < 7))) continue
+      // Fit the bases to the very triangle beneath this clump. Sample
+      // the rendered exterior grid including its vertical offset.
+      const u = (x / width + 0.5) * cols,
+        v = (z / depth + 0.5) * rows
+      const col = Math.floor(u),
+        row = Math.floor(v),
+        i = col + row * (cols + 1)
+      const dx = u - col,
+        dz = v - row
+      const a = p.getY(i),
+        b = p.getY(i + 1),
+        c = p.getY(i + cols + 1),
+        d = p.getY(i + cols + 2)
+      const upper = dx + dz <= 1
+      const y = upper
+        ? a * (1 - dx - dz) + b * dx + c * dz
+        : d * (dx + dz - 1) + b * (1 - dz) + c * (1 - dx)
+      const gx = ((upper ? b - a : d - c) * cols) / width,
+        gz = ((upper ? c - a : d - b) * rows) / depth
+      const size = 0.56 + 0.8 * rand(),
+        h = (0.25 + 0.54 * green) * (0.55 + rand() * 0.58)
+      const angle = rand() * Math.PI * 2
+      m.makeRotationY(angle)
+      const e = m.elements
+      e[0] *= size
+      e[2] *= size
+      e[8] *= size
+      e[10] *= size
+      e[1] = e[0] * gx + e[2] * gz
+      e[9] = e[8] * gx + e[10] * gz
+      e[5] = h
+      m.setPosition(x, y, z)
+      mesh.setMatrixAt(mesh.count, m)
+      const light = ((0.63 + 0.52 * rand()) * texels[sample + 1]) / 158
+      color.setRGB((0.33 - 0.17 * green) * light, (0.21 + 0.04 * green) * light, 0.051 * light)
+      mesh.setColorAt(mesh.count++, color)
+    }
+  }
+  return mesh
+}
+
 export function addClearing(scene, soil, trees) {
   const map = clearingColors(trees)
   map.generateMipmaps = true
@@ -122,7 +208,8 @@ export function addClearing(scene, soil, trees) {
    `,
       )
   }
-  scene.add(new T.Mesh(exteriorFloor(), surface))
+  const floor = exteriorFloor()
+  scene.add(new T.Mesh(floor, surface), fieldGrass(floor, map))
   const stumps = cutTrees()
   const mesh = new T.InstancedMesh(
     new T.CylinderGeometry(0.41, 0.56, 1, 5),

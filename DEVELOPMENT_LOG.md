@@ -528,3 +528,7 @@ Use a shared breeze for the grass and treetops. Let branch tips move with the gu
 ## Preview 0.126.0
 
 Thicken distant trunks just below the crowns. Attach five visible lower limbs to each tree, with tapered wood terminating inside its own foliage. Share the existing trunk draw call.
+
+## Preview 0.127.0
+
+Scatter clusters of grass over the clearing beyond the prison walls. Sample the color of the external ground and fit each clump to the slope of the rendered triangle. Leave both gate approaches and the creek corridor clear.
