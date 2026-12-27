@@ -419,7 +419,7 @@ export function landscape(scene, world, m, b, time, sky) {
       guards.push({ x, y: y + 0.08, z, angle, phase: rand() * 6 })
     }
   }
-  forest(scene, m.woodland, m.ground.map, m.wood)
+  forest(scene, m.woodland, m.ground.map, m.wood, time)
   vegetation(b.track, time, ground, shadow)
   scatter(ground, b, m, rand, shadow)
   for (const z of GATES) {

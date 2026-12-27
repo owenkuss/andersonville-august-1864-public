@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.124.0
+# Test results · Windows preview 0.125.0
+
+159 Node tests passed. SQLite integrity and the production build passed. Checked fixed branch roots and paired tips. Above the eastern wall, 6,140 color channel values changed across 1.22 seconds. Returning to the first time reproduced the entire sample exactly. The Chrome route and all 21 inspection views passed.
+
+## Earlier baseline · Windows preview 0.124.0
 
 158 Node tests passed. SQLite integrity and the production build passed. Verified 77 biographies, 21 assignments and 41 unresolved dates. Chrome exercised the group link, five evidence labels and Badger search. The first mobile capture omitted the first name at the top. Adjusted keyboard focus and scrolling, then repeated the production walkthrough and confirmed all five were visible.
 

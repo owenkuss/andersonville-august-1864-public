@@ -96,6 +96,26 @@ try {
     }
   })
   console.log('Ground after preset changes', lighting)
+  // Above the eastern stockade, only the tops of the trees move.
+  const crowns = await page.evaluate(() => {
+    const sim = window.sim,
+      gl = document.querySelector('canvas').getContext('webgl2')
+    function read(t) {
+      sim.draw({ x: 16, z: 73.6, yaw: -2.6, pitch: -0.32 }, t, 0)
+      const bytes = new Uint8Array(200 * 54 * 4)
+      gl.readPixels(675, gl.drawingBufferHeight - 108, 200, 54, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
+      return bytes
+    }
+    const a = read(2.56),
+      b = read(3.78),
+      c = read(2.56)
+    return {
+      moving: a.filter((v, i) => v !== b[i]).length,
+      repeat: a.filter((v, i) => v !== c[i]).length,
+    }
+  })
+  console.log('Canopy color samples', crowns)
+  assert.ok(crowns.moving > 20 && crowns.repeat === 0, JSON.stringify(crowns))
   assert.ok(lighting.drift < 1 && lighting.low > lighting.back + 1, JSON.stringify(lighting))
   const inspected = await page.evaluate(async () => {
     const { height, EYE } = await import('/src/world.js')

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { breezeGLSL } from './breeze.js'
 import { X, Z, LINE, branch, GATES, clamp, springRadius } from './world.js'
 
 // Maile pp. 31–32 describes weeds in the inaccessible strip. Density and height
@@ -121,7 +122,8 @@ export function leafMaterial(time, fadeEnd) {
       diffuse,
     )
     shader.vertexShader =
-      'uniform float breezeTime, fadeEnd;\n' +
+      breezeGLSL +
+      'uniform float fadeEnd;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -133,7 +135,7 @@ export function leafMaterial(time, fadeEnd) {
       float end=fadeEnd*(.96+.04*sin(phase*11.));
       float growth=1.-smoothstep(end*.73,end,range);
       transformed*=growth;
-      float gust=.62+.38*sin(phase*.36-breezeTime*.81);
+      float gust=gustAt(phase);
       float height=transformed.y*instanceMatrix[1].y;
       vec2 drift=height*height*gust*vec2(.127*sin(phase-breezeTime*2.3),.071*cos(phase*1.8-breezeTime*3.1));
       // Apply wind before projection and shadow lookup share world position.

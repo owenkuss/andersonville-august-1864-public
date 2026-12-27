@@ -6,11 +6,11 @@ import { height, X, Z } from './world.js'
 
 // A continuous skirt follows the slope on each side. Mirrored UVs avoid hard
 // seams at the texture edges. The second line has independent heights and phase.
-export function forest(scene, texture, soil, wood) {
+export function forest(scene, texture, soil, wood, time) {
   const trees = woodlandStand()
   addClearing(scene, soil, trees)
   addMiddleStockade(scene, wood)
-  addWoodland(scene, trees)
+  addWoodland(scene, trees, time)
   texture.anisotropy = 4
   texture.wrapS = T.MirroredRepeatWrapping
   texture.colorSpace = T.SRGBColorSpace

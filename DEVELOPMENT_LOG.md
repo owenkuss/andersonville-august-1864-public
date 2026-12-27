@@ -520,3 +520,7 @@ Add Charles B. Chapin as an inferred presence based on two entries in Shatzel’
 ## Preview 0.124.0
 
 Make the May 23 ration group searchable from its five biographies. Record Naramore, Badger and McCune without assigning them a place on August 17. Preserve the unresolved Badger name and death month.
+
+## Preview 0.125.0
+
+Use a shared breeze for the grass and treetops. Let branch tips move with the gusts while keeping their attachment points fixed. Time follows the walk so pausing also holds the foliage.

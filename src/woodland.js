@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { breezeGLSL } from './breeze.js'
 import { X, Z, height, random } from './world.js'
 
 // The treeline is an interpretation. Keep the cleared strip around the
@@ -98,6 +99,7 @@ export function crownGeometry(trees) {
   const rand = random(186404)
   const points = [],
     uv = [],
+    wind = [],
     colors = [],
     indices = []
   const tint = new T.Color()
@@ -128,6 +130,9 @@ export function crownGeometry(trees) {
           [0, 1],
         ]) {
           const off = length * u * 1.28 - 0.31
+          // One phase and one displacement for the two crossed planes.
+          // Roots stay fixed. Longer limbs respond more at their tips.
+          wind.push(0.73 * x + 0.45 * z, u * Math.min(0.22, length * (broad ? 0.032 : 0.045)), a + t * 2)
           points.push(
             x + dx * off - dz * w * v,
             tip + sign * w * v * 0.77 + u * lift,
@@ -146,11 +151,42 @@ export function crownGeometry(trees) {
   crowns.setAttribute('position', new T.Float32BufferAttribute(points, 3))
   crowns.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   crowns.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  crowns.setAttribute('wind', new T.Float32BufferAttribute(wind, 3))
   crowns.setIndex(indices)
+  crowns.computeBoundingSphere()
+  crowns.boundingSphere.radius += 0.25
   return crowns
 }
 
-export function addWoodland(scene, trees) {
+export function crownMaterial(map, time) {
+  const mat = new T.MeshBasicMaterial({
+    map,
+    side: T.DoubleSide,
+    vertexColors: true,
+    alphaTest: 0.38,
+    alphaToCoverage: true,
+    toneMapped: false,
+  })
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.breezeTime = time
+    shader.vertexShader =
+      breezeGLSL +
+      'attribute vec3 wind;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      float gust=gustAt(wind.x);
+      float wave=wind.x*.36-breezeTime*1.28;
+      float sway=wind.y*gust;
+      transformed+=sway*vec3(.73*sin(wave),.37*sin(2.1*wave+wind.z),.43*cos(wave+.34));
+    `,
+      )
+  }
+  return mat
+}
+
+export function addWoodland(scene, trees, time) {
   const stems = new T.InstancedMesh(
     new T.CylinderGeometry(0.08, 0.23, 1, 5, 1, true),
     new T.MeshBasicMaterial({ color: 0x514337 }),
@@ -163,13 +199,6 @@ export function addWoodland(scene, trees) {
     frame.makeScale(thickness, length, thickness).setPosition(x, y + 0.5 * length, z)
     stems.setMatrixAt(i, frame)
   }
-  const mat = new T.MeshBasicMaterial({
-    map: foliage(),
-    side: T.DoubleSide,
-    vertexColors: true,
-    alphaTest: 0.38,
-    alphaToCoverage: true,
-    toneMapped: false,
-  })
+  const mat = crownMaterial(foliage(), time)
   scene.add(stems, new T.Mesh(crownGeometry(trees), mat))
 }

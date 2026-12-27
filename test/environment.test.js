@@ -116,7 +116,33 @@ test('partial middle wall follows the hillside beyond the enclosure and stops sh
   })
 })
 import { clearingColors, exteriorFloor, cutTrees } from '../src/clearing.js'
-import { woodlandStand, crownGeometry } from '../src/woodland.js'
+import { woodlandStand, crownGeometry, crownMaterial } from '../src/woodland.js'
+test('wind moves shoot tips together without shifting roots, even when paused', () => {
+  const trees = woodlandStand().slice(0, 9)
+  const g = crownGeometry(trees)
+  const wind = g.attributes.wind
+  assert.equal(wind.count, g.attributes.position.count)
+  for (let i = 0; i < wind.count; i += 8) {
+    for (let k = 0; k < 8; k++) {
+      assert.equal(wind.getX(i + k), wind.getX(i))
+      assert.equal(wind.getZ(i + k), wind.getZ(i))
+      if (k % 4 === 1 || k % 4 === 2) {
+        assert.equal(wind.getY(i + k), wind.getY(i + 1))
+        assert.ok(wind.getY(i + k) > 0 && wind.getY(i + k) <= 0.221)
+      } else assert.equal(wind.getY(i + k), 0)
+    }
+  }
+  const time = { value: 1 }
+  for (const [mat, key] of [
+    [leafMaterial(time, { value: 48 }), 'lambert'],
+    [crownMaterial(null, time), 'basic'],
+  ]) {
+    const shader = { ...ShaderLib[key], uniforms: {} }
+    mat.onBeforeCompile(shader)
+    assert.equal(shader.uniforms.breezeTime, time)
+    assert.ok(shader.vertexShader.includes('float gust=gustAt('))
+  }
+})
 test('mixed crowns have distinct profiles and share the existing geometry budget', () => {
   const trees = woodlandStand()
   for (const broad of [true, false]) {
