@@ -536,3 +536,7 @@ Scatter clusters of grass over the clearing beyond the prison walls. Sample the 
 ## Preview 0.128.0
 
 Refresh the public preview with captures from the v0.127.0 walk, the two wells, the pail and the May ration group. Correct the asset register and check local preview images and the current version in the test suite.
+
+## Preview 0.129.0
+
+Publish the tested browser preview from the separate public main branch. Check both entry points and all three bundled third-party notices before upload. Keep the private repository and pull requests verification-only. Add direct links for the walk and prisoner records.

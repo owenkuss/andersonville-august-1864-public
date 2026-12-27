@@ -14,3 +14,14 @@ test('the public preview version and local screenshot links resolve in a fresh c
     assert.equal(data.readUInt16BE(data.length - 2), 0xffd9, path)
   }
 })
+test('the Pages links and bundled third-party notices are available to both entry points', () => {
+  const readme = readFileSync('README.md', 'utf8')
+  const base = 'https://owenkuss.github.io/andersonville-august-1864-public/'
+  for (const page of ['', 'records.html']) {
+    assert.ok(readme.includes('(' + base + page + ')'))
+    assert.ok(readFileSync(page || 'index.html', 'utf8').includes('<title>'))
+  }
+  for (const name of ['Three', 'EB-Garamond', 'Source-Sans-3']) {
+    assert.ok(readFileSync('public/licenses/' + name + '.txt', 'utf8').trim().length > 0)
+  }
+})

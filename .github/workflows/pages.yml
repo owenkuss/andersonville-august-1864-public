@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish reviewed preview to GitHub Pages
+        description: Publish a licensed release to GitHub Pages
         type: boolean
         default: false
 
@@ -16,6 +16,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.site.outputs.ready }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,13 +33,26 @@ jobs:
       - name: Check software license for release
         if: github.event_name == 'workflow_dispatch' && inputs.publish
         run: test -s LICENSE
+      - name: Check public preview and bundled notices
+        id: site
+        if: >-
+          github.repository == 'owenkuss/andersonville-august-1864-public' &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+        run: |
+          test -s dist/index.html
+          test -s dist/records.html
+          for notice in Three EB-Garamond Source-Sans-3; do
+            cmp "public/licenses/$notice.txt" "dist/licenses/$notice.txt"
+          done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        if: steps.site.outputs.ready == 'true'
         with:
           path: dist
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+    if: needs.build.outputs.pages == 'true'
     runs-on: ubuntu-latest
     concurrency: pages
     permissions:

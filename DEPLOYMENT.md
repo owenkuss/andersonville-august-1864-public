@@ -1,8 +1,8 @@
 # Windows release guide
 
-The static build is about 9 MB. A free public project repository is a good fit for [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). There is no runtime backend. Paths are relative, including split modules and textures, so a project subdirectory works. The workflow follows [GitHub's custom Pages workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Only dist is uploaded. The source repository also exposes research files if public.
+The static build is about 10 MB. A free public project repository is a good fit for [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). There is no runtime backend. Paths are relative, including split modules and textures, so a project subdirectory works. The workflow follows [GitHub's custom Pages workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Only dist is uploaded. The source repository also exposes research files if public.
 
-The private development repository stays on origin. The [public preview](https://github.com/owenkuss/andersonville-august-1864-public) started at v0.110.0 with a single commit containing the identical files. Tags have matching version numbers but different commit IDs. The source is public. No Pages deployment has been run.
+The private development repository stays on origin. The [public preview](https://github.com/owenkuss/andersonville-august-1864-public) started at v0.110.0 with a single commit containing the identical files. Tags have matching version numbers but different commit IDs. [Open the public preview on GitHub Pages](https://owenkuss.github.io/andersonville-august-1864-public/). Only the public repository can deploy. Its main branch automatically publishes the preview after the tests, database check, build and third-party license comparisons pass. Both repositories run verification.
 
 ## Prepare locally
 
@@ -31,7 +31,9 @@ node scripts/public-preview.js (git describe --tags --exact-match HEAD)
 
 The script checks both repositories, the public chain from its first snapshot, and the previous version. It creates a new commit from the current tree with only the previous public commit as parent. It pushes only that commit and the corresponding public tag. It can safely recheck a completed release. Never push the development branch, development tags or a mirror directly to the public remote. Verify both Actions builds.
 
-## Optional Pages hosting after license approval
+## Public preview and licensed release
+
+The public preview uses the GitHub Actions source in Settings → Pages. A push to the public main branch updates the preview. Pull requests and private pushes cannot deploy it. Check the publish job and verify the walk at the project URL after each update. The separate manual release option requires an approved software license.
 
 Review the asset manifest and generated art, rights to contributions, historic provenance and limitations. If adopting the proposed MIT terms for original code, confirm the copyright line and run the rename below. If choosing another license, put the approved terms in LICENSE instead. Update README.md and the manifest to reflect the decision.
 
@@ -42,7 +44,7 @@ node scripts/database.js
 npm.cmd run build
 ```
 
-Publish the reviewed source snapshot first. In the public repository open **Settings → Pages → Build and deployment → Source → GitHub Actions**. Enable Actions if disabled. Pull requests and pushes to main run the build and checks. To publish use **Actions → Verify and publish → Run workflow**, choose **main** and check **Publish reviewed preview to GitHub Pages**. The manual CLI equivalent after enabling Pages is below.
+After an approved LICENSE is present on main, the manual workflow can republish the licensed release. Use **Actions → Verify and publish → Run workflow**, choose **main** and check **Publish a licensed release to GitHub Pages**, or run the commands below.
 
 ```powershell
 gh workflow run pages.yml --repo owenkuss/andersonville-august-1864-public --ref main -f publish=true

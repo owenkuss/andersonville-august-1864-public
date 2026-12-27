@@ -1,5 +1,9 @@
 # Andersonville · August 17, 1864
 
+**[Open the walk](https://owenkuss.github.io/andersonville-august-1864-public/)** · [Search prisoner records](https://owenkuss.github.io/andersonville-august-1864-public/records.html)
+
+Use a desktop browser with WebGL 2. Choose **Enter the stockade**, move with **W A S D** and look around with the mouse or arrow keys. Press **P** to pause.
+
 A desktop, first-person reconstruction of Camp Sumter, the Confederate prison in Georgia. This **public source preview** includes captivity, illness, malnutrition and human suffering. You observe without taking part. There is no score or goal.
 
 The real-time walk is procedural and still short of photorealism. The title image and faces are generated interpretations. The [evidence register](HISTORICAL_SOURCES.md) explains the date, dimensions and uncertain details.
@@ -16,7 +20,7 @@ Compare the [covered well](docs/stockade-well-covered.jpg), [open shaft](docs/st
 
 ## Start on Windows
 
-Current preview 0.128.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.129.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 
@@ -80,4 +84,4 @@ For a shorter visual check run `node scripts/route.js --views-only`. The route i
 
 ## Licensing and release
 
-The [MIT text](LICENSE.proposed.txt) is proposed for original software, pending approval by the owner. The [MIT license](https://choosealicense.com/licenses/mit/) would let others run, copy, change, distribute and sell versions while preserving copyright and license notices. It disclaims warranty and does not require downstream changes to be public or free. This project's own visitor access is intended to stay free. Asset and source terms remain separate. The [public repository](https://github.com/owenkuss/andersonville-august-1864-public) carries tested snapshots starting with v0.110.0. Run the walk locally using the Windows launcher. GitHub Pages is not enabled.
+The [MIT text](LICENSE.proposed.txt) is proposed for original software, pending approval by the owner. The [MIT license](https://choosealicense.com/licenses/mit/) would let others run, copy, change, distribute and sell versions while preserving copyright and license notices. It disclaims warranty and does not require downstream changes to be public or free. This project's own visitor access is intended to stay free. Asset and source terms remain separate. The [public repository](https://github.com/owenkuss/andersonville-august-1864-public) carries tested snapshots starting with v0.110.0. The public preview runs on GitHub Pages. The Windows launcher also works locally.

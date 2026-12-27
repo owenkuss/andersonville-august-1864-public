@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.128.0
+# Test results · Windows preview 0.129.0
+
+163 Node tests passed. SQLite integrity and the production build passed. Both entry pages built successfully. All three runtime license files matched the project copies byte for byte. The new test checks direct links to the walk and prisoner search. The deploy job is restricted to the public main branch.
+
+## Earlier baseline · Windows preview 0.128.0
 
 162 Node tests passed. SQLite integrity and the production build passed. Compared all eight updated images byte for byte with their browser captures. The new test checks the README version and every linked local JPEG. Both repositories have matching release trees and successful Actions builds through v0.127.0. The scene code is unchanged from that build.
 
