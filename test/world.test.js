@@ -68,6 +68,7 @@ test('the reassessed work assignment does not move other witnesses or relabel th
     [6514, 'hall-t'],
     [10557, 'harman-ha'],
     [7500, 'lull-hc'],
+    [2991, 'shatzel-ah'],
   ])
     assert.equal(world.people[id].profile.id, name)
   assert.equal(world.people[31395].profile, null)

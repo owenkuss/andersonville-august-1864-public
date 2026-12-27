@@ -1472,5 +1472,28 @@
       "CHM",
       "CHP"
     ]
+  },
+  {
+    "id": "shatzel-ah",
+    "name": "Albert Harry Shatzel",
+    "birth": null,
+    "age": null,
+    "rank": "Private",
+    "regiment": "1st Vermont Cavalry",
+    "company": "A",
+    "state": "Vermont",
+    "capture": "1864-05-05",
+    "location": "Battle of the Wilderness, Virginia",
+    "arrival": "1864-05-22",
+    "departure": "1864-09-12",
+    "outcome": "Transferred via Charleston to Florence, South Carolina. Paroled December 11, 1864.",
+    "basis": "entry",
+    "note": "On August 17 Shatzel described the heat and his distrust of notices promising parole. His September 12 entry records leaving the stockade by train. The introduction also gives September 17 on page 84. The editor describes Shatzel as 21 without giving a birth date.",
+    "sources": [
+      "AHS",
+      "AHSB",
+      "AHSA",
+      "AHSD"
+    ]
   }
 ]

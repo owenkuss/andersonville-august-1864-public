@@ -39,12 +39,13 @@ try {
   assert.equal(await page.innerText('#heading'), 'Why August 17?')
   assert.ok(await page.isVisible('#evidence'))
   const links = await page.locator('#evidence a').evaluateAll((nodes) => nodes.map((n) => n.href))
-  assert.equal(links.length, 4)
+  assert.equal(links.length, 5)
   assert.ok(
     links[0].endsWith('#page=4') &&
       links[1].endsWith('#Page_92') &&
-      links[2].includes('2017650849') &&
-      links[3].endsWith('#page=3'),
+      links[2].endsWith('Shatzel_CWDiary.pdf#page=45') &&
+      links[3].includes('2017650849') &&
+      links[4].endsWith('#page=3'),
   )
   await snap('evidence')
   await press('Escape')
@@ -313,7 +314,8 @@ try {
   await snap('walk-profiles')
   await page.fill('#query', '')
   await page.selectOption('#scope', 'entry')
-  assert.equal(await page.locator('#profiles summary').count(), 2)
+  assert.equal(await page.locator('#profiles summary').count(), 3)
+  assert.match(await page.innerText('#profiles'), /Albert Harry Shatzel/)
   await page.selectOption('#scope', 'detail')
   await page.fill('#query', 'Lewis Dyer')
   await press('Enter')

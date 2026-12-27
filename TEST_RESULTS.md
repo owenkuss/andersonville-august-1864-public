@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.114.0
+# Test results · Windows preview 0.115.0
+
+147 Node tests passed. SQLite integrity and the production build passed. Checked the printed pages in the state historical society edition. The first seating check exposed an overlap when slot 2991 became a named seat. Restored its previously fitted angle and verified zero unresolved seats. Chrome recovered all 20 profiles. The production walkthrough checked three dated entries and the new diary link.
+
+## Earlier baseline · Windows preview 0.114.0
 
 146 Node tests passed. SQLite integrity and the production build passed. Verified the page 55 anchor in the electronic edition, checked John Maile in the command-line results and asserted that no transfer date, rank or placement was inferred.
 

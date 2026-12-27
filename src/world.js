@@ -258,6 +258,7 @@ export function makeWorld(count = TOTAL) {
     ['kennell-a', 26279],
     ['kellogg-aa', 17940],
     ['williams-ct', 16490],
+    ['shatzel-ah', 2991],
   ])
   for (const p of present) {
     if (anchors.has(p.id)) continue
@@ -266,6 +267,8 @@ export function makeWorld(count = TOTAL) {
     // Stage seat 4087 facing the lane. Its generated heading put a shoe
     // against the torso of the neighboring seated figure.
     if (p.id === 'brown-jd') person.angle = Math.PI / 2
+    // Keep the rotation this seat received from the anonymous clearance pass.
+    if (p.id === 'shatzel-ah') person.angle -= 0.55
     person.profile = p
   }
   // Preserve the anonymous figure at the former Hawkins slot. His work

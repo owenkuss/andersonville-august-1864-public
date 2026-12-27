@@ -480,3 +480,7 @@ Keep the sentries planted on their platforms. Turn the head first, follow with t
 ## Preview 0.114.0
 
 Record John L. Maile’s May 23 arrival from page 55 of his memoir. Link the page directly, distinguish his later stay at Florence and retain the unresolved August 17 status. Update the park research questions to ask about corroboration and the missing transfer date.
+
+## Preview 0.115.0
+
+Add Albert Harry Shatzel as a third prisoner with an August 17 diary entry. Record the discrepancy in September departure dates, link four places in the published edition and use an existing seat. Keep the illustrated population at 32,500 with 20 named figures. Add the diary to the date panel.

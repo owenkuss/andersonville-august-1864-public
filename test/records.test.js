@@ -4,8 +4,22 @@ import assert from 'node:assert/strict'
 import { profileGroup, reasons, people, present, age, sources } from '../src/identity.js'
 import '../scripts/data.js'
 
+test('Shatzel has direct date evidence and the transfer precedes parole', () => {
+  const p = people.find((p) => p.id === 'shatzel-ah')
+  assert.ok(present.includes(p))
+  assert.equal(p.basis, 'entry')
+  assert.equal(p.arrival, '1864-05-22')
+  assert.equal(p.departure, '1864-09-12')
+  assert.equal(age(p), null)
+  assert.match(p.outcome, /December 11/)
+  assert.match(p.note, /September 17/)
+  assert.deepEqual(
+    p.sources.map((k) => new URL(sources[k][1]).hash),
+    ['#page=45', '#page=4', '#page=13', '#page=50'],
+  )
+})
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 19)
+  assert.equal(present.length, 20)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -354,7 +368,7 @@ test('a continuous stay qualifies Smith while an undated return leaves Blair unr
 test('August evidence groups partition all records without adding work details to the walk', () => {
   const seen = new Set()
   for (const [basis, n] of Object.entries({
-    entry: 2,
+    entry: 3,
     interval: 17,
     detail: 10,
     unknown: 38,
