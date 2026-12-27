@@ -484,3 +484,7 @@ Record John L. Maile’s May 23 arrival from page 55 of his memoir. Link the pag
 ## Preview 0.115.0
 
 Add Albert Harry Shatzel as a third prisoner with an August 17 diary entry. Record the discrepancy in September departure dates, link four places in the published edition and use an existing seat. Keep the illustrated population at 32,500 with 20 named figures. Add the diary to the date panel.
+
+## Preview 0.116.0
+
+Build a plank deck and closed trap door on one well from the description by Maile. Use terrain samples to bed both rims, add contact shading and retain both collision footprints. The open shaft still uses a dark inset surface. Add fixed views of both wells.

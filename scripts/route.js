@@ -272,6 +272,18 @@ try {
     console.log(style, id)
     await page.screenshot({ path: '.cache/view-' + style + '.jpg', quality: 94 })
   }
+  for (const i of [0, 1]) {
+    await page.evaluate((i) => {
+      const sim = window.sim
+      const [wx, wz] = sim.world.wells[i]
+      const yaw = i ? Math.PI / 2 : Math.PI
+      const x = wx + 1.48 * Math.sin(yaw),
+        z = wz + 1.48 * Math.cos(yaw)
+      if (sim.world.occupied(x, z) || sim.world.blocked(x, z)) throw Error('Well inspection is blocked')
+      sim.draw({ x, z, yaw, pitch: -0.79 }, 2.56, 0)
+    }, i)
+    await page.screenshot({ path: '.cache/view-well-' + i + '.jpg', quality: 94 })
+  }
   for (const t of [0, 8]) {
     await page.evaluate(async (t) => {
       const { stations } = await import('/src/plan.js')

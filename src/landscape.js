@@ -7,6 +7,7 @@ import { addDriftwood } from './driftwood.js'
 import { createStream } from './stream.js'
 import { addStumps } from './stumps.js'
 import { addSpring } from './spring.js'
+import { wellParts } from './wells.js'
 import { terrainSurface } from './spatial.js'
 import { PEN, stations } from './plan.js'
 import * as T from 'three'
@@ -214,6 +215,7 @@ export function landscape(scene, world, m, b, time, sky) {
   }
   const still = [0, 0, 0, 0],
     contact = new Float32Array(6)
+  for (const [x, z] of world.wells) shadow(x, z, 1.08, 1.08, 0, 0.93)
   for (const p of world.people) {
     if (p.pose === 2) continue
     const seated = p.pose === 1
@@ -508,22 +510,35 @@ export function landscape(scene, world, m, b, time, sky) {
     b.solid(m.wood, pole, x, y + 0.68, z + 0.37, 0.09, 2.34, 0.09, tint(1), 0, Math.PI / 2, 0.03)
   }
   addSpring(scene, m, b, ground, time)
-  for (const [x, z] of world.wells) {
-    const y = height(x, z)
-    b.solid(m.plain, pole, x, y + 0.04, z, 1.26, 0.07, 1.26, 0x20180e)
-    for (let i = 0; i < 14; i++)
+  for (const [i, [x, z]] of world.wells.entries()) {
+    const covered = i === 0
+    const { boards, high } = wellParts(x, z, ground, covered)
+    // A recessed dark surface stands in for the unexcavated shaft.
+    b.solid(
+      m.plain,
+      pole,
+      x,
+      high - 0.017,
+      z,
+      covered ? 1.02 : 1.3,
+      0.068,
+      covered ? 1.02 : 1.3,
+      0x18130d,
+    )
+    for (const piece of boards) {
       b.solid(
         m.wood,
         null,
-        x + 0.66 * Math.sin(i * 0.449),
-        y + 0.088,
-        z + 0.66 * Math.cos(i * 0.449),
-        0.31,
-        0.2,
-        0.11,
-        tint(1),
-        i * 0.449,
+        piece.x,
+        piece.y,
+        piece.z,
+        piece.w,
+        piece.h,
+        piece.d,
+        tint(piece.tint),
+        piece.angle,
       )
+    }
   }
   return { guards, ground, updateGround }
 }

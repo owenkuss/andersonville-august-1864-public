@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.115.0
+# Test results · Windows preview 0.116.0
+
+149 Node tests passed. SQLite integrity and the production build passed. Checked ground contact at every rim and sill corner, deck clearance, support on both joists and the two handle pegs. Inspected both well views on the Chrome route. The open well still has a flat dark interior.
+
+## Earlier baseline · Windows preview 0.115.0
 
 147 Node tests passed. SQLite integrity and the production build passed. Checked the printed pages in the state historical society edition. The first seating check exposed an overlap when slot 2991 became a named seat. Restored its previously fitted angle and verified zero unresolved seats. Chrome recovered all 20 profiles. The production walkthrough checked three dated entries and the new diary link.
 
