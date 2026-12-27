@@ -3,7 +3,7 @@ import * as T from 'three'
 import { FIRST_SEATED, joints, lean as torsoLean } from './postures.js'
 
 // Horizontal contour rings. Local +Z is forward. Dimensions are metres.
-export function figure(stance, detail) {
+export function figure(stance, detail, carrying = false) {
   const seated = stance >= FIRST_SEATED
   const pos = [],
     index = [],
@@ -482,7 +482,19 @@ export function figure(stance, detail) {
           .addScaledVector(lateral, l)
           .addScaledVector(inward, d)
           .toArray()
-      if (stance === 4 && s > 0) {
+      if (carrying && s > 0) {
+        // Hold the bail against the palm. The finger tips curl back under
+        // the grip and the thumb crosses the upper side.
+        segment(3, arm, wrist, [0.215, 0.749, 0.066], 0.028, 0.032, 0.93)
+        if (detail === 2) {
+          for (let j = 0; j < 4; j++) {
+            const z = 0.042 + j * 0.016
+            segment(3, arm, [0.22, 0.766, z], [0.22, 0.73, z], 0.011, 0.009, 0.91, 5)
+            segment(3, arm, [0.22, 0.73, z], [0.193, 0.734, z], 0.009, 0.007, 0.84, 5)
+          }
+          segment(3, arm, [0.195, 0.779, 0.083], [0.192, 0.743, 0.095], 0.015, 0.01, 0.95, 6)
+        } else segment(3, arm, [0.215, 0.754, 0.066], [0.204, 0.729, 0.066], 0.032, 0.021)
+      } else if (stance === 4 && s > 0) {
         // The heel of the supporting hand takes weight. Splay the fingers
         // along the earth instead of curling them through it.
         const palm = [0.312, 0.026, -0.34]
@@ -587,19 +599,19 @@ export function figure(stance, detail) {
       }
     }
   }
-  if (stance === 0 && detail) {
+  if (carrying && detail) {
     // Carrying tin and wire bail. The handle follows the right palm.
     profile(
       17,
       3,
       [
-        [0.423, 0.001, 0.001, 0.078, 0.243],
-        [0.425, 0.078, 0.079, 0.078, 0.243],
-        [0.607, 0.093, 0.092, 0.078, 0.243],
-        [0.617, 0.091, 0.092, 0.078, 0.243],
-        [0.617, 0.087, 0.086, 0.078, 0.243],
-        [0.551, 0.083, 0.083, 0.078, 0.243, 0.52],
-        [0.551, 0.001, 0.001, 0.078, 0.243, 0.34],
+        [0.423, 0.001, 0.001, 0.066, 0.205],
+        [0.425, 0.078, 0.079, 0.066, 0.205],
+        [0.607, 0.093, 0.092, 0.066, 0.205],
+        [0.617, 0.091, 0.092, 0.066, 0.205],
+        [0.617, 0.087, 0.086, 0.066, 0.205],
+        [0.551, 0.083, 0.083, 0.066, 0.205, 0.52],
+        [0.551, 0.001, 0.001, 0.066, 0.205, 0.34],
       ],
       12,
     )
@@ -607,14 +619,14 @@ export function figure(stance, detail) {
       segment(
         17,
         3,
-        [0.243, 0.603, 0.078 + side * 0.087],
-        [0.243, 0.735, 0.078 + side * 0.037],
+        [0.205, 0.603, 0.066 + side * 0.093],
+        [0.205, 0.743, 0.066 + side * 0.037],
         0.004,
         0.004,
         0.83,
         4,
       )
-    segment(17, 3, [0.243, 0.735, 0.035], [0.243, 0.735, 0.124], 0.007, 0.007, 0.92, 5)
+    segment(17, 3, [0.205, 0.743, 0.028], [0.205, 0.743, 0.105], 0.007, 0.007, 0.92, 5)
   }
   if (stance === 7 && detail) {
     // The left hand supports a folded garment. Its free lower edge hangs

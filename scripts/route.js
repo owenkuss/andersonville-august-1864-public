@@ -334,6 +334,19 @@ try {
     sim.draw({ x: person.x, z: person.z + 3.95, yaw: 0, pitch: -0.65 }, time, 0)
   })
   await page.screenshot({ path: '.cache/view-pivot.jpg', quality: 93 })
+  await page.evaluate(async () => {
+    const { poseAt, height, EYE } = await import('/src/world.js')
+    const sim = window.sim
+    const p = sim.world.people.find((p) => p.task === 'carry')
+    const t = 2.56
+    const a = poseAt(p, t, {})
+    const yaw = a.angle + 1.19
+    const x = a.x + 0.28 * Math.cos(a.angle) + 0.78 * Math.sin(yaw),
+      z = a.z - 0.28 * Math.sin(a.angle) + 0.78 * Math.cos(yaw)
+    const pitch = Math.atan2(a.y + 0.67 * p.scale - height(x, z) - EYE, 0.78)
+    sim.draw({ x, z, yaw, pitch }, t, 0)
+  })
+  await page.screenshot({ path: '.cache/view-pail.jpg', quality: 93 })
   for (const [label, x, z, yaw, pitch] of [
     ['start', -104, -4, Math.PI, -0.085],
     ['lane', -104, -4, Math.PI, -1.02],

@@ -59,34 +59,39 @@ export class Crowd {
       time,
       palette,
     )
-    for (let lod = 0; lod < 3; lod++) {
-      for (let stance = 0; stance < stances.length; stance++) {
-        const geo = figure(stance, lod)
-        if (lod === 2) geo.computeBoundingBox()
-        const max = [9600, 2000, 460][lod]
-        const make = (name, size) => {
-          const attr = new T.InstancedBufferAttribute(new Float32Array(max * size), size)
-          attr.setUsage(T.DynamicDrawUsage)
-          geo.setAttribute(name, attr)
-          return attr
-        }
-        const buffer = make('persona', 4),
-          motion = make('stride', 4),
-          flex = make('flex', 4),
-          slope = make('slope', 4),
-          twist = make('twist', 2),
-          grade = make('grade', 3)
-        const mesh = new T.InstancedMesh(geo, lod ? fabric : outer, max)
-        mesh.customDepthMaterial = depth
-        mesh.frustumCulled = false
-        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-        mesh.castShadow = lod !== 0
-        mesh.receiveShadow = lod !== 0
-        scene.add(mesh)
-        const group = { mesh, buffer, grade, motion, flex, slope, twist, people: [], max, stance, lod }
-        this.layers.push(group)
-        if (lod === 2) this.closeLayers.push(group)
+    // Most standing figures never carry a pail. Keep two small instanced
+    // batches for the carriers so the other figures skip that geometry.
+    const carriers = world.people.filter((p) => p.task === 'carry').length
+    this.carryLayer = []
+    const batches = [0, 1, 2].flatMap((lod) => stances.map((_, stance) => ({ lod, stance })))
+    if (carriers) for (const lod of [1, 2]) batches.push({ lod, stance: 0, carrying: true })
+    for (const { lod, stance, carrying } of batches) {
+      if (carrying) this.carryLayer[lod] = this.layers.length
+      const geo = figure(stance, lod, carrying)
+      if (lod === 2) geo.computeBoundingBox()
+      const max = carrying ? carriers : [9600, 2000, 460][lod]
+      const make = (name, size) => {
+        const attr = new T.InstancedBufferAttribute(new Float32Array(max * size), size)
+        attr.setUsage(T.DynamicDrawUsage)
+        geo.setAttribute(name, attr)
+        return attr
       }
+      const buffer = make('persona', 4),
+        motion = make('stride', 4),
+        flex = make('flex', 4),
+        slope = make('slope', 4),
+        twist = make('twist', 2),
+        grade = make('grade', 3)
+      const mesh = new T.InstancedMesh(geo, lod ? fabric : outer, max)
+      mesh.customDepthMaterial = depth
+      mesh.frustumCulled = false
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      mesh.castShadow = lod !== 0
+      mesh.receiveShadow = lod !== 0
+      scene.add(mesh)
+      const group = { mesh, buffer, grade, motion, flex, slope, twist, people: [], max, stance, lod }
+      this.layers.push(group)
+      if (lod === 2) this.closeLayers.push(group)
     }
     this.guards = guards
     this.view = new CrowdView()
@@ -184,7 +189,8 @@ export class Crowd {
       const casts = quality > 0 && d2 < mid * mid && d2 < 625
       if (!this.view.includes(a, p.pose === 1, casts)) return
       const lod = d2 < near * near ? 2 : d2 < mid * mid ? 1 : 0
-      const layer = lod * stances.length + this.stance[p.id]
+      const layer =
+        lod && p.task === 'carry' ? this.carryLayer[lod] : lod * stances.length + this.stance[p.id]
       this.add(
         layer,
         a.x,

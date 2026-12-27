@@ -296,7 +296,6 @@ varying float coverage;
         else transformed.y+=.006*sin(87.*position.x+phase+63.*position.z);
       }else if(item==17.){
         fabricPart=8.;
-        if(!carrying)transformed=vec3(0.,.99,0.);
       }else if(item==18.){
         fabricPart=1.;
         if(!washing)transformed=vec3(0.,.27,0.);
@@ -488,7 +487,7 @@ varying float coverage;
         }
         if(bone==3.){
           if(carrying && part.y>0.){
-            if(item!=17.)transformed.x+=smoothstep(.02,.52,1.35-position.y)*.038;
+            transformed.x+=smoothstep(.02,.52,1.35-position.y)*.096;
             transformed.z-=.15*stepNow.x*smoothstep(.02,.52,1.35-position.y);
           }else transformed.z-=stepNow.x*max(0.,1.35-position.y)*1.19;
         }

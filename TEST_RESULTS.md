@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.118.0
+# Test results · Windows preview 0.119.0
+
+153 Node tests passed. SQLite integrity and the production build passed. Verified hand contact and lateral clearance in both carrying meshes and checked the close Chrome view. The ordinary standing mesh skips 222 triangles at both near and middle distances. The carrier stays under 8,000 triangles. Chrome passed the full view route.
+
+## Earlier baseline · Windows preview 0.118.0
 
 152 Node tests passed. SQLite integrity and the production build passed. Chrome checked both well markers against the selection ring, all eight landmark entries and links, the narrow map layout and the complete production walkthrough. Reviewed the new map capture.
 

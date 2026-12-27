@@ -494,3 +494,33 @@ test('near sole shading conforms to the ground, follows lifted feet and fades be
   assert.equal(geo.drawRange.count, 0)
   assert.ok(!mesh.visible)
 })
+test('only carriers have pails and their grip sits within the curled fingers', () => {
+  for (const detail of [1, 2]) {
+    const plain = figure(0, detail)
+    const loaded = figure(0, detail, true)
+    assert.ok(plain.index.count < loaded.index.count)
+    assert.ok(loaded.index.count / 3 < 8000)
+    const part = plain.attributes.part
+    for (let i = 0; i < part.count; i++) assert.notEqual(part.getX(i), 17)
+    const { part: id, position: p } = loaded.attributes
+    let grip = 0,
+      fingers = 0,
+      inner = Infinity,
+      leg = -Infinity
+    for (let i = 0; i < id.count; i++) {
+      const x = p.getX(i),
+        y = p.getY(i),
+        z = p.getZ(i)
+      if (id.getX(i) === 17) {
+        inner = Math.min(inner, x)
+        if (Math.hypot(x - 0.205, y - 0.743, z - 0.066) < 0.012) grip++
+      }
+      if (id.getY(i) === 4 && y > 0.33 && y < 0.73) leg = Math.max(leg, x)
+      if (id.getX(i) === 3 && id.getY(i) === 3 && Math.hypot(x - 0.205, y - 0.743, z - 0.066) < 0.024)
+        fingers++
+    }
+    assert.ok(grip > 0 && fingers > 0)
+    // Allow the full lateral weight shift and widest body at either detail.
+    assert.ok(inner + 0.096 - 0.019 > leg + 0.006)
+  }
+})
