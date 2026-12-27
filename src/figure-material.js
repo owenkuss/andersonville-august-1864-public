@@ -385,7 +385,11 @@ varying float coverage;
         local.z+=smoothstep(.113,.14,local.z)*.021*lengthBias;
         float turn=(style==5.?.065:.29)*sin(wave*.267)+.22*(seed-.5);
         float nod=.084+.17*wear+.055*sin(wave*.53)+max(bodyLean,0.)*.58;
-        if(!guard && persona.z==0.){
+        if(guard){
+          // Head angle is relative to the post, shoulders already follow below.
+          turn=stride.x-stride.z;
+          nod=stride.y;
+        }else if(persona.z==0.){
           turn=stride.z+.018*sin(.43*wave);
           nod=.057+.13*wear+stride.w+.016*breath+bodyLean*.54;
         }
@@ -492,6 +496,7 @@ varying float coverage;
       }
       float touch=1.-smoothstep(.115,sitting?.45:.88,position.y);
       if(!guard && persona.z==0.)transformed=atRest(transformed,position.y,stride);
+      if(guard)transformed=watchPost(transformed,position.y,stride.x);
       if(!walking && bone==4.)transformed.y+=touch*(part.y<0.?grade.x:grade.y);
       if(bone==3. && style==4. && part.y>0.){
         vec2 palm=vec2(.312*(.795+.195*seed),-.34*(.915+.086*seed));

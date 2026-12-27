@@ -29,6 +29,20 @@ export function restAt(person, seconds, out) {
   return out
 }
 
+// Head turns lead the shoulders. Dwell between glances instead of
+// sweeping continuously through the rail. All angles are in radians.
+export function watchAt(phase, seconds, out) {
+  const t = seconds + phase * 37
+  const interval = 4.8 + 3.4 * sample(phase, 98)
+  const yaw = hold(phase, t, interval, 1.4) - 0.5
+  const follow = hold(phase, t - 0.27, interval, 1.95) - 0.5
+  out[0] = 0.55 * follow
+  out[1] = 0.18 + 0.22 * hold(phase + 1, t + 2, 5.55, 1.85)
+  out[2] = 1.38 * yaw
+  out[3] = 0
+  return out
+}
+
 // Standing figures reuse the four stride channels. Both materials must
 // displace the hips by the same amount at the detail boundary.
 export const balanceGLSL = `
@@ -38,5 +52,10 @@ vec3 atRest(vec3 p,float height,vec4 state){
   p.x+=state.x*(support-.63*upper);
   p.y-=support*(.004+state.y*.077+.036*state.x*p.x);
   p.z+=upper*state.y;
+  return p;
+}
+vec3 watchPost(vec3 p,float height,float shoulders){
+  float turn=shoulders*smoothstep(.8,1.36,height);
+  p.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*p.xz;
   return p;
 }`

@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.112.0
+# Test results · Windows preview 0.113.0
+
+145 Node tests passed. SQLite integrity and the production build passed. Sampled 54 phases at 60 Hz for 30 seconds. Checked angular velocity, dwell time and delayed shoulder turns. Rendered a west wall post at two times in the Chrome route. All inspection views passed.
+
+## Earlier baseline · Windows preview 0.112.0
 
 144 Node tests passed. SQLite integrity and the production build passed. Sampled 32 phases over 60 seconds at 60 Hz, checked bounded speed, pauses and re-entry at the same simulation time. Tested paired gaze including peer index zero. The Chrome rendering route still recovered every named profile.
 

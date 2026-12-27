@@ -59,6 +59,13 @@ export function outerMaterial(palette, time, tones) {
     }
     p.z+=.005*sin(elapsed*1.27+phase*9.)*smoothstep(.1,.95,position.y);
     if(!guard&&persona.z==0.)p=atRest(p,position.y,stride);
+    if(guard){
+      p=watchPost(p,position.y,stride.x);
+      if(bone==2.){
+        float angle=stride.z-stride.x;
+        p.xz=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p.xz;
+      }
+    }
     vec3 n=normalize(mat3(instanceMatrix)*normal);
     float sun=max(0.,dot(n,vec3(-.552,.743,.376)));
     float shade=(.36+.12*n.y+.62*sun)*(.58+.42*smoothstep(.018,.66,p.y));

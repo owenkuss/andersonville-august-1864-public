@@ -472,3 +472,7 @@ Keep private development history and public release commits separate. Check the 
 ## Preview 0.112.0
 
 Standing prisoners now shift their weight with pauses and look around at different intervals. Men staged in pairs use smaller turns. The shared pose calculation uses simulation time and the existing per-person seed, leaving stationary feet and documentary assignments unchanged.
+
+## Preview 0.113.0
+
+Keep the sentries planted on their platforms. Turn the head first, follow with the shoulders and pause between changes in direction. Use the same watch timing on the detailed and distant models. The movements are illustrative.

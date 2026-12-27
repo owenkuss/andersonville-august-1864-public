@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { restAt } from '../src/rest.js'
+import { restAt, watchAt } from '../src/rest.js'
+
+test('sentries look into the yard, pause and turn their shoulders after the head', () => {
+  for (let i = 0; i < 54; i++) {
+    const phase = i * 0.111
+    let previous = watchAt(phase, 0, []),
+      rests = 0,
+      lead = 0
+    for (let frame = 1; frame <= 1800; frame++) {
+      const current = watchAt(phase, frame / 60, [])
+      assert.ok(Math.abs(current[0]) <= 0.275 && Math.abs(current[2]) <= 0.69)
+      assert.ok(current[1] >= 0.18 && current[1] <= 0.4)
+      if (current[2] === previous[2]) rests++
+      else if (current[0] === previous[0]) lead++
+      assert.ok(Math.abs(previous[2] - current[2]) < 0.032)
+      previous = current
+    }
+    assert.ok(rests > 1050 && lead > 25)
+  }
+})
 
 test('standing movement has rests, gradual transfers and stable phase after long absences', () => {
   for (let i = 0; i < 32; i++) {

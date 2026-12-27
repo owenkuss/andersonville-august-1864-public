@@ -271,6 +271,14 @@ try {
     console.log(style, id)
     await page.screenshot({ path: '.cache/view-' + style + '.jpg', quality: 94 })
   }
+  for (const t of [0, 8]) {
+    await page.evaluate(async (t) => {
+      const { stations } = await import('/src/plan.js')
+      const sim = window.sim
+      sim.draw({ x: -110, z: stations(0)[8], yaw: Math.PI / 2, pitch: 0.38 }, t, 0)
+    }, t)
+    await page.screenshot({ path: '.cache/view-sentry-' + t + '.jpg', quality: 94 })
+  }
   for (const closed of [false, true]) {
     await page.evaluate((closed) => {
       const sim = window.sim
