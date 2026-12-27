@@ -6,7 +6,7 @@
 2. Follow the [park research guide](PRISONER_RESEARCH.md) to pursue arrival and transfer dates for Hugh Gibson and John L. Maile. Reconcile grave readings with the Atwater register, military service files and archival rolls. Require evidence per field and review for variant names. Expand verified presence intervals. Keep survivor coverage distinct from mortality records.
 3. Replace repeated procedural anatomy with individually varied, historically reviewed human models, worn garments, sitting, resting, mending and water-carrying motions. Improve representation of suffering without staged spectacle. Check foot roll and sliding near turns. Reduce overlap between seated legs, shelter edges and nearby figures. Calibrate color, sky and scale against source views.
 4. Tune cell sizes and transition distances across machines, compare the current silhouettes with richer distant views, evaluate compressed GPU texture delivery, and measure frame pacing, heat, memory and first entry across different graphics systems. Add automated cross-browser smoke runs on a GPU-capable runner. Test screen readers, keyboard-only access and sound with users.
-5. Review asset permissions, choose the software license and decide when to make the private repository public. Publish via Actions only after review. Verify the project subpath in a fresh browser and repeat the control and identity checks. Record URL, build commit and date.
+5. Review asset permissions, choose the software license and keep development history private. Continue posting tested snapshots to the public repository. Deploy a live site via Actions only after review. Verify the project subpath in a fresh browser and repeat the control and identity checks. Record URL, build commit and date.
 
 ## Long term
 

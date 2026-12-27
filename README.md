@@ -1,12 +1,12 @@
 # Andersonville · August 17, 1864
 
-A desktop, first-person reconstruction of Camp Sumter, the Confederate prison in Georgia. This **local development preview** includes captivity, illness, malnutrition and human suffering. You observe without taking part. There is no score or goal.
+A desktop, first-person reconstruction of Camp Sumter, the Confederate prison in Georgia. This **public source preview** includes captivity, illness, malnutrition and human suffering. You observe without taking part. There is no score or goal.
 
 The real-time walk is procedural and still short of photorealism. The title image and faces are generated interpretations. The [evidence register](HISTORICAL_SOURCES.md) explains the date, dimensions and uncertain details.
 
 ![In the simulation, a bare lane leads downhill past improvised shelters toward the crowded opposite slope.](docs/stockade-view.jpg)
 
-*Opening view from the 0.110.0 walk at 1280 × 720 on Balanced quality.*
+*Opening view captured in the v0.109.0 walk at 1280 × 720 on Balanced quality.*
 
 [Stockade Branch](docs/stockade-branch.jpg) · [Wet ground](docs/stockade-marsh.jpg) · [Vegetation by the deadline](docs/stockade-rail.jpg) · [Clothing close-up](docs/stockade-clothing.jpg) · [Stitched knee repair](docs/stockade-repair.jpg) · [Stockade plan](docs/stockade-plan.jpg)
 
@@ -14,7 +14,7 @@ Select **August 17, 1864** on the title screen or **Why August 17?** while pause
 
 ## Start on Windows
 
-Current preview 0.110.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.111.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 
@@ -78,4 +78,4 @@ For a shorter visual check run `node scripts/route.js --views-only`. The route i
 
 ## Licensing and release
 
-The [MIT text](LICENSE.proposed.txt) is proposed for original software, pending approval by the owner. The [MIT license](https://choosealicense.com/licenses/mit/) would let others run, copy, change, distribute and sell versions while preserving copyright and license notices. It disclaims warranty and does not require downstream changes to be public or free. This project's own visitor access is intended to stay free. Asset and source terms remain separate. The [GitHub repository](https://github.com/owenkuss/andersonville-august-1864) is private. No public site has been published.
+The [MIT text](LICENSE.proposed.txt) is proposed for original software, pending approval by the owner. The [MIT license](https://choosealicense.com/licenses/mit/) would let others run, copy, change, distribute and sell versions while preserving copyright and license notices. It disclaims warranty and does not require downstream changes to be public or free. This project's own visitor access is intended to stay free. Asset and source terms remain separate. The [public repository](https://github.com/owenkuss/andersonville-august-1864-public) carries tested snapshots starting with v0.110.0. Run the walk locally using the Windows launcher. GitHub Pages is not enabled.

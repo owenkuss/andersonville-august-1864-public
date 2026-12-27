@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.110.0
+# Test results · Windows preview 0.111.0
+
+142 Node tests passed. SQLite integrity and the production build passed. Exercised rejection of a foreign root, multiple parents, disconnected ancestry and local-only file paths. Confirmed that the starting public tag and the private release contain identical files.
+
+## Earlier baseline · Windows preview 0.110.0
 
 140 Node tests passed. SQLite integrity and the production build passed. Verified the six gallery files byte for byte against the 0.109.0 route captures. Both examples use searches exercised by the Chrome records walkthrough. No runtime change in this documentation release.
 
