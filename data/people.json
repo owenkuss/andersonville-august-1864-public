@@ -1495,5 +1495,27 @@
       "AHSA",
       "AHSD"
     ]
+  },
+  {
+    "id": "chapin-cb",
+    "name": "Charles B. Chapin",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "1st Vermont Cavalry",
+    "company": "L",
+    "state": "Vermont",
+    "capture": "1864-05-05",
+    "location": null,
+    "arrival": null,
+    "departure": null,
+    "outcome": "Paroled November 20, 1864. Died of disease January 17, 1865.",
+    "basis": "interval",
+    "note": "Shatzel named Chapin in his ration group on May 23 and in his tent on August 31. The editor links both entries to Charles B. Chapin of Williston. The roster extract mentions promotion to corporal without a date. November 20 was his parole date. His departure from Andersonville is unknown.",
+    "sources": [
+      "CBCM",
+      "CBCA",
+      "CBCR"
+    ]
   }
 ]

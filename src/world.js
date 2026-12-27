@@ -259,6 +259,7 @@ export function makeWorld(count = TOTAL) {
     ['kellogg-aa', 17940],
     ['williams-ct', 16490],
     ['shatzel-ah', 2991],
+    ['chapin-cb', 22398],
   ])
   for (const p of present) {
     if (anchors.has(p.id)) continue

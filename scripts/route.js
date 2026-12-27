@@ -134,6 +134,7 @@ try {
     'kellogg-aa',
     'williams-ct',
     'shatzel-ah',
+    'chapin-cb',
   ]) {
     const result = await page.evaluate(async (id) => {
       const { height, EYE, poseAt } = await import('/src/world.js')

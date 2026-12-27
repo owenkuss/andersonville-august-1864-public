@@ -19,7 +19,7 @@ test('Shatzel has direct date evidence and the transfer precedes parole', () => 
   )
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 20)
+  assert.equal(present.length, 21)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -369,7 +369,7 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 17,
+    interval: 18,
     detail: 10,
     unknown: 38,
     excluded: 5,
@@ -387,4 +387,16 @@ test('August evidence groups partition all records without adding work details t
   assert.equal(profileGroup('walk'), present)
   assert.equal(profileGroup('escape').length, 32)
   assert.equal(profileGroup('constructor'), people)
+})
+test('Chapin is bracketed by two Shatzel entries and the parole date stays separate', () => {
+  const p = present.find((p) => p.id === 'chapin-cb')
+  assert.equal(p.company, 'L')
+  assert.equal(p.basis, 'interval')
+  assert.equal(p.capture, '1864-05-05')
+  assert.deepEqual([p.arrival, p.departure, p.rank, age(p)], [null, null, null, null])
+  assert.match(p.outcome, /November 20, 1864/)
+  assert.deepEqual(
+    p.sources.slice(0, 2).map((k) => new URL(sources[k][1]).hash),
+    ['#page=14', '#page=47'],
+  )
 })

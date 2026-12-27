@@ -43,7 +43,13 @@ The [register page index](data/register-pages.json) stores the first transcripti
 | Charles T. Williams | March 12 arrival. Inside until August 30. No prison departure inferred from the end of his hospital stay. | [Trial PDF p. 246](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=246). |
 | Patrick Shea | Excluded. Death in March. | [NPS film commentary](https://www.nps.gov/articles/000/using-the-film-andersonville-in-the-classroom.htm). |
 
-Three dated accounts and seventeen interval inferences support the twenty assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
+Three dated accounts and eighteen interval inferences support the twenty-one assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
+
+## Charles B. Chapin
+
+Shatzel lists Chapin among the men drawing rations together on [May 23, p. 93](https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=14). He places Chapin of Company L in his tent on [August 31, pp. 122–123](https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=47). The scan clearly prints L followed by note 66, which points to the roster extract in note 24. This brackets August 17. The diary does not establish a shared tent or illness on the earlier date.
+
+Note 24 supplies the full name, capture, parole and death. His rank on August 17 remains uncertain because the promotion is undated. The [Army Heritage and Education Center bibliography](https://www.armyheritage.org/wp-content/uploads/ref-bibs/civil-war-union-units/Vermont/Vermont%20Cavalry/1st%20Vermont%20Cavalry%20Regiment.pdf#page=2) places Chapin’s letters under the 1st Vermont Cavalry. The model uses an existing anonymous seat about 59 metres down the western lane. The location is illustrative.
 
 ## Albert Harry Shatzel
 
@@ -113,7 +119,7 @@ Input SHA-256 at import was `1F6F562972ABE3102C98BB0869C2C12BF88C70D3B4604A01203
 
 ## Adding evidence
 
-See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 73 reviewed profile records, 38 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
+See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 74 reviewed profile records, 38 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
 
 [Park guidance](https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm) identifies the museum-only database, the Atwater list, incomplete files and possible transcription errors. [NARA RG 249](https://www.archives.gov/research/guide-fed-records/groups/249.html) describes registers, rolls and federal prisoner material. These are research leads. No NPS museum database was copied.
 

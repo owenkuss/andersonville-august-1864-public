@@ -16,7 +16,7 @@ Open **Prisoner records** on the title screen. Use **Search in** to restrict a s
 
 In a named figure’s inspection panel, choose **Open biography in Prisoner records**. The new tab opens the exact profile, with its evidence and sources. Search the prefilled name to look for possible matches in both burial lists. A similar name does not establish a match. Use **Link to this biography** to bookmark a single profile. Back and Forward revisit previous searches, including the filter and grave number. The URL fragment contains the search, so anyone with the link or access to your browser history can read it.
 
-Under **Evidence for August 17, 1864**, select **Dated entries** for the two same-day accounts. Use **Presence inferred** for stays that span the date. Hospital and work assignments, unresolved dates and records excluded by dates have separate filters. Try the surname **Kellogg** in each group.
+Under **Evidence for August 17, 1864**, select **Dated entries** for the three same-day accounts. Use **Presence inferred** for stays that span the date. Try **Chapin** to compare two entries in another prisoner’s diary. Hospital and work assignments, unresolved dates and records excluded by dates have separate filters. Try the surname **Kellogg** in each group.
 
 Choose **Ransom by section** to browse any of the 30 headings printed in the register. Leave the query blank to see a whole section, or narrow it by name or grave. Selecting a grave restores the full comparison. Section labels are transcribed groupings and cannot be used to infer a person's residence.
 

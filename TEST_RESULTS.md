@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.122.0
+# Test results · Windows preview 0.123.0
+
+157 Node tests passed. SQLite integrity and the production build passed. Checked the printed company letter and the cross-reference to note 24. Verified the inferred date category and separate parole date. The Chrome route reached all 21 named profiles. The production desktop and narrow-screen walkthrough passed.
+
+## Earlier baseline · Windows preview 0.122.0
 
 156 Node tests passed. SQLite integrity and the production build passed. Verified that each tree form samples only its own half of the atlas, tips receive stronger light and the existing 128 triangles per tree crown are preserved. Checked the creek view and full Chrome route.
 

@@ -512,3 +512,7 @@ Cull groups of shelter details and distant substitutes outside the field of view
 ## Preview 0.122.0
 
 Give the two woodland forms separate silhouettes with tapering twigs and overlapping leaf clusters. Shade the interior of each crown without adding triangles or a separate material.
+
+## Preview 0.123.0
+
+Add Charles B. Chapin as an inferred presence based on two entries in Shatzel’s diary. Retain the unknown rank, age and movement dates. Update the research guide to distinguish the three direct accounts from the eighteen inferences.
