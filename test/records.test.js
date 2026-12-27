@@ -15,7 +15,7 @@ test('Shatzel has direct date evidence and the transfer precedes parole', () => 
   assert.match(p.note, /September 17/)
   assert.deepEqual(
     p.sources.map((k) => new URL(sources[k][1]).hash),
-    ['#page=45', '#page=4', '#page=13', '#page=50'],
+    ['#page=45', '#page=4', '#page=13', '#page=50', '#page=14'],
   )
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
@@ -371,7 +371,7 @@ test('August evidence groups partition all records without adding work details t
     entry: 3,
     interval: 18,
     detail: 10,
-    unknown: 38,
+    unknown: 41,
     excluded: 5,
   })) {
     const group = profileGroup(basis)
@@ -399,4 +399,25 @@ test('Chapin is bracketed by two Shatzel entries and the parole date stays separ
     p.sources.slice(0, 2).map((k) => new URL(sources[k][1]).hash),
     ['#page=14', '#page=47'],
   )
+})
+test('the May ration group does not imply an August placement for all five men', () => {
+  const group = profileGroup('rations')
+  assert.deepEqual(
+    group.map((p) => [p.id, p.basis]),
+    [
+      ['shatzel-ah', 'entry'],
+      ['chapin-cb', 'interval'],
+      ['naramore-tc', 'unknown'],
+      ['badger-dc', 'unknown'],
+      ['mccune-j', 'unknown'],
+    ],
+  )
+  for (const p of group.slice(2)) {
+    assert.ok(!present.includes(p))
+    assert.equal(p.capture, '1864-05-05')
+    assert.deepEqual([p.arrival, p.departure, p.regiment, p.company], [null, null, null, null])
+  }
+  assert.match(group[3].note, /October 25/)
+  assert.match(group[3].note, /November/)
+  assert.match(group[4].outcome, /December 6/)
 })

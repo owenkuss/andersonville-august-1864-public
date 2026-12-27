@@ -61,6 +61,11 @@ function profile(p, match) {
   el('p', p.outcome || 'Outcome unknown', d)
   for (const v of variants) link(d, 'Name in source · ' + v.name + ' ↗', sources[v.source][1])
   for (const source of p.sources) link(d, ...sources[source])
+  if (scope.value !== 'rations' && p.sources.includes('CBCM')) {
+    const group = el('a', 'Compare all five men in the May 23 ration group', d)
+    group.href = '#scope=rations'
+    group.className = 'rationGroup'
+  }
   const direct = el('a', 'Link to this biography', d)
   direct.href = '#profile=' + encodeURIComponent(p.id)
   direct.className = 'profileLink'
@@ -424,6 +429,14 @@ function restore() {
   const key = params.get('section')
   section.value = counts.has(key) ? key : ''
   search((params.get('q') || '').slice(0, field.maxLength))
+  // Following the comparison link from an expanded biography can leave
+  // the beginning of the much shorter list above the viewport.
+  if (filter === 'rations' && !params.has('q')) {
+    const status = $('status')
+    status.tabIndex = -1
+    status.focus({ preventScroll: true })
+    status.scrollIntoView({ block: 'start' })
+  }
 }
 window.addEventListener('hashchange', restore)
 form.onsubmit = (e) => {

@@ -1493,7 +1493,8 @@
       "AHS",
       "AHSB",
       "AHSA",
-      "AHSD"
+      "AHSD",
+      "CBCM"
     ]
   },
   {
@@ -1516,6 +1517,67 @@
       "CBCM",
       "CBCA",
       "CBCR"
+    ]
+  },
+  {
+    "id": "naramore-tc",
+    "name": "Truman C. Naramore",
+    "birth": null,
+    "age": null,
+    "rank": "Corporal",
+    "regiment": null,
+    "company": null,
+    "state": "Vermont",
+    "capture": "1864-05-05",
+    "location": null,
+    "arrival": null,
+    "departure": null,
+    "outcome": "Paroled November 21, 1864. Mustered out February 16, 1865.",
+    "basis": "unknown",
+    "note": "Shatzel listed Naramore in his ration group on May 23. The editor identifies him as Truman C. Naramore of Charlotte and gives the rank of corporal. The later parole date does not show where he was on August 17.",
+    "sources": [
+      "CBCM"
+    ]
+  },
+  {
+    "id": "badger-dc",
+    "name": "Dennison C. Badger",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": null,
+    "company": null,
+    "state": "Vermont",
+    "capture": "1864-05-05",
+    "location": null,
+    "arrival": null,
+    "departure": null,
+    "outcome": "Died at Florence, South Carolina, in 1864 according to the roster extract. The month needs review.",
+    "basis": "unknown",
+    "note": "The May 23 ration group includes Badger. The roster extract names Dennison C. Badger of Derby and reports a November death. The editor also describes an October 25 diary entry about the death of Dennis Badger. The identification and date need checking. Neither account places him inside Andersonville on August 17.",
+    "sources": [
+      "CBCM",
+      "AHSD"
+    ]
+  },
+  {
+    "id": "mccune-j",
+    "name": "John McCune",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": null,
+    "company": null,
+    "state": "Vermont",
+    "capture": "1864-05-05",
+    "location": null,
+    "arrival": null,
+    "departure": null,
+    "outcome": "Paroled December 6, 1864. Died that day on a train in Charleston, South Carolina.",
+    "basis": "unknown",
+    "note": "Shatzel named McCune among the men for whom he drew rations on May 23. The editor identifies him as John McCune of Burlington. His parole and death in December leave the date of his departure from Andersonville open.",
+    "sources": [
+      "CBCM"
     ]
   }
 ]

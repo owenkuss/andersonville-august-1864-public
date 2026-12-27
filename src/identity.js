@@ -11,6 +11,8 @@ export function age(p) {
 // walk are alternate views and can overlap those categories.
 export const reasons = {
   walk: 'Includes dated accounts and inferred presence.',
+  rations:
+    'Shatzel drew rations for these five men, himself included, on May 23. Their evidence for August 17 varies.',
   escape: 'Escape and return dates do not establish presence on August 17.',
   entry: 'A dated entry places the writer here on August 17, 1864.',
   interval: 'Accounts bracket August 17 without confirming the exact day.',
@@ -20,6 +22,7 @@ export const reasons = {
 }
 export function profileGroup(scope) {
   if (scope === 'walk') return present
+  if (scope === 'rations') return people.filter((p) => p.sources.includes('CBCM'))
   if (scope === 'escape') return people.filter((p) => p.sources.includes('NE'))
   if (Object.hasOwn(reasons, scope)) return people.filter((p) => p.basis === scope)
   return people

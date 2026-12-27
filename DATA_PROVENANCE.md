@@ -45,6 +45,12 @@ The [register page index](data/register-pages.json) stores the first transcripti
 
 Three dated accounts and eighteen interval inferences support the twenty-one assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
 
+## May 23 ration group
+
+Shatzel named four companions and himself in the [May 23 entry, p. 93](https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=14). Note 24 identifies the men from a Vermont roster. The shared key CBCM makes the group searchable without implying a shared location on August 17.
+
+Truman C. Naramore, Dennison C. Badger and John McCune remain unplaced. The roster extract supplies their capture and later outcomes. It gives Naramore’s grade but omits the three units and companies. A common ration group cannot establish them. The extract gives November for Badger’s death at Florence. The [editor’s account on p. 125](https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=50) describes an October 25 entry about Dennis Badger’s death. This needs independent confirmation before assigning an exact date or merging the two name forms.
+
 ## Charles B. Chapin
 
 Shatzel lists Chapin among the men drawing rations together on [May 23, p. 93](https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=14). He places Chapin of Company L in his tent on [August 31, pp. 122–123](https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=47). The scan clearly prints L followed by note 66, which points to the roster extract in note 24. This brackets August 17. The diary does not establish a shared tent or illness on the earlier date.
@@ -119,7 +125,7 @@ Input SHA-256 at import was `1F6F562972ABE3102C98BB0869C2C12BF88C70D3B4604A01203
 
 ## Adding evidence
 
-See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 74 reviewed profile records, 38 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
+See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 77 reviewed profile records, 41 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
 
 [Park guidance](https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm) identifies the museum-only database, the Atwater list, incomplete files and possible transcription errors. [NARA RG 249](https://www.archives.gov/research/guide-fed-records/groups/249.html) describes registers, rolls and federal prisoner material. These are research leads. No NPS museum database was copied.
 

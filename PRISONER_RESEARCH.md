@@ -18,6 +18,8 @@ In a named figure’s inspection panel, choose **Open biography in Prisoner reco
 
 Under **Evidence for August 17, 1864**, select **Dated entries** for the three same-day accounts. Use **Presence inferred** for stays that span the date. Try **Chapin** to compare two entries in another prisoner’s diary. Hospital and work assignments, unresolved dates and records excluded by dates have separate filters. Try the surname **Kellogg** in each group.
 
+Choose **May 23 ration group** to see all five men named together by Shatzel. Compare their August evidence labels. On an individual biography, **Compare all five men** opens the group. Search **Badger** within this group to examine conflicting dates.
+
 Choose **Ransom by section** to browse any of the 30 headings printed in the register. Leave the query blank to see a whole section, or narrow it by name or grave. Selecting a grave restores the full comparison. Section labels are transcribed groupings and cannot be used to infer a person's residence.
 
 If a list is unavailable, you can still read the biographies and search the other list. A missing source leaves the comparison incomplete. **Retry missing lists** keeps your current query and requests only the unavailable files.

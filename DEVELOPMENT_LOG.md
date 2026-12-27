@@ -516,3 +516,7 @@ Give the two woodland forms separate silhouettes with tapering twigs and overlap
 ## Preview 0.123.0
 
 Add Charles B. Chapin as an inferred presence based on two entries in Shatzel’s diary. Retain the unknown rank, age and movement dates. Update the research guide to distinguish the three direct accounts from the eighteen inferences.
+
+## Preview 0.124.0
+
+Make the May 23 ration group searchable from its five biographies. Record Naramore, Badger and McCune without assigning them a place on August 17. Preserve the unresolved Badger name and death month.
