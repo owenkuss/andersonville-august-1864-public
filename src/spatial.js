@@ -3,6 +3,10 @@ import * as T from 'three'
 
 // Leave room for movement between two successive visibility updates.
 const refreshDistance = 2
+const refreshAngle = 0.14
+// Shadows fade out at 22 m. Keep a further 10 m around the observer for
+// offscreen casters, including tall props on the slope above the creek.
+const shadowReach = 32
 
 // The bounds use the whole transformed mesh, including the part crossing
 // into another cell. Distant scenery keeps the full walls and roofs.
@@ -60,9 +64,21 @@ export function batchFactory(scene) {
     scene.add(mesh)
   }
   function finish() {
+    const transformed = new T.Box3()
     for (const batch of batches.values()) {
       const { mat, geo, items, detail } = batch
       if (detail) {
+        // A rotated, draped or sloping item may extend beyond its home cell.
+        // The same bounds must include both levels of detail.
+        const local = new T.Box3(),
+          world = new T.Box3()
+        for (const shape of [geo, farShapes.get(geo)]) {
+          if (!shape) continue
+          if (!shape.boundingBox) shape.computeBoundingBox()
+          local.union(shape.boundingBox)
+        }
+        for (const [matrix] of items) world.union(transformed.copy(local).applyMatrix4(matrix))
+        batch.bounds = world.getBoundingSphere(new T.Sphere())
         const id = mat.id + ':' + geo.id
         if (!loose.has(id)) loose.set(id, { mat, geo, cells: [], total: 0 })
         const group = loose.get(id)
@@ -109,8 +125,33 @@ export function batchFactory(scene) {
   let lastX = Infinity,
     lastZ = Infinity,
     preset = -1
-  function update(pos, quality) {
-    if (quality === preset && (lastX - pos.x) ** 2 + (lastZ - pos.z) ** 2 < refreshDistance ** 2) return
+  const view = new T.Frustum(),
+    eye = new T.Vector3(),
+    rotation = new T.Quaternion()
+  const projection = new T.Matrix4(),
+    clip = new T.Matrix4(),
+    margin = new T.Sphere()
+  let hasView = false
+  function update(pos, quality, camera) {
+    const stable =
+      hasView === !!camera &&
+      (!camera ||
+        (projection.equals(camera.projectionMatrix) &&
+          eye.distanceToSquared(camera.position) < refreshDistance ** 2 &&
+          rotation.angleTo(camera.quaternion) < refreshAngle))
+    if (
+      quality === preset &&
+      stable &&
+      (lastX - pos.x) ** 2 + (lastZ - pos.z) ** 2 < refreshDistance ** 2
+    )
+      return
+    hasView = !!camera
+    if (camera) {
+      eye.copy(camera.position)
+      rotation.copy(camera.quaternion)
+      projection.copy(camera.projectionMatrix)
+      view.setFromProjectionMatrix(clip.multiplyMatrices(projection, camera.matrixWorldInverse))
+    }
     preset = quality
     lastX = pos.x
     lastZ = pos.z
@@ -118,11 +159,21 @@ export function batchFactory(scene) {
     for (const { mesh, far, cells } of loose.values()) {
       mesh.count = 0
       if (far) far.count = 0
-      for (const { x0, z0, items } of cells) {
+      for (const { x0, z0, items, bounds } of cells) {
         const dx = Math.max(0, x0 - pos.x, pos.x - x0 - 16)
         const dz = Math.max(0, z0 - pos.z, pos.z - z0 - 16)
         const target = dx * dx + dz * dz > (reach + refreshDistance) ** 2 ? far : mesh
         if (!target) continue
+        if (camera) {
+          const distance = eye.distanceTo(bounds.center)
+          if (target === far || distance - bounds.radius > shadowReach + refreshDistance) {
+            // The center can travel at most angle * distance under rotation.
+            // Expand by that arc and the full eye movement between refreshes.
+            margin.copy(bounds)
+            margin.radius += refreshDistance + distance * refreshAngle
+            if (!view.intersectsSphere(margin)) continue
+          }
+        }
         for (const [matrix, color] of items) {
           target.setMatrixAt(target.count, matrix)
           target.setColorAt(target.count++, color)

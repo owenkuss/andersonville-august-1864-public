@@ -144,3 +144,62 @@ test('proximity restores the exact terrain after walking across the site', () =>
   update({ x: -100, z: -120 }, 0)
   assert.equal(first.geometry, fine)
 })
+test('the view skips distant detail behind the observer but retains offscreen shadow casters', () => {
+  const scene = new T.Scene(),
+    b = batchFactory(scene)
+  const material = new T.MeshBasicMaterial()
+  const full = b.levels(new T.BoxGeometry(), new T.BoxGeometry())
+  for (const z of [-160, -46, 8, 45, 160]) b.add(material, full, 0, 1, z, 2, 1, 1, 0xffffff)
+  b.finish()
+  const camera = new T.PerspectiveCamera(65, 1, 0.05, 650)
+  function aim(yaw, aspect = 1) {
+    camera.rotation.y = yaw
+    camera.aspect = aspect
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    b.update(camera.position, 1, camera)
+    return scene.children
+      .flatMap((m) => Array.from({ length: m.count }, (_, i) => m.instanceMatrix.array[16 * i + 14]))
+      .sort((a, b) => a - b)
+  }
+  assert.deepEqual(aim(0), [-160, -46, 8])
+  assert.deepEqual(aim(Math.PI), [8, 45, 160])
+  assert.deepEqual(aim(Math.PI / 2), [8])
+  assert.deepEqual(aim(Math.PI / 2, 18), [-160, -46, 8, 45, 160])
+  b.update(camera.position, 1)
+  assert.equal(
+    scene.children.reduce((n, m) => n + m.count, 0),
+    5,
+  )
+})
+
+test('cached detail remains conservative through turns, eye movement and overhanging meshes', () => {
+  const scene = new T.Scene(),
+    b = batchFactory(scene),
+    mat = new T.MeshBasicMaterial()
+  const full = b.levels(new T.BoxGeometry(), new T.BoxGeometry())
+  for (const [x, z, w] of [
+    [64, -90, 1],
+    [88, -100, 60],
+    [132, -70, 1],
+  ])
+    b.add(mat, full, x, 1, z, w, 1, 1, 0xffffff)
+  b.finish()
+  const camera = new T.PerspectiveCamera(60, 1, 0.05, 650)
+  const mesh = scene.children.find((m) => !m.castShadow)
+  const update = () => {
+    camera.updateMatrixWorld()
+    b.update(camera.position, 1, camera)
+    return Array.from({ length: mesh.count }, (_, i) => mesh.instanceMatrix.array[16 * i + 12])
+  }
+  assert.deepEqual(update(), [64, 88])
+  const version = mesh.instanceMatrix.version
+  camera.rotation.y = -0.134
+  camera.position.x = 1.99
+  assert.deepEqual(update(), [64, 88])
+  assert.equal(mesh.instanceMatrix.version, version)
+  assert.ok(new T.Vector3(64, 1, -90).project(camera).x < 1)
+  camera.rotation.y = -0.77
+  assert.ok(update().includes(132))
+  assert.ok(mesh.instanceMatrix.version > version)
+})

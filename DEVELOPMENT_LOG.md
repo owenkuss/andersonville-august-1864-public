@@ -504,3 +504,7 @@ Give carriers a curled grip and move the arm and pail together to clear the knee
 ## Preview 0.120.0
 
 Roll the pail rim over a deeper interior and add metal wear and a base seam. A small swing follows the stride and pivots at the hand. The form and finish are interpretive.
+
+## Preview 0.121.0
+
+Cull groups of shelter details and distant substitutes outside the field of view. Bound both shapes after placement and leave room for movement, turns and nearby shadow casters. Refresh on projection changes.

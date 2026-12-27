@@ -56,7 +56,7 @@ export async function createRenderer(canvas, quality, progress) {
       camera.rotation.set(pos.pitch, pos.yaw, 0, 'YXZ')
       camera.updateMatrixWorld()
       updateGround(pos, quality)
-      batches.update(pos, quality)
+      batches.update(pos, quality, camera)
       light.update(camera)
       crowd.update(camera, t, mode.level, canvas.height)
       renderer.render(scene, camera)

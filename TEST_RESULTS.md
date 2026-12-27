@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.120.0
+# Test results · Windows preview 0.121.0
+
+156 Node tests passed. SQLite integrity and the production build passed. The route passed. Opening triangles fell from 1,319,212 to 1,138,134. Of 68 comparable JPEG captures, only the hill capture changed. A direct readback with and without culling matched every pixel at the hill, entrance, northern slope and west wall in one Chrome session. The moving sample averaged 50.3, 25.4 and 18.4 fps on Low, Balanced and High. Timing varies with load.
+
+## Earlier baseline · Windows preview 0.120.0
 
 154 Node tests passed. SQLite integrity and the production build passed. Checked the lip and inner base geometry, then reviewed the Chrome close view. The moving Chrome route averaged 46.6 fps on Low at 960 × 540, 24.8 on Balanced and 17.4 on High at 1280 × 720. These are short samples on one machine. Both GitHub repositories passed the Actions builds through v0.119.0.
 
