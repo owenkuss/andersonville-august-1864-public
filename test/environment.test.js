@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { weedCover, vegetation, tuft, leafMaterial } from '../src/weeds.js'
-import { ShaderLib, Mesh } from 'three'
+import { ShaderLib, Mesh, Matrix4, Vector3 } from 'three'
 import { fadeShadows } from '../src/shadows.js'
 import { X, Z, GATES, LINE, branch } from '../src/world.js'
 
@@ -116,7 +116,30 @@ test('partial middle wall follows the hillside beyond the enclosure and stops sh
   })
 })
 import { clearingColors, exteriorFloor, cutTrees } from '../src/clearing.js'
-import { woodlandStand, crownGeometry, crownMaterial } from '../src/woodland.js'
+import { woodlandStand, crownGeometry, crownMaterial, treeGeometry } from '../src/woodland.js'
+test('each exposed limb connects one trunk to its own lower spray in a single batch', () => {
+  const trees = woodlandStand()
+  const { stems, crowns } = treeGeometry(trees)
+  const p = crowns.attributes.position,
+    frame = new Matrix4()
+  assert.equal(stems.count, 6 * trees.length)
+  assert.ok((stems.geometry.index.count / 3) * stems.count <= 60 * trees.length)
+  for (const [i, tree] of trees.entries()) {
+    stems.getMatrixAt(i, frame)
+    const top = new Vector3(0, 0.5, 0).applyMatrix4(frame)
+    for (let j = 0; j < 5; j++) {
+      stems.getMatrixAt(trees.length + i * 5 + j, frame)
+      const a = new Vector3(0, -0.5, 0).applyMatrix4(frame),
+        b = new Vector3(0, 0.5, 0).applyMatrix4(frame)
+      assert.ok(Math.hypot(a.x - tree.x, a.z - tree.z) < 0.0001)
+      assert.ok(a.y > tree.y && a.y < top.y && a.y < b.y)
+      const point = (k) => new Vector3().fromBufferAttribute(p, (i * 32 + j) * 8 + k)
+      const root = point(0).lerp(point(3), 0.5),
+        end = point(1).lerp(point(2), 0.5)
+      assert.ok(b.distanceTo(root.lerp(end, 0.63)) < 0.0001)
+    }
+  }
+})
 test('wind moves shoot tips together without shifting roots, even when paused', () => {
   const trees = woodlandStand().slice(0, 9)
   const g = crownGeometry(trees)

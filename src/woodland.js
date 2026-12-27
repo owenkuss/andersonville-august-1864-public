@@ -95,7 +95,8 @@ function foliage() {
   return new T.CanvasTexture(canvas)
 }
 
-export function crownGeometry(trees) {
+const forks = 5
+export function crownGeometry(trees, addBranch) {
   const rand = random(186404)
   const points = [],
     uv = [],
@@ -120,6 +121,18 @@ export function crownGeometry(trees) {
       tint.multiplyScalar(light)
       const w = (broad ? 1.13 : 0.52) + rand() * 0.59,
         lift = rand() * 1.52 - 0.28 + (broad ? (0.53 - t) * 2.3 : 0)
+      // Connect the exposed lower sprays to the trunk. Stop the wood
+      // inside the foliage so the last part can move freely in the breeze.
+      if (addBranch && j < forks) {
+        const at = 0.63,
+          off = length * at * 1.28 - 0.31
+        const rise = (broad ? 1.55 : 0.78) + 0.27 * length
+        addBranch(
+          new T.Vector3(x, tip - rise, z),
+          new T.Vector3(x + dx * off, tip + at * lift, z + dz * off),
+          broad ? 0.56 : 0.39,
+        )
+      }
       // Cross two inclined planes along each radial branch, with darker undersides.
       for (const sign of [-1, 1]) {
         const base = points.length / 3
@@ -186,11 +199,11 @@ export function crownMaterial(map, time) {
   return mat
 }
 
-export function addWoodland(scene, trees, time) {
+export function treeGeometry(trees) {
   const stems = new T.InstancedMesh(
-    new T.CylinderGeometry(0.08, 0.23, 1, 5, 1, true),
-    new T.MeshBasicMaterial({ color: 0x514337 }),
-    trees.length,
+    new T.CylinderGeometry(0.142, 0.25, 1, 5, 1, true),
+    new T.MeshLambertMaterial({ color: 0x544a3c }),
+    trees.length * (1 + forks),
   )
   const frame = new T.Matrix4()
   for (const [i, { x, y, z, h, broad, depth }] of trees.entries()) {
@@ -199,6 +212,23 @@ export function addWoodland(scene, trees, time) {
     frame.makeScale(thickness, length, thickness).setPosition(x, y + 0.5 * length, z)
     stems.setMatrixAt(i, frame)
   }
+  let index = trees.length
+  const up = new T.Vector3(0, 1, 0),
+    unit = new T.Vector3(),
+    scale = new T.Vector3(),
+    q = new T.Quaternion()
+  const crowns = crownGeometry(trees, (start, tip, width) => {
+    unit.subVectors(tip, start)
+    scale.set(width, unit.length(), width)
+    q.setFromUnitVectors(up, unit.normalize())
+    frame.compose(start.lerp(tip, 0.5), q, scale)
+    stems.setMatrixAt(index++, frame)
+  })
+  return { stems, crowns }
+}
+
+export function addWoodland(scene, trees, time) {
+  const { stems, crowns } = treeGeometry(trees)
   const mat = crownMaterial(foliage(), time)
-  scene.add(stems, new T.Mesh(crownGeometry(trees), mat))
+  scene.add(stems, new T.Mesh(crowns, mat))
 }

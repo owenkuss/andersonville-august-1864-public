@@ -524,3 +524,7 @@ Make the May 23 ration group searchable from its five biographies. Record Naramo
 ## Preview 0.125.0
 
 Use a shared breeze for the grass and treetops. Let branch tips move with the gusts while keeping their attachment points fixed. Time follows the walk so pausing also holds the foliage.
+
+## Preview 0.126.0
+
+Thicken distant trunks just below the crowns. Attach five visible lower limbs to each tree, with tapered wood terminating inside its own foliage. Share the existing trunk draw call.

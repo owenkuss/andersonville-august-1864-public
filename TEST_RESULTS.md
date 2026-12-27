@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.125.0
+# Test results · Windows preview 0.126.0
+
+160 Node tests passed. SQLite integrity and the production build passed. Checked every lower limb against the trunk centerline and the corresponding branch on the crown. Each trunk and five limbs together use 60 triangles. The Chrome route, 21 named inspections and canopy motion check passed. Reviewed the treeline above Stockade Branch.
+
+## Earlier baseline · Windows preview 0.125.0
 
 159 Node tests passed. SQLite integrity and the production build passed. Checked fixed branch roots and paired tips. Above the eastern wall, 6,140 color channel values changed across 1.22 seconds. Returning to the first time reproduced the entire sample exactly. The Chrome route and all 21 inspection views passed.
 
