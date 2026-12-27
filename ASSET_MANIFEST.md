@@ -4,7 +4,7 @@ All runtime files are local. The viewer contacts external sites only when a visi
 
 | Path or producer | Source and terms | Use |
 |---|---|---|
-| docs/stockade-view.jpg, docs/stockade-branch.jpg, docs/stockade-marsh.jpg, docs/stockade-clothing.jpg and docs/stockade-rail.jpg | Screenshots from the real-time renderer using the assets below, produced by scripts/route.js | Documentation only. |
+| docs/stockade-*.jpg and docs/trial-index.jpg | Screenshots from the renderer and records interface using the assets below, produced by scripts/route.js and scripts/browser.js | Documentation only. |
 | src/assets/stockade.jpg | Original generated artwork for this project, OpenAI image generation. JPEG quality 94. | Entrance interpretation only. Neither an archival photograph nor a screenshot of the real-time scene. |
 | src/assets/faces.jpg | Original generated atlas of eight fictional adult faces. JPEG quality 93. | Facial color on 3D meshes. Reused across the crowd. No historical likeness. Review the applicable output terms before release. |
 | src/assets/forest.webp | Original transparent woodland panorama generated for the project with OpenAI image generation. Encoded as WebP. | Two staggered layers wrap around the exterior. The nearer pines and broadleaf shapes use original code and one procedural foliage texture in `src/woodland.js`. Species and tree positions are illustrative. |
@@ -28,6 +28,6 @@ The distant crowd sheet is generated in memory from the project's own 3D meshes 
 
 [Atwater, 1866](https://www.loc.gov/item/01003304/), New York, Tribune Association. Public domain according to the Library's catalog. Credit Line · Library of Congress. Only indexed, unverified fields from the page-level transcription are included. See [data provenance](DATA_PROVENANCE.md#atwater-comparison).
 
-The five stockade scene previews in `docs/` show the 0.86.0 renderer at Balanced quality. The plan and mobile trial search (`docs/stockade-plan.jpg` and `docs/trial-index.jpg`) were captured with `scripts/browser.js` in the 0.87.0 Chrome walkthrough. The wood fragments on the banks are original procedural meshes using the existing plank material.
+The opening view, branch, marsh, rail, two wells and pail in `docs/` are v0.127.0 Chrome captures at 1280 × 720 on Balanced. Clothing and knee repair are earlier detail studies. The stockade plan comes from the v0.118.0 Chrome walkthrough and the ration group from v0.124.0. The trial index comes from v0.87.0. The wood fragments on the banks are original procedural meshes using the existing plank material.
 
 The near soil marks are generated in memory from geometric heel and sole shapes. They are a static interpretation of foot traffic, independent of individual figures.

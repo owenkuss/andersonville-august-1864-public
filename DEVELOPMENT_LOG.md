@@ -532,3 +532,7 @@ Thicken distant trunks just below the crowns. Attach five visible lower limbs to
 ## Preview 0.127.0
 
 Scatter clusters of grass over the clearing beyond the prison walls. Sample the color of the external ground and fit each clump to the slope of the rendered triangle. Leave both gate approaches and the creek corridor clear.
+
+## Preview 0.128.0
+
+Refresh the public preview with captures from the v0.127.0 walk, the two wells, the pail and the May ration group. Correct the asset register and check local preview images and the current version in the test suite.
