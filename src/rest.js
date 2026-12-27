@@ -1,0 +1,42 @@
+// Seconds in the simulation clock. Each transition starts and ends at
+// rest, with longer pauses for shifts of weight than for changes of gaze.
+function blend(t) {
+  const u = Math.min(1, Math.max(0, t))
+  return u * u * u * (u * (u * 6 - 15) + 10)
+}
+function sample(phase, beat) {
+  // Deterministic for any time, even after leaving and re-entering a cell.
+  let x = ((phase * 1e7) | 0) ^ Math.imul(beat, 0x9e3779b1)
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b)
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296
+}
+function hold(phase, time, period, duration) {
+  const beat = Math.floor(time / period)
+  const from = sample(phase, beat)
+  return from + (sample(phase, beat + 1) - from) * blend((time - beat * period) / duration)
+}
+export function restAt(person, seconds, out) {
+  const phase = person.phase
+  const t = seconds + phase * 47
+  const transfer = hold(phase, t, 6.5 + 4.5 * sample(phase, 103), 2.45)
+  const lean = hold(phase + 1, t + 5, 9 + 5 * sample(phase, 107), 3.2)
+  const glance = hold(phase + 2, t, 3.1 + 3.4 * sample(phase, 109), 1.11)
+  const lowered = hold(phase + 3, t + 3, 4.6 + 3.7 * sample(phase, 113), 1.68)
+  out[0] = 0.096 * (transfer - 0.5)
+  out[1] = 0.061 * lean
+  out[2] = (glance - 0.5) * (person.peer == null ? 0.85 : 0.32)
+  out[3] = lowered * lowered * 0.235
+  return out
+}
+
+// Standing figures reuse the four stride channels. Both materials must
+// displace the hips by the same amount at the detail boundary.
+export const balanceGLSL = `
+vec3 atRest(vec3 p,float height,vec4 state){
+  float support=smoothstep(.16,.86,height);
+  float upper=max(0.,height-.86);
+  p.x+=state.x*(support-.63*upper);
+  p.y-=support*(.004+state.y*.077+.036*state.x*p.x);
+  p.z+=upper*state.y;
+  return p;
+}`

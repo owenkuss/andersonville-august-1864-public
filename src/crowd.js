@@ -20,6 +20,7 @@ import { poseAt } from './world.js'
 import { distantCrowd } from './distance.js'
 import { figure } from './figure.js'
 import { fabrics, animateMaterial } from './figure-material.js'
+import { restAt } from './rest.js'
 
 export class Crowd {
   constructor(scene, world, guards, time, weather, faces, ground, sight) {
@@ -27,6 +28,7 @@ export class Crowd {
     this.layers = []
     this.closeLayers = []
     this.knees = new Float32Array(4)
+    this.balance = new Float32Array(4)
     this.stride = new Float32Array(4)
     this.ground = ground
     this.soles = soleContacts(scene, ground)
@@ -108,7 +110,11 @@ export class Crowd {
       step[0] /= s
       step[2] /= s
     } else step.fill(0)
-    motion.setXYZW(i, step[0], step[1], step[2], step[3])
+    if (p && pose === 0) {
+      // Keep the step array at zero for the sole contact solver.
+      const balance = restAt(p, this.seconds, this.balance)
+      motion.setXYZW(i, balance[0], balance[1], balance[2], balance[3])
+    } else motion.setXYZW(i, step[0], step[1], step[2], step[3])
     let left = 0,
       right = 0,
       vertical = 0

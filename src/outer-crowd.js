@@ -1,4 +1,5 @@
 import { complexionGLSL } from './complexion.js'
+import { balanceGLSL } from './rest.js'
 import { leanGLSL } from './postures.js'
 import * as T from 'three'
 
@@ -27,6 +28,7 @@ export function outerMaterial(palette, time, tones) {
   varying vec3 tint;
   uniform sampler2D palette;
   uniform float elapsed;
+  ${balanceGLSL}
   void main(){
     float phase=persona.y;
     float item=part.x,bone=abs(part.y);
@@ -56,6 +58,7 @@ export function outerMaterial(palette, time, tones) {
       if(bone==3.)p.z-=foot.x*max(0.,1.35-p.y);
     }
     p.z+=.005*sin(elapsed*1.27+phase*9.)*smoothstep(.1,.95,position.y);
+    if(!guard&&persona.z==0.)p=atRest(p,position.y,stride);
     vec3 n=normalize(mat3(instanceMatrix)*normal);
     float sun=max(0.,dot(n,vec3(-.552,.743,.376)));
     float shade=(.36+.12*n.y+.62*sun)*(.58+.42*smoothstep(.018,.66,p.y));

@@ -468,3 +468,7 @@ Refresh the local walk gallery from the complete inspection run, including a clo
 ## Preview 0.111.0
 
 Keep private development history and public release commits separate. Check the previous public tag, the ancestry starting at v0.110.0, the release paths and the matching file trees. Retain the same version numbers on both repositories and keep Pages deployment manual.
+
+## Preview 0.112.0
+
+Standing prisoners now shift their weight with pauses and look around at different intervals. Men staged in pairs use smaller turns. The shared pose calculation uses simulation time and the existing per-person seed, leaving stationary feet and documentary assignments unchanged.
