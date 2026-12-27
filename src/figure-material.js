@@ -51,6 +51,7 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
             `
           #include <roughnessmap_fragment>
           if(layer< -8.5)roughnessFactor=layer< -9.5?.46:.56+.22*wear;
+          if(layer< -10.5)roughnessFactor=.33+.29*grain+.12*stain;
         `,
           )
           .replace(
@@ -181,8 +182,17 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
             float trim=1.-smoothstep(.0,.0026,abs(brim-.925));
             diffuseColor.rgb*=.62+roughness*.69+lip*.74+closeUp*(scratches*.53-trim*.38);
             diffuseColor.rgb+=vec3(.066,.038,.019)*lip*(.25+wear);
-          }else{
+          }else if(layer> -10.5){
             diffuseColor.rgb*=vec3(1.21,.85,.38)*(.72+.71*grain);
+          }else{
+            // Rolled metal, a vertical seam and traces of dirt at the foot.
+            vec2 offset=p.xz-vec2(.205,.066);
+            float joint=step(.02,offset.x)*(1.-smoothstep(.0007,.003,abs(offset.y+.24*offset.x)));
+            float soil=1.-smoothstep(.428,.47,p.y+.025*(grain-stain));
+            float rolled=1.-smoothstep(.001,.004,abs(p.y-.613));
+            float rub=smoothstep(.31,.58,grain)*closeUp;
+            diffuseColor.rgb*=vec3(.97,1.02,1.08)*(.8+.32*roughness+.48*rolled+rub*.23-joint*.36*closeUp);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.69,.48,.28),soil);
           }
         }
         if(layer< -5.5 && layer> -6.5){
@@ -487,6 +497,15 @@ varying float coverage;
         }
         if(bone==3.){
           if(carrying && part.y>0.){
+            if(item==17.){
+              // A small pendulum swing around the grip. Foot lift shifts
+              // the phase at mid-stride and tapers as the walker stops.
+              float swing=clamp(-.21*stepNow.x+.43*(stride.w-stride.y),-.074,.074);
+              vec2 pivot=vec2(.743,.066*(.915+.086*seed));
+              // Torso rise is applied to the whole load above.
+              pivot.x+=grade.z;
+              transformed.yz=pivot+mat2(cos(swing),sin(swing),-sin(swing),cos(swing))*(transformed.yz-pivot);
+            }
             transformed.x+=smoothstep(.02,.52,1.35-position.y)*.096;
             transformed.z-=.15*stepNow.x*smoothstep(.02,.52,1.35-position.y);
           }else transformed.z-=stepNow.x*max(0.,1.35-position.y)*1.19;
@@ -518,6 +537,7 @@ varying float coverage;
       if(item==19.)layer=-8.;
       if(item==7. || item==20.)layer=-9.;
       if(item==21.)layer=-10.;
+      if(item==17.)layer=-11.;
       if(!bare && (item==14. || item==15.)){
         layer=item==14.?-4.:-5.;
         garment.xyz=vec3(radial.x,position.y,radial.z+radial.y);

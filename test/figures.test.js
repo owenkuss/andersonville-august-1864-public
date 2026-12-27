@@ -524,3 +524,17 @@ test('only carriers have pails and their grip sits within the curled fingers', (
     assert.ok(inner + 0.096 - 0.019 > leg + 0.006)
   }
 })
+test('the pail has a rolled lip with an inner wall and closed base at both detail levels', () => {
+  for (const lod of [1, 2]) {
+    const g = figure(0, lod, true)
+    const { position: p, part, color } = g.attributes
+    const radius = (i) => Math.hypot(p.getX(i) - 0.205, p.getZ(i) - 0.066)
+    const vertices = Array.from({ length: p.count }, (_, i) => i).filter((i) => part.getX(i) === 17)
+    const bottom = vertices.filter((i) => radius(i) < 1e-5)
+    assert.equal(bottom.length, lod === 2 ? 24 : 16)
+    assert.ok(bottom.some((i) => p.getY(i) > 0.432 && color.getX(i) < 0.3))
+    const lip = vertices.filter((i) => radius(i) > 0.093 && p.getY(i) > 0.615)
+    assert.equal(lip.length, lod === 2 ? 12 : 8)
+    assert.ok(lip.every((i) => color.getX(i) > 1.4))
+  }
+})

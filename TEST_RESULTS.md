@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.119.0
+# Test results · Windows preview 0.120.0
+
+154 Node tests passed. SQLite integrity and the production build passed. Checked the lip and inner base geometry, then reviewed the Chrome close view. The moving Chrome route averaged 46.6 fps on Low at 960 × 540, 24.8 on Balanced and 17.4 on High at 1280 × 720. These are short samples on one machine. Both GitHub repositories passed the Actions builds through v0.119.0.
+
+## Earlier baseline · Windows preview 0.119.0
 
 153 Node tests passed. SQLite integrity and the production build passed. Verified hand contact and lateral clearance in both carrying meshes and checked the close Chrome view. The ordinary standing mesh skips 222 triangles at both near and middle distances. The carrier stays under 8,000 triangles. Chrome passed the full view route.
 

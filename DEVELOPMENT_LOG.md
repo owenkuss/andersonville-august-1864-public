@@ -500,3 +500,7 @@ Add the open and covered wells to the pause map using coordinates from the curre
 ## Preview 0.119.0
 
 Give carriers a curled grip and move the arm and pail together to clear the knee. Submit pail geometry only for carriers. Keep the same walking paths and inspection distances.
+
+## Preview 0.120.0
+
+Roll the pail rim over a deeper interior and add metal wear and a base seam. A small swing follows the stride and pivots at the hand. The form and finish are interpretive.

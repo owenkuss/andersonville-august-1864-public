@@ -41,7 +41,9 @@ export function figure(stance, detail, carrying = false) {
         if (j) {
           const a = start + i,
             b = start + ((i + 1) % sides)
-          index.push(a - sides, b - sides, a, b - sides, b, a)
+          // A ring collapsed to a point closes a surface with a triangle fan.
+          if (rings[j - 1][1] || rings[j - 1][2]) index.push(a - sides, b - sides, a)
+          if (w || d) index.push(b - sides, b, a)
         }
       }
       start += sides
@@ -605,15 +607,19 @@ export function figure(stance, detail, carrying = false) {
       17,
       3,
       [
-        [0.423, 0.001, 0.001, 0.066, 0.205],
-        [0.425, 0.078, 0.079, 0.066, 0.205],
-        [0.607, 0.093, 0.092, 0.066, 0.205],
-        [0.617, 0.091, 0.092, 0.066, 0.205],
-        [0.617, 0.087, 0.086, 0.066, 0.205],
-        [0.551, 0.083, 0.083, 0.066, 0.205, 0.52],
-        [0.551, 0.001, 0.001, 0.066, 0.205, 0.34],
-      ],
-      12,
+        [0.423, 0, 0.48],
+        [0.423, 0.08, 0.71],
+        [0.428, 0.081, 1.24],
+        [0.433, 0.078, 0.77],
+        [0.607, 0.092, 0.85],
+        [0.61, 0.095, 1.23],
+        [0.616, 0.094, 1.54],
+        [0.618, 0.088, 1.27],
+        [0.61, 0.087, 0.76],
+        [0.433, 0.074, 0.29],
+        [0.433, 0, 0.21],
+      ].map(([y, r, light]) => [y, r, r, 0.066, 0.205, light]),
+      detail === 2 ? 12 : 8,
     )
     for (const side of [-1, 1])
       segment(
