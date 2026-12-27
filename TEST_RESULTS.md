@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.121.0
+# Test results · Windows preview 0.122.0
+
+156 Node tests passed. SQLite integrity and the production build passed. Verified that each tree form samples only its own half of the atlas, tips receive stronger light and the existing 128 triangles per tree crown are preserved. Checked the creek view and full Chrome route.
+
+## Earlier baseline · Windows preview 0.121.0
 
 156 Node tests passed. SQLite integrity and the production build passed. The route passed. Opening triangles fell from 1,319,212 to 1,138,134. Of 68 comparable JPEG captures, only the hill capture changed. A direct readback with and without culling matched every pixel at the hill, entrance, northern slope and west wall in one Chrome session. The moving sample averaged 50.3, 25.4 and 18.4 fps on Low, Balanced and High. Timing varies with load.
 

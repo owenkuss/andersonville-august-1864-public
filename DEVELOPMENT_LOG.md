@@ -508,3 +508,7 @@ Roll the pail rim over a deeper interior and add metal wear and a base seam. A s
 ## Preview 0.121.0
 
 Cull groups of shelter details and distant substitutes outside the field of view. Bound both shapes after placement and leave room for movement, turns and nearby shadow casters. Refresh on projection changes.
+
+## Preview 0.122.0
+
+Give the two woodland forms separate silhouettes with tapering twigs and overlapping leaf clusters. Shade the interior of each crown without adding triangles or a separate material.

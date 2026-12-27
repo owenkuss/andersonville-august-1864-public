@@ -30,24 +30,66 @@ export function woodlandStand() {
   return trees
 }
 
-// The cutout resolves as small clumps of leaves at this viewing distance.
+// Two silhouettes share one atlas. Sprays grow from a darker central twig
+// with distinct gaps between clumps, even after distant mip filtering.
 function foliage() {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 128
+  canvas.width = 256
+  canvas.height = 128
   const ctx = canvas.getContext('2d'),
     rand = random(186403)
-  for (let i = 0; i < 74; i++) {
-    const a = rand() * Math.PI * 2,
-      r = Math.sqrt(rand()) * 50
-    const x = 64 + r * Math.cos(a),
-      y = 64 + r * Math.sin(a)
-    for (let j = 0; j < 54; j++) {
-      const b = rand() * Math.PI * 2,
-        l = rand() * 14
-      const v = 128 + Math.floor(100 * rand() + 26 * (1 - y / 128))
-      ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'
-      ctx.fillRect(x + Math.cos(b) * l, y + Math.sin(b) * l, 2 + rand() * 3, 1.5 + rand() * 2)
+  function line(x, y, u, v, w) {
+    ctx.strokeStyle = '#544c32'
+    ctx.lineWidth = w
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(u, v)
+    ctx.stroke()
+  }
+  for (const broad of [false, true]) {
+    ctx.save()
+    if (broad) ctx.translate(128, 0)
+    ctx.beginPath()
+    ctx.rect(2, 2, 124, 124)
+    ctx.clip()
+    line(2, 64, 115, 64, 2)
+    // Extend pairs of shoots along each limb. Keep a slender pointed tip
+    // on the narrow trees, with overlapping leaf clusters on wider crowns.
+    for (let j = 0; j < 22; j++) {
+      const t = (j + rand() * 0.65) / 22
+      const side = j % 2 ? 1 : -1
+      const x = 3 + t * 99
+      const reach =
+        (broad ? Math.sin((0.11 + 0.8 * t) * Math.PI) ** 0.58 : 1 - t * t) * (0.66 + 0.34 * rand())
+      const dx = (broad ? 11 : 22) * (1 - t * 0.54)
+      const dy = side * reach * (broad ? 47 : 49)
+      line(x, 64, x + dx, 64 + dy, 1.6)
+      for (let k = 0; k < 4; k++) {
+        const f = (k + rand() * 0.8) / 4
+        const u = x + dx * f + rand() * 6
+        const v = 64 + dy * f
+        const r = (broad ? 12 : 8) * (0.61 + 0.7 * rand())
+        const shade = 101 + rand() * 83 + f * 39
+        for (let i = 0; i < 44; i++) {
+          const theta = rand() * Math.PI * 2,
+            d = r * Math.sqrt(rand())
+          const light = Math.round(Math.min(255, shade + rand() * 54 - 19))
+          ctx.fillStyle = 'rgb(' + light + ',' + light + ',' + light + ')'
+          ctx.beginPath()
+          ctx.ellipse(
+            u + d * Math.cos(theta),
+            v + d * Math.sin(theta),
+            broad ? 3.6 : 5.1,
+            broad ? 2.4 : 1.36,
+            side * (0.09 + rand() * 1.33),
+            0,
+            Math.PI * 2,
+          )
+          ctx.fill()
+        }
+      }
     }
+    ctx.restore()
   }
   return new T.CanvasTexture(canvas)
 }
@@ -91,8 +133,9 @@ export function crownGeometry(trees) {
             tip + sign * w * v * 0.77 + u * lift,
             z + dz * off + dx * w * v,
           )
-          uv.push(u, 0.5 + 0.5 * v)
-          const k = sign * v > 0 ? 1.52 : 0.56
+          uv.push((broad ? 0.5 : 0) + 0.013 + 0.474 * u, 0.5 + 0.48 * v)
+          // Reduce light toward the trunk and the underside of each spray.
+          const k = (sign * v > 0 ? 1.61 : 0.52) * (0.68 + 0.5 * u)
           colors.push(tint.r * k, tint.g * k, tint.b * k)
         }
         indices.push(base, base + 1, base + 2, base, base + 2, base + 3)

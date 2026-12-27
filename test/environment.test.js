@@ -124,6 +124,13 @@ test('mixed crowns have distinct profiles and share the existing geometry budget
     assert.ok(group.length > 50)
     assert.ok(group.every((t) => t.spread > 4.3 === broad && t.depth < t.h))
     const g = crownGeometry(group)
+    const { uv, color } = g.attributes
+    for (let i = 0; i < uv.count; i++) {
+      const x = uv.getX(i) - (broad ? 0.5 : 0)
+      assert.ok(x > 0.01 && x < 0.49)
+      assert.ok(uv.getY(i) > 0 && uv.getY(i) < 1)
+      if (i % 4 === 1) assert.ok(color.getY(i) > color.getY(i - 1))
+    }
     assert.equal(g.index.count / 3, group.length * 128)
     for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite))
     assert.ok(g.index.array.every((k) => k < g.attributes.position.count))
