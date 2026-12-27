@@ -82,11 +82,38 @@ export function locate(place, pos) {
   return { target, metres, degrees, direction }
 }
 
-export function updateLandmark(panel, pos) {
+export function wellLandmarks(wells) {
+  return wells.map(([x, z], index) => ({
+    name: index === 0 ? 'Covered well' : 'Open well',
+    points: () => [{ x, z }],
+    evidence:
+      index === 0
+        ? 'John L. Maile recalled that prisoners kept a well in use and protected it with a platform and trap door.'
+        : 'Albert Harry Shatzel recorded the first pail of water from a new well on July 8. His diary offers a glimpse of how prisoners found other sources of water.',
+    estimate:
+      index === 0
+        ? 'The boards, grip and location are illustrative. The account does not locate this well on a map.'
+        : 'This example shows a cut through the soil. We do not know the depth, water level or location of the well in the diary.',
+    source:
+      index === 0
+        ? [
+            'Maile · Memoir, pp. 55–56',
+            'https://www.gutenberg.org/cache/epub/39584/pg39584-images.html#Page_55',
+          ]
+        : [
+            'Shatzel · July 8, pp. 109–110 (PDF)',
+            'https://history.nebraska.gov/wp-content/uploads/2017/12/doc_publications_NH1957Shatzel_CWDiary.pdf#page=34',
+          ],
+  }))
+}
+export function updateLandmark(panel, pos, wells = []) {
+  const places = landmarks.concat(wellLandmarks(wells))
   const select = panel.querySelector('select')
-  if (!select.options.length) for (const place of landmarks) select.add(new Option(place.name))
+  const previous = select.value
+  select.replaceChildren(...places.map((p) => new Option(p.name)))
+  if (places.some((p) => p.name === previous)) select.value = previous
   const show = () => {
-    const place = landmarks[select.selectedIndex]
+    const place = places[select.selectedIndex]
     const { target, metres, degrees, direction } = locate(place, pos)
     const ring = panel.querySelector('[data-landmark]')
     ring.setAttribute('cx', target.x)

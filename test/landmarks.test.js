@@ -1,7 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { landmarks, locate } from '../src/landmarks.js'
+import { landmarks, locate, wellLandmarks } from '../src/landmarks.js'
 import { START, X, Z, LINE, branch, GATES } from '../src/world.js'
+
+test('well landmarks follow the simulated coordinates and distinguish the two sources', () => {
+  const wells = [
+    [51, 7],
+    [-91, -120],
+  ]
+  const places = wellLandmarks(wells)
+  assert.deepEqual(wellLandmarks([]), [])
+  assert.deepEqual(
+    places.map((p) => p.name),
+    ['Covered well', 'Open well'],
+  )
+  for (const [index, place] of places.entries()) {
+    const [x, z] = wells[index]
+    assert.equal(locate(place, { x, z }).metres, 0)
+    assert.equal(new URL(place.source[1]).hash, index ? '#page=34' : '#Page_55')
+  }
+})
 
 test('the map measures bearings clockwise from north and distances on the horizontal plane', () => {
   const [stream, , north, south, rail, post] = landmarks

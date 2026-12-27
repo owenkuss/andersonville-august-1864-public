@@ -187,8 +187,8 @@ function show(id, title) {
   for (const key of ['settings', 'help', 'paused', 'record', 'plan', 'evidence'])
     $(key).hidden = key !== id
   if (id === 'plan') {
-    plan($('plan').querySelector('svg'), pos)
-    updateLandmark($('plan'), pos)
+    plan($('plan').querySelector('svg'), pos, sim.world.wells)
+    updateLandmark($('plan'), pos, sim.world.wells)
     const offset = pos.z - branch(pos.x)
     const creek =
       Math.abs(offset) < 0.5

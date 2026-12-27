@@ -207,12 +207,24 @@ try {
     'South gate',
     'Nearest deadline rail',
     'Nearest guard post',
+    'Open well',
+    'Covered well',
   ]) {
     await page.selectOption('#place', { label })
     assert.ok((await page.innerText('#account')).length > 40)
     assert.match(await page.getAttribute('#plan a', 'href'), /^https:\/\//)
     assert.equal(await page.getAttribute('[data-marker]', 'transform'), marker)
   }
+  assert.equal(await page.locator('[data-well]').count(), 2)
+  for (const [index, label] of ['Covered well', 'Open well'].entries()) {
+    await page.selectOption('#place', { label })
+    for (const attr of ['cx', 'cy'])
+      assert.equal(
+        await page.getAttribute('[data-landmark]', attr),
+        await page.locator('[data-well]').nth(index).getAttribute(attr),
+      )
+  }
+  await snap('plan-well')
   await page.selectOption('#place', { label: 'Providence Spring' })
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.locator('#plan').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))

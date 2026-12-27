@@ -14,7 +14,7 @@ export function stations(side) {
     return u
   })
 }
-export function plan(svg, pos) {
+export function plan(svg, pos, wells = []) {
   const course = Array.from({ length: 100 }, (_, i) => {
     const x = X * ((2 * i) / 99 - 1)
     return x + ',' + branch(x)
@@ -33,6 +33,7 @@ export function plan(svg, pos) {
  <rect x="${-X + LINE}" y="${-Z + LINE}" width="${(X - LINE) * 2}" height="${(Z - LINE) * 2}" stroke="#ceb593" stroke-dasharray="3 5"/>
  <polyline points="${course}" stroke="#87b8bc" stroke-width="6"/>
  ${dots}
+ ${wells.map(([x, z], i) => `<circle data-well cx="${x}" cy="${z}" r="5" stroke="#abd5d8" stroke-width="2.2" fill="${i ? 'none' : '#abd5d8'}"/>`).join('')}
  <g fill="#eee2c8" stroke="none" font-size="21">
   <text x="0" y="-193" text-anchor="middle" letter-spacing="4">NORTH</text>
   <path d="M0 -209 v-23 m-6 7 6-7 6 7" stroke="#eee2c8" fill="none" stroke-width="2"/>

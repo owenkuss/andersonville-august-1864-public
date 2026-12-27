@@ -492,3 +492,7 @@ Build a plank deck and closed trap door on one well from the description by Mail
 ## Preview 0.117.0
 
 Cut through the terrain inside the open well rim. Model irregular earthen walls that darken as the shaft descends. Limit the cutout material to terrain tiles touching this opening. The lower cap closes the geometry in darkness.
+
+## Preview 0.118.0
+
+Add the open and covered wells to the pause map using coordinates from the current scene. Link Maile and Shatzel and distinguish the locations in the reconstruction from the documentary evidence.

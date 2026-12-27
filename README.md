@@ -14,7 +14,7 @@ Select **August 17, 1864** on the title screen or **Why August 17?** while pause
 
 ## Start on Windows
 
-Current preview 0.117.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.118.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 
@@ -31,7 +31,7 @@ Node.js 24 and npm are already installed on the development machine. On another 
 | Pause, change settings or return to title | P or Esc |
 | Toggle audio or fullscreen | M or F |
 
-Settings has separate controls for mouse sensitivity and keyboard turn speed. Press **P** and choose **Stockade plan** for a north-up map with your location and heading. Choose a landmark for its bearing, straight-line distance, historical source and an explanation of what was reconstructed. The ring marks that feature. Gate and guard locations are estimates.
+Settings has separate controls for mouse sensitivity and keyboard turn speed. Press **P** and choose **Stockade plan** for a north-up map with your location and heading. Choose a landmark for its bearing, straight-line distance, historical source and an explanation of what was reconstructed. The ring marks that feature. Select **Covered well** or **Open well** to compare the two reconstructions with accounts by Maile and Shatzel. Gate and guard locations are estimates.
 
 At entry the first man a little right of center is assigned Ransom Augustus Chadwick's record. Point slightly down and right to see it. The initial lane follows the western wall toward Stockade Branch. Most figures have no documented identity. The 32,500 slots are an estimate of crowded conditions. [Twenty profiles](DATA_PROVENANCE.md) have date evidence. About 32 metres straight ahead, look down to your right for Henry C. Lull, seated beside the lane. His presence is inferred from testimony. Isaac S. Hawkins remains in the work detail records because cemetery duty makes his location inside uncertain. Select **Prisoner records** on the title screen to search names in either order, browse the 30 printed headings with **Ransom by section**, browse **Ransom by August day** without filling in missing years, filter to **Profiles in the walk** or **NPS escape table**, choose an evidence category for August 17, or compare the two lists under **All records**. Use **Open biography in Prisoner records** in a named figure’s inspection panel to keep your place in the walk. You can bookmark a biography, name search, grave number or register row. Choose **View row … in context** to read the entries on either side within the same printed section. For a command-line search, query 12,416 Ransom entries, 10,707 unverified Atwater transcription lines and 73 reviewed profile records locally with `node scripts/search.js Gibson`. See [research instructions](PRISONER_RESEARCH.md) and the [offline CSV and TSV screening guide](PRISONER_RESEARCH.md#screen-a-park-extract-locally).
 

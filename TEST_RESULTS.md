@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.117.0
+# Test results · Windows preview 0.118.0
+
+152 Node tests passed. SQLite integrity and the production build passed. Chrome checked both well markers against the selection ring, all eight landmark entries and links, the narrow map layout and the complete production walkthrough. Reviewed the new map capture.
+
+## Earlier baseline · Windows preview 0.117.0
 
 151 Node tests passed. SQLite integrity and the production build passed. Checked 128 radial and vertical sight lines inside the shaft, the cap in darkness, the geometry budget and cutout selection across tile boundaries. Inspected the open well in the Chrome route.
 
