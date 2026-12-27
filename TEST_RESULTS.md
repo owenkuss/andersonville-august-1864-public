@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.116.0
+# Test results · Windows preview 0.117.0
+
+151 Node tests passed. SQLite integrity and the production build passed. Checked 128 radial and vertical sight lines inside the shaft, the cap in darkness, the geometry budget and cutout selection across tile boundaries. Inspected the open well in the Chrome route.
+
+## Earlier baseline · Windows preview 0.116.0
 
 149 Node tests passed. SQLite integrity and the production build passed. Checked ground contact at every rim and sill corner, deck clearance, support on both joists and the two handle pegs. Inspected both well views on the Chrome route. The open well still has a flat dark interior.
 

@@ -223,9 +223,9 @@ export function distantTerrain(tile) {
   return coarse
 }
 
-export function terrainSurface(scene, terrain, material) {
+export function terrainSurface(scene, terrain, material, selectMaterial = () => material) {
   const patches = terrainTiles(terrain).map((tile) => {
-    const mesh = new T.Mesh(tile, material)
+    const mesh = new T.Mesh(tile, selectMaterial(tile.boundingBox))
     mesh.receiveShadow = true
     scene.add(mesh)
     return { mesh, tile, coarse: distantTerrain(tile) }

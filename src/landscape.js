@@ -7,7 +7,7 @@ import { addDriftwood } from './driftwood.js'
 import { createStream } from './stream.js'
 import { addStumps } from './stumps.js'
 import { addSpring } from './spring.js'
-import { wellParts } from './wells.js'
+import { wellParts, wellSurface, shaft } from './wells.js'
 import { terrainSurface } from './spatial.js'
 import { PEN, stations } from './plan.js'
 import * as T from 'three'
@@ -279,7 +279,7 @@ export function landscape(scene, world, m, b, time, sky) {
     `,
         )
   }
-  const updateGround = terrainSurface(scene, terrain, m.ground)
+  const updateGround = terrainSurface(scene, terrain, m.ground, wellSurface(m.ground, world.wells[1]))
   scene.add(createStream(ground, m.ground, time, sky))
   addDriftwood(b, m, ground, rand, shadow)
 
@@ -513,18 +513,13 @@ export function landscape(scene, world, m, b, time, sky) {
   for (const [i, [x, z]] of world.wells.entries()) {
     const covered = i === 0
     const { boards, high } = wellParts(x, z, ground, covered)
-    // A recessed dark surface stands in for the unexcavated shaft.
-    b.solid(
-      m.plain,
-      pole,
-      x,
-      high - 0.017,
-      z,
-      covered ? 1.02 : 1.3,
-      0.068,
-      covered ? 1.02 : 1.3,
-      0x18130d,
-    )
+    if (covered) b.solid(m.plain, pole, x, high - 0.017, z, 1.02, 0.068, 1.02, 0x18130d)
+    else {
+      const lining = new T.Mesh(shaft(), m.stone)
+      lining.position.set(x, high, z)
+      lining.receiveShadow = true
+      scene.add(lining)
+    }
     for (const piece of boards) {
       b.solid(
         m.wood,

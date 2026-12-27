@@ -488,3 +488,7 @@ Add Albert Harry Shatzel as a third prisoner with an August 17 diary entry. Reco
 ## Preview 0.116.0
 
 Build a plank deck and closed trap door on one well from the description by Maile. Use terrain samples to bed both rims, add contact shading and retain both collision footprints. The open shaft still uses a dark inset surface. Add fixed views of both wells.
+
+## Preview 0.117.0
+
+Cut through the terrain inside the open well rim. Model irregular earthen walls that darken as the shaft descends. Limit the cutout material to terrain tiles touching this opening. The lower cap closes the geometry in darkness.
