@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.136.0
+# Test results · Windows preview 0.137.0
+
+169 Node tests passed. SQLite integrity and the production build passed. Verified the toe taper and ankle offsets on eight poses and inspected the additional barefoot view in Chrome. All 22 assigned inspections and the scene budget checks passed.
+
+## Earlier baseline · Windows preview 0.136.0
 
 168 Node tests passed. SQLite integrity and the production build passed. Verified all 22 named figures by line of sight, including Goss from the western lane. The reviewed set remains 77 profiles, with three dated entries, 19 interval inferences, 40 unresolved, ten work or hospital details and five excluded by dates.
 

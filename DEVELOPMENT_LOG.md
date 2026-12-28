@@ -568,3 +568,7 @@ Follow the shoulder, elbow and wrist with cloth coordinates shared across the mo
 ## Preview 0.136.0
 
 Compare the photograph catalog with the 1873 account by Warren Lee Goss. Mark his presence as inferred, preserve the gap for escape and recapture in the note and leave the departure day unknown. Use an existing seated figure so the population and earlier assignments stay fixed.
+
+## Preview 0.137.0
+
+Reshape the shared foot surface for barefoot figures so the toe meshes remain visible. Mirror the arches, taper the toes toward the outside and rotate the altered shape about the same ankle on slopes. Keep the complete silhouette at middle distances.

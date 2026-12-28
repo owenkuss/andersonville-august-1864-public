@@ -434,6 +434,35 @@ test('shoe uppers, toes and stepped heels rotate around the same ankle in every 
   }
 })
 
+test('bare toes taper toward the outside of each foot in all postures', () => {
+  for (let stance = 0; stance < stances.length; stance++) {
+    const mesh = figure(stance, 2),
+      middle = figure(stance, 1)
+    const { position, part } = mesh.attributes
+    for (const side of [-1, 1]) {
+      const { ankle } = joints(stance, side)
+      const tips = Array.from({ length: part.count }, (_, i) => i).filter(
+        (i) => part.getX(i) === 16 && part.getY(i) === side * 4,
+      )
+      assert.equal(tips.length, 125)
+      const forward = Array.from({ length: 5 }, (_, j) =>
+        Math.max(...tips.slice(j * 25, j * 25 + 25).map((i) => position.getZ(i) - ankle[2])),
+      )
+      assert.ok(forward[0] > 0.17 && forward[0] < 0.18)
+      assert.ok(forward[4] > 0.13 && forward[4] < 0.145)
+      for (let j = 1; j < 5; j++) assert.ok(forward[j] < forward[j - 1])
+      assert.ok(tips.every((i) => position.getY(i) > 0.004 && position.getY(i) < 0.043))
+    }
+    const ids = middle.attributes.part
+    assert.equal(
+      Array.from({ length: ids.count }, (_, i) => ids.getX(i)).filter((id) => id === 26).length,
+      84,
+    )
+    mesh.dispose()
+    middle.dispose()
+  }
+})
+
 test('only anonymous seated figures mend cloth and their hands meet the upper fold', () => {
   const workers = makeWorld().people.filter((p) => p.task === 'mend')
   assert.ok(workers.length > 0 && workers.length < 500)

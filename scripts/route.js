@@ -209,6 +209,25 @@ try {
     )
   })
   await page.screenshot({ path: '.cache/view-shoes.jpg', quality: 94 })
+  await page.evaluate(() => {
+    const sim = window.sim
+    const p = sim.world.people.find(
+      (p) =>
+        p.pose === 1 &&
+        !p.tucked &&
+        !p.task &&
+        (p.phase * 17.481) % 1 < 0.25 &&
+        (p.phase * 13.57) % 1 > 0.49 &&
+        (p.phase * 13.57) % 1 < 0.68,
+    )
+    const yaw = p.angle + 0.14
+    sim.draw(
+      { x: p.x + Math.sin(yaw) * 1.34, z: p.z + Math.cos(yaw) * 1.34, yaw, pitch: -1.22 },
+      2.56,
+      0,
+    )
+  })
+  await page.screenshot({ path: '.cache/view-bare.jpg', quality: 94 })
   for (const raised of [false, true]) {
     await page.evaluate((raised) => {
       const sim = window.sim,

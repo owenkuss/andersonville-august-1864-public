@@ -350,7 +350,19 @@ varying float coverage;
       }else if(item>=14.){
         fabricPart=bare?3.:6.;
         if((item==15. && bare)||(item==16. && !bare))transformed=vec3(0.,.86-drop,0.);
-        if(bare && item==14.)transformed.y*=.82;
+        bool separateToes=item==14.;
+        if(item==26.)item=14.;
+        if(bare && item==14.){
+          float forward=radial.y+radial.z;
+          float outside=sign(part.y)*radial.x;
+          float arch=(1.-smoothstep(.006,.049,abs(forward-.024)))*
+            (1.-smoothstep(-.043,-.009,outside));
+          transformed.y*=.84-.14*smoothstep(.075,.153,forward);
+          transformed.y+=.014*arch*(1.-smoothstep(.015,.07,position.y));
+          transformed.x-=radial.x*(.14*(1.-smoothstep(-.03,.065,forward))+.23*arch);
+          // End the common surface at the roots of the toes.
+          if(separateToes)transformed.z-=(.038+.22*outside)*smoothstep(.073,.158,forward);
+        }
       }
       straps=!guard && cut>.215 && fract(phase*4.71)>.58 ? 1. : 0.;
       if(bone==2.){
@@ -492,8 +504,8 @@ varying float coverage;
       if(bone==4. && (item==14. || item==(bare?16.:15.))){
         float tilt=part.y<0.?slope.x:slope.y;
         float roll=part.y<0.?slope.z:slope.w;
-        float across=radial.x*(guard?.98:.795+seed*.195);
-        float offset=radial.z+radial.y-.045;
+        float across=transformed.x-(position.x-radial.x)*(guard?.98:.795+seed*.195);
+        float offset=radial.z+radial.y-.045+(transformed.z-position.z);
         if(walking){
           vec2 foot=part.y<0.?stride.xy:stride.zw;
           tilt+=foot.y*foot.x*7.;

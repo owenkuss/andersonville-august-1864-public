@@ -558,8 +558,9 @@ export function figure(stance, detail, carrying = false) {
       oval(2, leg, ...knee, 0.076, 0.074, 0.073, 0.91, 8)
       // Trousers gather at the ankle above a foot or shoe.
       const [x, , z] = ankle
+      // Middle-distance feet retain the whole outline without separate toes.
       profile(
-        14,
+        detail === 2 ? 14 : 26,
         leg,
         [
           [0.011, 0.05, 0.122, z + 0.045, x, 0.57],
@@ -592,13 +593,13 @@ export function figure(stance, detail, carrying = false) {
           oval(
             16,
             leg,
-            x + s * (j - 2) * 0.017,
-            0.024,
-            z + 0.138 - 0.004 * j,
-            0.012 - j * 0.0009,
-            0.017,
-            0.032 - j * 0.0015,
-            0.84,
+            x + s * [-0.034, -0.012, 0.007, 0.024, 0.039][j],
+            0.023 - j * 0.0014,
+            z + 0.143 - 0.0017 * j - 0.00125 * j * j,
+            0.012 - j * 0.0011,
+            0.017 - j * 0.00165,
+            0.032 - j * 0.0023,
+            0.95,
             5,
           )
         // All five toes rotate about the same sole as the upper.
