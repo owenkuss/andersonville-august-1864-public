@@ -90,6 +90,14 @@ node scripts/screen.js "C:\Research\stays.csv" | Out-File -FilePath "C:\Research
 
 This local tool sends no requests and writes no project files. The report includes source IDs, line numbers and flags. Keep it with the private research files. A repeated ID flags every occurrence, including possible return visits. Each row retains its own reading.
 
+Add `--compare` after the filename to check complete names against reviewed biographies and documented variants.
+
+```powershell
+node scripts/screen.js "C:\Research\stays.csv" --compare | Out-File -FilePath "C:\Research\comparison.json" -Encoding utf8 -NoClobber
+```
+
+Each `candidates` entry gives a profile ID and the citation key if a variant matched. The comparison accepts a different word order and ignores case and punctuation. It requires all the words from a single reading, including any initials. It cannot establish identity. Check company, regiment and competing records by hand. The lists `same`, `different` and `additional` refer to capture, arrival and departure dates in the extract that agree, disagree or could fill a blank. Missing or invalid dates are skipped. Read the row status before using any date. No name, note or supplied date is copied to the report. The tool never changes the biographies.
+
 | Result | How to review it |
 |---|---|
 | `spans` | Arrival precedes August 17 and departure follows it. Check transfers, hospital work, escape, return and other evidence before drawing conclusions. |

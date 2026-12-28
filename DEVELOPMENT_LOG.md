@@ -584,3 +584,7 @@ Move slack blanket panels with the same breeze as plants and tree branches. Keep
 ## Preview 0.140.0
 
 Start all nine scene texture downloads together, overlap them with population generation and report progress at the entrance. Dispose of the renderer after a failed load, ignore stale completions and apply any quality change made during loading.
+
+## Preview 0.141.0
+
+Add optional offline comparison of supplied CSV and TSV names with reviewed biographies. Use only complete documented readings, flag date agreements and conflicts by field name, and leave every assignment unchanged. Index the full name from the title page of the Goss memoir.

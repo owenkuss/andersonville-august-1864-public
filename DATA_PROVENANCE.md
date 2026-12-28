@@ -84,6 +84,8 @@ The [park’s trial witness index](https://www.nps.gov/ande/learn/historyculture
 
 ## Documented name variants
 
+The [1873 title page](https://archive.org/details/soldiersstoryofh00ingoss) gives Warren Lee Goss in full. The abbreviated Library of Congress reading remains the display name. Either reading opens the same biography.
+
 `data/name-variants.json` and the SQLite table `name_variant` link an alternate reading to a single existing record and one of its citations. Frank Mardix appears in the [NPS study on PDF page 42](https://www.npshistory.com/publications/ande/shs-in-plain-sight.pdf#page=42). The same page names William Henry Jennings in the text and uses William C. Jennings in note 78. The [trial heading on PDF page 364](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=364) prints Archibald Boyle. These spellings support profile searches only. Printed lists keep their own wording. Botton and Bolton remain separate until the possible duplicate is resolved.
 
 ## Trial index

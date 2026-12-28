@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { date } from '../src/identity.js'
+import { date, people } from '../src/identity.js'
+import { namesFor } from '../src/profile-names.js'
+import { normalize } from '../src/registers.js'
 
 // Keep source record numbers even for quoted multiline fields. Reject
 // broken delimiters rather than shifting dates into the wrong columns.
@@ -70,7 +72,47 @@ function check({ capture, arrival, departure, death }) {
   return 'incomplete'
 }
 
-export function screen(raw, separator = ',') {
+// A candidate is only a lead. Compare the complete set of words in one
+// documented name. Never collapse two similar spellings or expand initials.
+function nameKey(name) {
+  return name
+    .split(/[\s,.;:()]+/)
+    .map(normalize)
+    .filter(Boolean)
+    .sort()
+    .join(' ')
+}
+function comparisonIndex() {
+  const index = new Map()
+  for (const p of people) {
+    const readings = [{ name: p.name }, ...namesFor(p)]
+    for (const { name, source } of readings) {
+      const key = nameKey(name)
+      if (!key) continue
+      if (!index.has(key)) index.set(key, new Map())
+      if (!index.get(key).has(p.id)) index.get(key).set(p.id, { p, source })
+    }
+  }
+  return (read) => {
+    const results = []
+    for (const { p, source } of index.get(nameKey(read('name')))?.values() ?? []) {
+      const same = [],
+        different = [],
+        additional = []
+      for (const key of ['capture', 'arrival', 'departure']) {
+        const value = read(key)
+        if (!value || !valid(value)) continue
+        if (!p[key]) additional.push(key)
+        else if (p[key] === value) same.push(key)
+        else different.push(key)
+      }
+      results.push({ profile: p.id, variantSource: source ?? null, same, different, additional })
+    }
+    return results
+  }
+}
+export function screen(raw, separator = ',', { compare = false } = {}) {
+  const candidates = compare ? comparisonIndex() : null
   const [header, ...rows] = records(raw, separator)
   if (!header || !rows.length) throw Error('Missing header or records')
   const keys = header.fields.map((k) => k.toLowerCase())
@@ -98,7 +140,9 @@ export function screen(raw, separator = ',') {
       death: read('death'),
     })
     totals[status]++
-    return { line, id, status }
+    const result = { line, id, status }
+    if (candidates) result.candidates = candidates(read)
+    return result
   })
   const order = Object.keys(totals)
   for (const row of review) row.repeatedId = ids.get(row.id) > 1
@@ -110,6 +154,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const file = process.argv[2]
   const type = extname(file || '').toLowerCase()
   if (!['.csv', '.tsv'].includes(type)) throw Error('Supply an extract ending in .csv or .tsv')
-  const result = screen(readFileSync(file, 'utf8'), type === '.tsv' ? '\t' : ',')
+  const flags = process.argv.slice(3)
+  if (flags.some((s) => s !== '--compare'))
+    throw Error('Only --compare is supported after the file path')
+  const result = screen(readFileSync(file, 'utf8'), type === '.tsv' ? '\t' : ',', {
+    compare: flags.includes('--compare'),
+  })
   console.log(JSON.stringify(result, null, 2))
 }

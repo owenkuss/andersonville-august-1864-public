@@ -4,6 +4,40 @@ import { screen } from '../scripts/screen.js'
 import { people } from '../src/identity.js'
 
 const header = 'id,name,arrival,departure,capture,death'
+test('local comparison reports only IDs and field names, including alternate readings', () => {
+  const csv = [
+    header,
+    'A,"Goss, Warren Lee",1864-05-01,1864-09-12,1864-04-19,',
+    'B,"Warren L. Goss",1864-02-30,,,',
+    'C,"Goss Warren",,,,',
+    'D,"Frank Mardix",,,,',
+    'D,"Frank Mardix Maddox",,,,',
+    'E,"Goss Warren Lee Lee",,,,',
+  ].join('\n')
+  const before = screen(csv)
+  const after = screen(csv, ',', { compare: true })
+  assert.deepEqual(
+    before.review,
+    after.review.map(({ candidates, ...row }) => row),
+  )
+  const row = (n) => after.review.find((r) => r.line === n)
+  assert.deepEqual(row(2).candidates, [
+    {
+      profile: 'goss-wl',
+      variantSource: 'WGB',
+      same: ['arrival'],
+      different: ['capture'],
+      additional: ['departure'],
+    },
+  ])
+  assert.equal(row(3).status, 'invalidDate')
+  assert.deepEqual(row(3).candidates[0].different, [])
+  assert.equal(row(3).candidates[0].variantSource, null)
+  assert.equal(row(5).candidates[0].profile, 'maddox-f')
+  assert.ok(row(5).repeatedId && row(6).repeatedId)
+  for (const line of [4, 6, 7]) assert.deepEqual(row(line).candidates, [])
+  assert.doesNotMatch(JSON.stringify(after), /Warren|Mardix|1864-09-12|1864-04-19/)
+})
 test('local screening separates overlapping stays, same-day events and conflicting dates', () => {
   const result = screen(
     [

@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.140.0
+# Test results · Windows preview 0.141.0
+
+172 Node tests passed. SQLite integrity and the production build passed. Exercised exact full-name comparison on 42,000 synthetic rows made by repeating the 77 profiles. Every row returned its source profile. Tested invalid and conflicting dates, repeated IDs, partial names, variants and omission of supplied names and dates from the report. No park extract was supplied.
+
+## Earlier baseline · Windows preview 0.140.0
 
 171 Node tests passed. SQLite integrity and the production build passed. Chrome held two images while the other seven finished, then aborted the sky. The late forest response left the status clear and a retry honored Low selected during loading. The desktop production walkthrough also passed.
 

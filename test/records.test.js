@@ -55,10 +55,12 @@ test('Goss has independent interval evidence while the Hopkins escape remains un
   assert.equal(goss.basis, 'interval')
   assert.ok(present.includes(goss))
   assert.deepEqual(
-    goss.sources.slice(1).map((id) => Number(sources[id][1].split('/page/')[1].split('/')[0])),
+    goss.sources.slice(1, 6).map((id) => Number(sources[id][1].split('/page/')[1].split('/')[0])),
     [54, 71, 135, 175, 180],
   )
   assert.match(sources[goss.sources[0]][1], /2017650850/)
+  assert.deepEqual(lookup('Goss, Warren Lee').reviewed, [goss])
+  assert.ok(namesFor(goss).every((v) => goss.sources.includes(v.source)))
   assert.equal(age(hopkins), 22)
   assert.equal(hopkins.arrival, '1864-05-22')
   assert.equal(hopkins.rank, null)
