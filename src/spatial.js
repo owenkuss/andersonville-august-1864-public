@@ -100,6 +100,8 @@ export function batchFactory(scene) {
         const mesh = new T.InstancedMesh(shape, group.mat, group.total)
         mesh.setColorAt(0, new T.Color())
         mesh.castShadow = mesh.receiveShadow = near
+        if (near && group.mat.userData.depthMaterial)
+          mesh.customDepthMaterial = group.mat.userData.depthMaterial
         mesh.matrixAutoUpdate = false
         mesh.frustumCulled = false
         mesh.count = 0

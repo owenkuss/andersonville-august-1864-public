@@ -1,6 +1,7 @@
 import { rollPlacement, boardStack } from './bedding.js'
 import { utensilPlacement } from './utensils.js'
 import { soilContact } from './shadows.js'
+import { blanketShader } from './shelters.js'
 import { paling, railBoard, railStake, boardSpans } from './palisade.js'
 import { trackTexture, tileMetres } from './tracks.js'
 import { addDriftwood } from './driftwood.js'
@@ -19,7 +20,7 @@ import faceURL from './assets/faces.jpg'
 import forestURL from './assets/forest.webp'
 import { X, Z, LINE, WALL, GATES, branch, height, clamp } from './world.js'
 
-export async function materials(renderer) {
+export async function materials(renderer, time) {
   const files = import.meta.glob('./assets/*_1k.jpg', { eager: true, query: '?url', import: 'default' })
   const loader = new T.TextureLoader()
   const [faceMap, woodland] = await Promise.all([faceURL, forestURL].map((url) => loader.loadAsync(url)))
@@ -70,15 +71,15 @@ export async function materials(renderer) {
       'vec3 transformedNormal = normalMatrix * transpose(inverse(mat3(instanceMatrix))) * objectNormal;',
     )
   }
+  const shadow = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
+  shadow.onBeforeCompile = (shader) => blanketShader(shader, maps.gravelly_sand_diff, time)
+  cloth.userData.depthMaterial = shadow
   cloth.onBeforeCompile = (shader) => {
     gradeNormals(shader)
-    shader.vertexShader =
-      'varying vec2 fibers,repair;\n' +
-      shader.vertexShader.replace(
-        '#include <uv_vertex>',
-        `#include <uv_vertex>
-        fibers=uv;
-        repair=fract(instanceMatrix[3].xz*vec2(.791,.373));
+    blanketShader(shader, maps.gravelly_sand_diff, time)
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      `#include <uv_vertex>
         // Vary density with the covering's actual dimensions. Fold lines
         // interrupt the weave but do not move the outer hems.
         vec2 panel=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
@@ -86,20 +87,11 @@ export async function materials(renderer) {
         weave.x+=.014*sin(uv.y*19.+repair.x*5.+uv.x*7.);
         vMapUv=weave+repair;
         vNormalMapUv=vMapUv;`,
-      )
-    shader.fragmentShader =
-      'varying vec2 fibers,repair; uniform sampler2D stain;\n' +
-      shader.fragmentShader.replace(
-        '#include <map_fragment>',
-        `
+    )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
       #include <map_fragment>
-      float grit=texture2D(stain,fibers*.55+repair).r;
-      vec2 edge=min(fibers,1.-fibers);
-      vec2 wear=fibers+vec2(.009*sin(fibers.y*36.+repair.x*11.),.006*cos(fibers.x*42.));
-      vec2 hole=wear-vec2(.18+repair.x*.64,.19+repair.y*.6);
-      float split=length(hole*vec2(1.,.38));
-      float fray=min(edge.x,edge.y)+grit*.017;
-      if((fray<.009 && grit<.21) || (repair.y>.51 && split<.009+.023*repair.x-grit*.009))discard;
       float detail=1.-smoothstep(2.,9.,length(vViewPosition));
       float selvedge=edge.y-(.036+.045*repair.x);
       float hem=1.-smoothstep(.006,.014,abs(selvedge));
@@ -114,8 +106,7 @@ export async function materials(renderer) {
       diffuseColor.rgb*=min(1.42,.54+grit*1.64)*(1.-stripe*.35);
       diffuseColor.rgb*=.72+.28*smoothstep(.005,.044,fray);
     `,
-      )
-    shader.uniforms.stain = { value: maps.gravelly_sand_diff }
+    )
   }
   const ground = create('gravelly_sand', 0.76, [74, 149], { vertexColors: true })
   // Share the image while keeping the small stones' UV scale independent of the terrain.

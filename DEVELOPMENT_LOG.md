@@ -576,3 +576,7 @@ Reshape the shared foot surface for barefoot figures so the toe meshes remain vi
 ## Preview 0.138.0
 
 Project the cut stumps and secondary palisade onto the exterior terrain using the direction of the scene light. Mix dry and green patches beyond the wall while preserving the gate corridors. Reuse existing geometry and the ground map.
+
+## Preview 0.139.0
+
+Move slack blanket panels with the same breeze as plants and tree branches. Keep beams, posts and lower edges fixed at both detail levels. Project the moving fabric, frayed edges and tears into the directional shadow map.

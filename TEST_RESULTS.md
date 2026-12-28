@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.138.0
+# Test results · Windows preview 0.139.0
+
+171 Node tests passed. SQLite integrity and the production build passed. Both shader programs compile in Chrome. Checked the shared mask and pinned edges for eight near and distant shelter forms, floor shading, preset changes and all 22 assigned inspection views.
+
+## Earlier baseline · Windows preview 0.138.0
 
 170 Node tests passed. SQLite integrity and the production build passed. Checked adjoining shadows, planting bounds, clear gate and creek routes and repeatable canopy movement. Reviewed additional west-facing views in Chrome and kept the unobstructed view in the route. All 22 assigned inspections passed.
 

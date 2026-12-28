@@ -18,7 +18,7 @@ export async function createRenderer(canvas, quality, progress) {
   const time = { value: 0 },
     light = await atmosphere(scene)
   const world = makeWorld()
-  const m = await materials(renderer)
+  const m = await materials(renderer, time)
   progress('Building the enclosure…')
   await new Promise((r) => setTimeout(r, 20))
   const batches = batchFactory(scene)

@@ -1,9 +1,39 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { drape, roofFit } from '../src/shelters.js'
+import { drape, roofFit, blanketShader } from '../src/shelters.js'
+import { ShaderLib } from 'three'
 import { makeWorld } from '../src/world.js'
 import { makeGround } from '../src/ground.js'
 import { clayWall, clayCourses, wallTop, wallOffset } from '../src/clay.js'
+
+test('the sun and view use the same moving folds, holes and frayed edges', () => {
+  const time = { value: 1 },
+    stain = {}
+  for (const material of [ShaderLib.depth, ShaderLib.standard]) {
+    const shader = { ...material, uniforms: {} }
+    blanketShader(shader, stain, time)
+    assert.equal(shader.uniforms.breezeTime, time)
+    assert.equal(shader.uniforms.stain.value, stain)
+    assert.match(shader.vertexShader, /slack\*gustAt/)
+    assert.match(shader.fragmentShader, /fray<.*discard/)
+  }
+  for (let id = 0; id < 8; id++)
+    for (const detail of [
+      [10, 6],
+      [4, 2],
+    ]) {
+      const { uv, slack } = drape(id, ...detail).attributes
+      let moving = 0
+      for (let i = 0; i < uv.count; i++) {
+        const x = uv.getX(i),
+          s = slack.getX(i)
+        if (x === 0 || x === 1 || (![2, 5, 6].includes(id) && x === 0.5)) assert.equal(s, 0)
+        assert.ok(s >= 0 && s < 0.0171)
+        if (s > 0) moving++
+      }
+      assert.ok(moving > 0)
+    }
+})
 
 test('low hems follow the rendered terrain while raised blankets stay open', () => {
   const { huts } = makeWorld()

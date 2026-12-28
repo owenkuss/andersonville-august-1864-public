@@ -3,6 +3,50 @@ import { tinCup, spoon, utensilPlacement } from './utensils.js'
 import { clayWall, clayCourses, wallOffset, wallTop } from './clay.js'
 import * as T from 'three'
 import { height } from './world.js'
+import { breezeGLSL } from './breeze.js'
+
+// Both the colour pass and the sun must see the same moving surface.
+export function blanketShader(shader, stain, time) {
+  shader.uniforms.stain = { value: stain }
+  shader.uniforms.breezeTime = time
+  shader.vertexShader =
+    breezeGLSL +
+    'attribute float slack; varying vec2 fibers,repair;\n' +
+    shader.vertexShader
+      .replace(
+        '#include <uv_vertex>',
+        `
+      fibers=uv;
+      repair=fract(instanceMatrix[3].xz*vec2(.791,.373));
+      #include <uv_vertex>
+    `,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      float phase=dot(instanceMatrix[3].xz,vec2(.73,.45));
+      float wave=phase*.36-breezeTime*1.28;
+      float flutter=sin(wave+uv.y*3.7)+.31*sin(2.8*wave+uv.x*4.+uv.y*8.);
+      transformed.y+=slack*gustAt(phase)*flutter;
+    `,
+      )
+  shader.fragmentShader =
+    'varying vec2 fibers,repair; uniform sampler2D stain;\n' +
+    shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      float grit=texture2D(stain,fibers*.55+repair).r;
+      vec2 edge=min(fibers,1.-fibers);
+      vec2 wear=fibers+vec2(.009*sin(fibers.y*36.+repair.x*11.),.006*cos(fibers.x*42.));
+      vec2 hole=wear-vec2(.18+repair.x*.64,.19+repair.y*.6);
+      float split=length(hole*vec2(1.,.38));
+      float fray=min(edge.x,edge.y)+grit*.017;
+      if((fray<.009 && grit<.21) || (repair.y>.51 && split<.009+.023*repair.x-grit*.009))discard;
+      #include <map_fragment>
+    `,
+    )
+}
 
 const palette = [
   0xf7dfbb, 0xd8ccb6, 0xa5a096, 0x776654, 0xe3d2ab, 0x6c6861, 0xa48569, 0xbbac97, 0x7d8181, 0x494951,
@@ -11,6 +55,7 @@ const palette = [
 // One loosely stretched blanket per mesh, rigged to an uneven ridge or a single slope.
 export function drape(id, cols = 10, rows = 6) {
   const geo = new T.PlaneGeometry(1, 1, cols, rows)
+  const slack = new Float32Array(geo.attributes.position.count)
   const pos = geo.attributes.position,
     colors = []
   for (let i = 0; i < pos.count; i++) {
@@ -34,6 +79,9 @@ export function drape(id, cols = 10, rows = 6) {
     // same fabric, so its outer corners and beam stay fixed at the switch.
     const panel = lean || id === 6 ? u : ridge
     const fullness = Math.sin(Math.PI * panel)
+    // Tension keeps the ridge, poles and lower edges still. The loose
+    // front and rear edges lift slightly more than the span between them.
+    slack[i] = side || onBeam ? 0 : fullness * (0.017 - 0.009 * sag)
     const pull = Math.sin(17 * z + 2.7 * panel + id) + 0.54 * Math.sin(29 * z - panel * 3 + id * 0.78)
     const drop = 0.066 + 0.026 * Math.sin(id) + fullness * 0.058
     if (!onBeam) {
@@ -58,6 +106,7 @@ export function drape(id, cols = 10, rows = 6) {
     const patch = (id % 2 && u > 0.59 && t < 0.4) || (id === 6 && t > 0.7)
     colors.push(value, value * (patch ? 0.83 : 1), value * (patch ? 0.61 : 1))
   }
+  geo.setAttribute('slack', new T.BufferAttribute(slack, 1))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.computeVertexNormals()
   return geo
