@@ -54,6 +54,40 @@ test('sleeve sides face out through every elbow bend in all three cuts', () => {
     }
 })
 
+test('sleeve and cuff coordinates follow both arms through every posture', () => {
+  for (const level of [1, 2])
+    for (let stance = 0; stance < stances.length; stance++) {
+      const mesh = figure(stance, level)
+      const { part, color } = mesh.attributes
+      for (const arm of [-3, 3])
+        for (const cuff of [false, true]) {
+          let t = -Infinity,
+            first = Infinity,
+            rows = 0
+          let sum = 0,
+            ring = 0
+          for (let i = 0; i < part.count; i++) {
+            if (part.getY(i) !== arm || !(cuff ? [13] : [11, 12]).includes(part.getX(i))) continue
+            assert.ok(color.getX(i) > 0.25)
+            const y = color.getY(i)
+            if (y !== t) {
+              if (ring) assert.ok(Math.abs(sum / ring) < 0.04)
+              assert.ok(y > t)
+              first = Math.min(first, y)
+              t = y
+              sum = ring = 0
+              rows++
+            }
+            sum += Math.cos(color.getZ(i))
+            ring++
+          }
+          assert.ok(first <= 0 && t >= (cuff ? 0.99 : 1.99))
+          assert.equal(rows, cuff ? (level === 2 ? 8 : 2) : level === 2 ? 18 : 7)
+        }
+      mesh.dispose()
+    }
+})
+
 test('postures keep standing, walking and seated groups distinct across the census', () => {
   const world = makeWorld()
   const counts = stances.map(() => 0)

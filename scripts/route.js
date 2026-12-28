@@ -274,6 +274,29 @@ try {
     console.log('Shirt', rear, id)
     await page.screenshot({ path: '.cache/view-shirt-' + Number(rear) + '.jpg', quality: 94 })
   }
+  for (const rolled of [false, true]) {
+    const id = await page.evaluate((rolled) => {
+      const p = window.sim.world.people.find((p) => {
+        const cut = (p.phase * 19.431 + 0.35) % 1
+        return (
+          p.pose === 0 &&
+          (p.phase * 13.57) % 1 < 0.49 &&
+          Math.abs(p.scale - 1) < 0.025 &&
+          cut > 0.26 &&
+          (rolled ? cut < 0.69 : cut > 0.77)
+        )
+      })
+      const yaw = p.angle + 1.27
+      window.sim.draw(
+        { x: p.x + Math.sin(yaw) * 0.91, z: p.z + Math.cos(yaw) * 0.91, yaw, pitch: -0.65 },
+        2.56,
+        0,
+      )
+      return p.id
+    }, rolled)
+    console.log('Sleeve', rolled, id)
+    await page.screenshot({ path: '.cache/view-sleeve-' + Number(rolled) + '.jpg', quality: 94 })
+  }
   for (const style of ['wool', 'felt']) {
     const id = await page.evaluate((style) => {
       const sim = window.sim

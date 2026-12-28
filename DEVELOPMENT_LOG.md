@@ -560,3 +560,7 @@ Choose prop detail using actual transformed bounds. Keep the near clay courses, 
 ## Preview 0.134.0
 
 Add irregular heel scuffs and compressed dust to the travelled lanes and gate approaches. Use the existing ground texture’s spare channel, retain the original tread positions and soften the bright dust response on wet banks.
+
+## Preview 0.135.0
+
+Follow the shoulder, elbow and wrist with cloth coordinates shared across the moving sleeve rings. Vary the seams, crease shadows and dirt on rolled and full cuffs while leaving the bare arms and triangle counts intact. Add two close views to the renderer checks.

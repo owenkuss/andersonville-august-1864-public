@@ -69,6 +69,34 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
         float wrinkle=sin(103.*cloth.y+cos(cloth.x*41.)*2.15+sin(cloth.y*21.)+grain*4.)*.064;
         float value=clamp(.36+grain*.69+stain*.89+wrinkle,.23,1.23);
         diffuseColor.rgb*=mix(.76+grain*.54,value,drapeUV.z);
+        if(portraitUV.z < -1.5 && layer>-.5){
+          // Across the elbow the ring frame follows the arm, even when folded.
+          float nearSleeve=1.-smoothstep(1.3,4.2,length(vViewPosition));
+          float t=garment.x;
+          vec2 around=garment.yz;
+          float dust=clamp(.69+.51*wear-.8*stain-.47*grain,0.,1.);
+          if(portraitUV.z < -2.5){
+            float turned=t+.041*around.y+.065*grain;
+            float ridge=sin(turned*14.2+.5*around.x);
+            float edge=1.-smoothstep(.012,.063,abs(turned-.87));
+            diffuseColor.rgb*=1.+nearSleeve*(.19*ridge-.45*edge);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.71,.59,.45),.72*dust);
+          }else{
+            float bend=1.-smoothstep(.07,.44,abs(t-1.));
+            float wrinkle=sin(49.*t+3.*around.x+2.*grain+sin(25.*t+around.y*3.));
+            float yoke=abs(t-.105-.038*around.x);
+            float wrist=t+.02*around.x+.013*grain;
+            float cuff=smoothstep(1.79,1.82,wrist);
+            float piping=min(yoke,abs(wrist-1.8));
+            float thread=smoothstep(.0,.52,sin(around.x*47.+around.y*23.));
+            float seam=(1.-smoothstep(.004,.016,piping))*(.51-.27*thread);
+            float join=1.-smoothstep(.014,.069,abs(around.x-.3+.041*wrinkle));
+            float seamShade=.28*join*smoothstep(.02,.19,t)*(1.-cuff);
+            float pleat=wrinkle*(.08+.17*bend)*(1.-cuff);
+            diffuseColor.rgb*=1.+nearSleeve*(pleat-seam-seamShade-.12*cuff);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.57,.41),dust*(.42*bend+.84*cuff));
+          }
+        }
         if(layer>.5 && layer<1.5){
           float closeUp=1.-smoothstep(4.,11.,length(vViewPosition));
           float folds=sin(garment.y*73.+garment.x*24.+wear*19.);
@@ -543,6 +571,14 @@ varying float coverage;
         garment.xyz=vec3(radial.x,position.y,radial.z+radial.y);
       }
       #ifdef USE_COLOR
+        if(item==11.||item==12.||item==13.){
+          if(fabricPart==1.){
+            // Interpolate the unit circle across the angle wrap.
+            garment.xyz=vec3(color.g,cos(color.b),sin(color.b));
+            portraitUV.z=item==13.?-3.:-2.;
+          }
+          vColor.rgb=vColor.rrr;
+        }
         if(item!=24. && fabricPart==3.) vColor.rgb*=tones[int(face)];
         else if(item!=24.)vColor.rgb*=texture2D(palette,vec2((fabricPart+.5)/11.,(id+.5)/34.)).rgb;
         vColor.rgb*=.58+.42*smoothstep(.018,.66,position.y);

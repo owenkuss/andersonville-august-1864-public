@@ -106,11 +106,17 @@ export function figure(stance, detail, carrying = false) {
     )
     for (let i = start; i < pos.length; i += 3) {
       const p = new T.Vector3(pos[i], pos[i + 1], pos[i + 2])
+      colors[i] *= shade
+      if (part === 13) {
+        // The cuff uses the same two spare channels as the sleeve below.
+        colors[i + 1] = p.y / h
+        colors[i + 2] = Math.atan2(p.x, p.z)
+      } else {
+        colors[i + 1] *= shade
+        colors[i + 2] *= shade
+      }
       p.applyQuaternion(q).add(from).toArray(pos, i)
       p.fromArray(radial, i).applyQuaternion(q).toArray(radial, i)
-      colors[i] *= shade
-      colors[i + 1] *= shade
-      colors[i + 2] *= shade
     }
   }
   profile(2, 1, [
@@ -450,7 +456,9 @@ export function figure(stance, detail, carrying = false) {
           Math.max(0, inside) *
           Math.exp(-(((t - 1) / 0.16) ** 2))
         const shade = 0.94 + 0.055 * Math.cos(theta * 2 + t * 6) - 0.34 * fold
-        colors.push(shade, shade, shade)
+        // The sleeve tint is monochrome. Reuse G and B for the length
+        // coordinate and angle around the moving ring, without a new attribute.
+        colors.push(shade, t, theta)
         if (row) {
           const u = first + i,
             v = first + ((i + 1) % sides)

@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.134.0
+# Test results · Windows preview 0.135.0
+
+168 Node tests passed. SQLite integrity and the production build passed. Checked the sleeve coordinates on both arms at two levels of detail across all eight postures. Reviewed the two added close-ups, the Chrome scene sweep and 21 named inspection views.
+
+## Earlier baseline · Windows preview 0.134.0
 
 167 Node tests passed. SQLite integrity and the production build passed. Inspected the opening lane, gate approach and wet bank on Balanced. Chrome passed the full view sweep and 21 named inspections. The original footprint locations remain unchanged.
 
