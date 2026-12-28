@@ -616,3 +616,7 @@ Vary the individual shoots across four grass and four broadleaf shapes. Taper le
 ## Preview 0.148.0
 
 Open the walk from a reviewed biography and begin on the lane facing the represented person. Show the evidence category and reconstruction caveat before entry. Share the camera placement code with the inspection test, keep the usual start for unknown and unassigned names and preserve the standard entry link.
+
+## Preview 0.149.0
+
+Adjust the lower shirt contour and replace sharp repeated points with softer folds. Add stitching, side seams and slight movement to loose hems in the same coordinates as the garment. Correct the gallery capture version in the asset manifest.

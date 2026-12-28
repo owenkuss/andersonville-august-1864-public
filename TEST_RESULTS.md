@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.148.0
+# Test results · Windows preview 0.149.0
+
+174 Node tests passed. SQLite integrity and the production build passed. Reviewed the shirt-back capture, checked front and rear clothing samples, lighting and canopy movement, and verified all 22 linked views at the three manual graphics settings.
+
+## Earlier baseline · Windows preview 0.148.0
 
 174 Node tests passed. SQLite integrity and the production build passed. All 22 entry views identified the corresponding profile at Low, Balanced and High in Chrome. Checked 77 profiles against the assignment list, clear positions on the lane, the default route, and the production page from Shatzel’s biography to his in-walk record.
 

@@ -28,6 +28,6 @@ The distant crowd sheet is generated in memory from the project's own 3D meshes 
 
 [Atwater, 1866](https://www.loc.gov/item/01003304/), New York, Tribune Association. Public domain according to the Library's catalog. Credit Line · Library of Congress. Only indexed, unverified fields from the page-level transcription are included. See [data provenance](DATA_PROVENANCE.md#atwater-comparison).
 
-The opening view, branch, marsh, rail, two wells and pail in `docs/` are v0.127.0 Chrome captures at 1280 × 720 on Balanced. Clothing and knee repair are earlier detail studies. The stockade plan comes from the v0.118.0 Chrome walkthrough and the ration group from v0.124.0. The trial index comes from v0.87.0. The wood fragments on the banks are original procedural meshes using the existing plank material.
+The opening view, branch, marsh, rail, two wells, cap, mending scene and pail in `docs/` are v0.143.0 Chrome captures at 1280 × 720 on Balanced. Clothing and knee repair are earlier detail studies. The stockade plan comes from the v0.118.0 Chrome walkthrough and the ration group from v0.124.0. The trial index comes from v0.87.0. The wood fragments on the banks are original procedural meshes using the existing plank material.
 
 The near soil marks are generated in memory from geometric heel and sole shapes. They are a static interpretation of foot traffic, independent of individual figures.

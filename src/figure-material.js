@@ -144,6 +144,19 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
             float stud=length(vec2(edge,offset));
             float button=front*(1.-smoothstep(.004,.007,stud));
             diffuseColor.rgb*=1.-button*(.62+fine*.28*clamp(offset*230.,-1.,1.));
+            // Work in the cloth's unposed coordinates, so the stitching
+            // follows the lower edge when a shirt hangs loose.
+            float hem=p.y-.92;
+            float arc=atan(p.x,p.z);
+            float hemWidth=.011+.005*cut.x+.0018*sin(arc*11.+wear*6.);
+            float seam=1.-smoothstep(.0007,.0026,abs(hem-hemWidth));
+            float stitch=smoothstep(.17,.69,sin(arc*98.+grain*2.));
+            float wornEdge=1.-smoothstep(.0,.013,hem+.006*(grain-.38));
+            float fold=sin(arc*13.+2.*sin(arc*3.+cut.y*7.)+p.y*16.);
+            float bunch=(1.-smoothstep(.01,.161,hem))*(.47+.53*cut.y);
+            float sideSeam=1.-smoothstep(.001,.005,abs(p.z+.004*sin(p.y*32.)));
+            diffuseColor.rgb*=1.+.21*bunch*fold+fine*(.28*wornEdge*wear
+              -seam*(.32-.38*stitch)-.21*sideSeam*(1.-smoothstep(1.19,1.34,p.y)));
             float slope=smoothstep(.936,1.36,p.y);
             float path=.076+.024*cut.x+.033*slope+.007*sin(14.*p.y+wear+sign(p.x)*cut.y);
             if(p.z<0.)path*=mix(.26+.61*cut.y,1.,slope);
@@ -479,8 +492,13 @@ varying float coverage;
           if(bone==1. && item==1.){
             float hem=1.-smoothstep(.92,1.054,yHead);
             float loose=smoothstep(.32,.64,wear);
-            transformed.y-=hem*loose*(.049+.024*sin(53.*position.x+phase)+.026*cos(40.*zHead+phase));
-            transformed.xz+=radial.xz*hem*loose*.085;
+            // A light asymmetric drape at the waist. Broad folds keep
+            // adjacent vertices on the same curve as the fabric lifts.
+            float arc=atan(position.x,zHead);
+            float gather=.012*sin(3.*arc+phase)+.006*cos(5.*arc-seed*7.);
+            float lift=.004*loose*sin(wave*1.51+arc*2.);
+            transformed.y-=hem*(.009+.046*loose+gather*(.63+loose)-lift);
+            transformed.xz+=radial.xz*hem*(.047+.086*loose+.037*cos(arc*5.+phase));
           }
         }
       }
