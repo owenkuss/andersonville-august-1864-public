@@ -233,13 +233,13 @@ li button {
 li a {
   margin-right: 12px;
 }
-#ransom li[aria-current] {
+:is(#ransom, #atwater) li[aria-current] {
   border-left: 3px solid #77532d;
   background: #eee4d1;
   padding-inline: 12px;
 }
-#ransom li a,
-#ransom li b {
+:is(#ransom, #atwater) li a,
+:is(#ransom, #atwater) li b {
   display: inline-block;
   padding-block: 5px;
 }

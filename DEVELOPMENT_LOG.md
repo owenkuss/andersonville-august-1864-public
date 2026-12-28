@@ -604,3 +604,7 @@ Refresh the gallery from the 0.143.0 renderer, including the grass beyond the de
 ## Preview 0.145.0
 
 Extend moving contact shadows from five to eight metres and let them fade smoothly through the middle distance. Narrow the sun shadow filter and reduce the bias to keep projected shadows closer to soles on the slope.
+
+## Preview 0.146.0
+
+Make an Atwater reading linkable by scan and OCR line. Display nearby indexed entries on that scan only, mark gaps as possible and keep the link to the original image alongside each reading.

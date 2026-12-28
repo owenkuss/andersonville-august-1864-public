@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.145.0
+# Test results · Windows preview 0.146.0
+
+174 Node tests passed. SQLite integrity and the production build passed. Tested skipped lines, scan boundaries, malformed links and missing comparison data. Chrome opened scan 17 line 43, retained the selection and keyboard focus across reload and returned to the grave search. The Balanced sample ran at 60 fps on the test machine.
+
+## Earlier baseline · Windows preview 0.145.0
 
 173 Node tests passed. SQLite integrity and the production build passed. Checked the fade between five and eight metres, lifting feet and ground contact. Compared the opening lane and water carrier captures and verified all 22 named views and preset changes.
 

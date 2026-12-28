@@ -1,5 +1,5 @@
 import { reasons, profileGroup, people, age, sources, serviceUnits } from './identity.js'
-import { ransomURL as sourcePage, nearbyRows } from './registers.js'
+import { ransomURL as sourcePage, nearbyRows, nearbyReadings } from './registers.js'
 import { augustRows, sectionRows, normalize, checkedList, searchReadings } from './registers.js'
 import { namesFor, profileMatcher } from './profile-names.js'
 import ransomURL from '../data/register.tsv?url'
@@ -149,14 +149,6 @@ function list(id, rows, title, sub, selected) {
           li,
         )
         link(li, 'Open page ' + r.page + ' ↗', sourcePage(r.page))
-        if (selected === r.row) {
-          li.setAttribute('aria-current', 'true')
-          li.tabIndex = -1
-          el('b', 'Selected row', li)
-        } else {
-          const rowLink = el('a', 'View row ' + r.row + ' in context', li)
-          rowLink.href = '#row=' + r.row
-        }
       } else {
         el(
           'span',
@@ -166,6 +158,16 @@ function list(id, rows, title, sub, selected) {
           li,
         )
         link(li, 'Open scan ' + r.scan + ' ↗', r.source)
+      }
+      const isRow = id === 'ransom'
+      const key = isRow ? r.row : r.scan + '-' + r.line
+      if (selected === key) {
+        li.setAttribute('aria-current', 'true')
+        li.tabIndex = -1
+        el('b', isRow ? 'Selected row' : 'Selected line', li)
+      } else {
+        const context = el('a', isRow ? 'View row ' + r.row + ' in context' : 'View line in context', li)
+        context.href = (isRow ? '#row=' : '#ocr=') + key
       }
       if (r.readings > 1) el('span', 'Repeated number · ' + r.readings + ' readings in this source', li)
     }
@@ -388,28 +390,35 @@ function visit(value, refocus = false) {
   if (hash !== location.hash) history.pushState(null, '', location.pathname + location.search + hash)
   search(value, refocus)
 }
-function openRow(key) {
+function openRow(key, id = 'ransom') {
   scope.value = 'all'
   search('')
-  if (!loaded('ransom')) {
-    $('status').textContent = 'Ransom register ' + state.ransom + '.'
+  const ocr = id === 'atwater'
+  if (!loaded(id)) {
+    $('status').textContent = (ocr ? 'Atwater list ' : 'Ransom register ') + state[id] + '.'
     return
   }
-  const rows = nearbyRows(a, key)
+  const rows = ocr ? nearbyReadings(a, b, key) : nearbyRows(a, key)
   if (!rows.length) {
-    $('status').textContent = 'This link does not match a Ransom register row.'
+    $('status').textContent = ocr
+      ? 'This link does not match an indexed Atwater line.'
+      : 'This link does not match a Ransom register row.'
     return
   }
-  $('status').textContent = 'Ransom register · Row ' + key
+  $('status').textContent = ocr
+    ? 'Atwater · Scan ' + rows[0].scan + ' · OCR line ' + key.split('-')[1]
+    : 'Ransom register · Row ' + key
   list(
-    'ransom',
+    id,
     rows,
-    'Nearby entries',
-    'Up to two rows on either side in the same printed section. Blank fields and ditto marks have not been expanded.',
+    ocr ? 'Nearby readings' : 'Nearby entries',
+    ocr
+      ? 'Unverified machine text. Up to two indexed readings on each side from this scan. Lines may be missing. Check the original image.'
+      : 'Up to two rows on either side in the same printed section. Blank fields and ditto marks have not been expanded.',
     key,
   )
-  if (!$('ransom').contains(document.activeElement)) {
-    const current = $('ransom').querySelector('[aria-current]')
+  if (!$(id).contains(document.activeElement)) {
+    const current = $(id).querySelector('[aria-current]')
     current.focus({ preventScroll: true })
     current.scrollIntoView({ block: 'center' })
   }
@@ -417,6 +426,7 @@ function openRow(key) {
 function restore() {
   const params = new URLSearchParams(location.hash.slice(1))
   if (params.has('row')) return openRow(params.get('row'))
+  if (params.has('ocr')) return openRow(params.get('ocr'), 'atwater')
   const id = params.get('profile')
   if (id !== null) {
     $('sectionPicker').hidden = true
@@ -536,6 +546,7 @@ async function loadLists() {
   retry.disabled = false
   const params = new URLSearchParams(location.hash.slice(1))
   if (params.has('row')) return openRow(params.get('row'))
+  if (params.has('ocr')) return openRow(params.get('ocr'), 'atwater')
   if (scope.value === 'all' && !params.has('profile')) {
     const current = new URLSearchParams(location.hash.slice(1)).get('q') || ''
     search(current.slice(0, field.maxLength), false, true)

@@ -269,7 +269,25 @@ test('August browsing preserves each printed year mark and grave independently',
   assert.deepEqual(augustRows(rows, '1x'), [])
   assert.deepEqual(augustRows(rows, '32'), [])
 })
-import { nearbyRows } from '../src/registers.js'
+import { nearbyRows, nearbyReadings } from '../src/registers.js'
+test('Atwater context uses scan and OCR line, keeps skipped lines and stops at scan boundaries', () => {
+  const ocr = table(readFileSync('data/atwater.tsv', 'utf8'))
+  const group = nearbyReadings(table(readFileSync('data/register.tsv', 'utf8')), ocr, '17-43')
+  assert.deepEqual(
+    group.map((r) => r.line),
+    ['39', '42', '43', '44', '45'],
+  )
+  assert.equal(group[2].grave, '3664')
+  assert.equal(group[2].entry, 'Baty, John, 16, Co C')
+  assert.ok(group[2].ransom)
+  assert.match(group[2].source, /sp=17$/)
+  const [scan, line] = ocr.find((r) => r[0] !== '17')
+  const next = nearbyReadings([], ocr, scan + '-' + line)
+  assert.equal(next.length, 3)
+  assert.ok(next.every((r) => r.scan === scan && !r.ransom))
+  for (const key of ['17-40', '17-043', '17-43x', '17-', ''])
+    assert.deepEqual(nearbyReadings([], ocr, key), [])
+})
 test('row links keep the unnumbered grave and stop at the printed section boundary', () => {
   const rows = table(readFileSync('data/register.tsv', 'utf8'))
   const group = nearbyRows(rows, '12291')

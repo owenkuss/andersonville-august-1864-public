@@ -124,17 +124,30 @@ export function searchReadings(rows, ocr, name, section = '') {
   const selected = new Set(register.map((r) => r.grave).filter(Boolean))
   const atwater = ocr
     .filter((r) => selected.has(r[2]) || (!state && (grave ? r[2] === term : matches(r[3]))))
-    .map(([scan, line, grave, entry, date]) => ({
-      scan,
-      line,
-      grave,
-      entry,
-      date,
-      readings: earlier.get(grave).length,
-      ransom: (index.get(grave) || []).map((r) => r[0]).join(', '),
-      source: atwaterPage(scan),
-    }))
+    .map(atwaterReading(index, earlier))
   return { register, atwater }
+}
+
+// The OCR omits rows. Keep the indexed order and never continue across scans.
+export function nearbyReadings(rows, ocr, key) {
+  const at = ocr.findIndex(([scan, line]) => scan + '-' + line === key)
+  if (at < 0) return []
+  return ocr
+    .slice(Math.max(0, at - 2), at + 3)
+    .filter((r) => r[0] === ocr[at][0])
+    .map(atwaterReading(byGrave(rows), byGrave(ocr)))
+}
+function atwaterReading(index, earlier) {
+  return ([scan, line, grave, entry, date]) => ({
+    scan,
+    line,
+    grave,
+    entry,
+    date,
+    readings: earlier.get(grave).length,
+    ransom: (index.get(grave) || []).map((r) => r[0]).join(', '),
+    source: atwaterPage(scan),
+  })
 }
 
 // A partially served list must not look like an empty search result.
