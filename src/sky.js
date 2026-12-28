@@ -47,9 +47,11 @@ export async function atmosphere(scene, loader) {
   const shadow = sun.shadow
   Object.assign(shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 115 })
   shadow.camera.updateProjectionMatrix()
-  shadow.bias = -0.00016
-  shadow.normalBias = 0.028
-  shadow.radius = 2
+  // At 50 m across the map a texel spans 3.3 cm. Keep the bias
+  // below a texel so the leg shadows reach the contact under each heel.
+  shadow.bias = -0.00009
+  shadow.normalBias = 0.016
+  shadow.radius = 1.28
   shadow.mapSize.set(1536, 1536)
   scene.add(sun, sun.target, new T.HemisphereLight(0xc5dcff, 0xcdb49e, 1.54))
   function update(camera) {

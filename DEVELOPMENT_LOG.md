@@ -600,3 +600,7 @@ Vary the cut at the back and sides of the head. Bring shorter hair in towards th
 ## Preview 0.144.0
 
 Refresh the gallery from the 0.143.0 renderer, including the grass beyond the deadline, wet ground and carried pail. Add clothing and mending close-ups. Each view has a bookmark and the smaller frames can expand across the desktop grid without JavaScript.
+
+## Preview 0.145.0
+
+Extend moving contact shadows from five to eight metres and let them fade smoothly through the middle distance. Narrow the sun shadow filter and reduce the bias to keep projected shadows closer to soles on the slope.

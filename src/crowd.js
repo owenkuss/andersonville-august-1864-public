@@ -1,4 +1,4 @@
-import { soleContacts } from './sole-contacts.js'
+import { soleContacts, contactRadius } from './sole-contacts.js'
 import { CrowdView } from './crowd-view.js'
 import { visibleHit, hiddenByTerrain } from './sight.js'
 import { skinPalette } from './complexion.js'
@@ -132,7 +132,7 @@ export class Crowd {
     if (lod) twist.setXY(i, la - a, ra - a)
     if (p && lod > 0) {
       const pts = contactsAt(stance, phase, s, a, x, z, step, this.contact, la, ra)
-      if (distance < 5) {
+      if (distance < contactRadius) {
         this.soles.add(pts[0], pts[1], la, s, step[1], distance)
         this.soles.add(pts[2], pts[3], ra, s, step[3], distance)
         if (pose === 1) this.soles.seated(x, z, a, s, distance, stance === 4 ? pts : null)
@@ -202,7 +202,7 @@ export class Crowd {
         p.phase,
         p.pose,
         p,
-        d2 < 25 ? Math.sqrt(d2) : Infinity,
+        d2 < contactRadius * contactRadius ? Math.sqrt(d2) : Infinity,
       )
     })
     for (const g of this.guards) {

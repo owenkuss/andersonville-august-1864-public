@@ -534,8 +534,8 @@ test('near sole shading conforms to the ground, follows lifted feet and fades be
     batch = soleContacts(scene, ground, 3)
   batch.add(1, -2, 0.25, 1, 0, 2)
   batch.add(-0.71, 2.2, -0.5, 1, 0.08, 2)
-  batch.add(1.12, -1, 0.4, 1, 0, 4.6)
-  batch.add(0, 0, 0, 1, 0, 6)
+  batch.add(1.12, -1, 0.4, 1, 0, 7.2)
+  batch.add(0, 0, 0, 1, 0, 9)
   batch.flush()
   const mesh = scene.children[0],
     geo = mesh.geometry
@@ -553,6 +553,12 @@ test('near sole shading conforms to the ground, follows lifted feet and fades be
     assert.ok(b.sub(a).cross(c.sub(a)).y > 0)
   }
   batch.add(0, 0, 0, 1, 0, 5)
+  batch.add(0, 0, 0, 1, 0, 6)
+  batch.add(0, 0, 0, 1, 0, 7)
+  batch.flush()
+  assert.ok(contact.getX(0) > 0.58)
+  assert.ok(contact.getX(0) > contact.getX(15) && contact.getX(15) > contact.getX(30))
+  batch.add(0, 0, 0, 1, 0, 8)
   batch.flush()
   assert.equal(geo.drawRange.count, 0)
   assert.ok(!mesh.visible)

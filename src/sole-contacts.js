@@ -2,6 +2,7 @@ import * as T from 'three'
 
 // A small, soft patch under each close foot. A coarse baked mark cannot
 // follow a lifted heel. Sample the same terrain triangles as the pose solver.
+export const contactRadius = 8
 const across = 3,
   along = 5,
   points = across * along,
@@ -46,8 +47,8 @@ export function soleContacts(scene, ground, limit = 640) {
   let count = 0
   geo.setDrawRange(0, 0)
   function patch(x, z, angle, width, length, opacity, distance) {
-    if (count >= limit || distance >= 5) return
-    const amount = opacity * (1 - T.MathUtils.smoothstep(distance, 3.3, 5))
+    if (count >= limit || distance >= contactRadius) return
+    const amount = opacity * (1 - T.MathUtils.smoothstep(distance, 4.5, contactRadius))
     const c = Math.cos(angle),
       s = Math.sin(angle)
     for (let i = 0; i < points; i++) {
@@ -62,8 +63,8 @@ export function soleContacts(scene, ground, limit = 640) {
     count++
   }
   function add(x, z, angle, scale, lift, distance) {
-    const opacity = 0.57 * (1 - 0.84 * T.MathUtils.smoothstep(lift, 0.003, 0.08))
-    patch(x, z, angle, (0.119 + lift * 0.69) * scale, (0.205 + lift * 0.64) * scale, opacity, distance)
+    const opacity = 0.69 * (1 - 0.84 * T.MathUtils.smoothstep(lift, 0.003, 0.08))
+    patch(x, z, angle, (0.132 + lift * 0.69) * scale, (0.229 + lift * 0.64) * scale, opacity, distance)
   }
   function seated(x, z, angle, scale, distance, palm) {
     patch(x, z, angle, 0.285 * scale, 0.266 * scale, 0.71, distance)
