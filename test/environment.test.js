@@ -30,6 +30,19 @@ test('grass and broadleaf clumps keep their geometry budget and rooted stems', (
   for (const herb of [false, true]) {
     const g = tuft(() => 0.46, herb)
     assert.equal(g.index.count / 3, herb ? 126 : 72)
+    const shoots = g.attributes.shoot
+    assert.equal(shoots.count, g.attributes.position.count)
+    assert.equal(new Set(shoots.array).size, herb ? 7 : 20)
+    for (let k = 0; k < g.index.count; k += 3) {
+      const phases = [0, 1, 2].map((i) => shoots.getX(g.index.getX(k + i)))
+      assert.equal(new Set(phases).size, 1)
+    }
+    if (herb) {
+      const point = g.attributes.position
+      const width = (k) =>
+        Math.hypot(point.getX(k) - point.getX(k + 1), point.getZ(k) - point.getZ(k + 1))
+      assert.ok(width(5) < width(7) * 0.15)
+    }
     const { position, color, normal } = g.attributes
     for (let i = 0; i < normal.count; i++)
       assert.ok(Math.abs(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) - 1) < 1e-5)
@@ -65,10 +78,12 @@ test('the rail vegetation uses backlighting, moving shadow coordinates and the s
 })
 test('weed roots follow sloped terrain and every clump gets a contact shadow', () => {
   const terrain = (x, z) => 0.1 * x - 0.24 * z
+  const shapes = new Set()
   let total = 0,
     stamps = 0
   vegetation(
     (m) => {
+      shapes.add(m.geometry)
       assert.ok(m.receiveShadow && m.material.isMeshLambertMaterial)
       const a = m.instanceMatrix.array
       for (let j = 0; j < m.count; j++) {
@@ -85,6 +100,7 @@ test('weed roots follow sloped terrain and every clump gets a contact shadow', (
       stamps++
     },
   )
+  assert.equal(shapes.size, 8)
   assert.equal(total, stamps)
   assert.ok(stamps > 10000)
 })

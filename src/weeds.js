@@ -23,9 +23,12 @@ export function weedCover(x, z) {
 export function tuft(rand, herb) {
   const points = [],
     colors = [],
-    indices = []
+    indices = [],
+    shoots = []
+  let phase = 0
   const put = (x, y, z, l, dry = 0) => {
     points.push(x, y, z)
+    shoots.push(phase)
     colors.push(l * (1 + 0.38 * dry), l * (1 - 0.06 * dry), l * (0.86 - 0.27 * dry))
   }
   for (let i = 0; i < (herb ? 7 : 20); i++) {
@@ -33,6 +36,8 @@ export function tuft(rand, herb) {
       r = 0.025 + Math.sqrt(rand()) * 0.175
     const x = Math.sin(a) * r,
       z = Math.cos(a) * r
+    // Every part of this shoot moves together, including its seed head.
+    phase = a + r * 12
     const seed = !herb && i < 2
     const h = seed ? 0.82 + rand() * 0.31 : herb ? 0.48 + rand() * 0.43 : 0.23 + rand() * 0.58
     const bend = herb ? 0.075 : seed ? 0.11 : 0.12 + rand() * 0.34
@@ -46,10 +51,14 @@ export function tuft(rand, herb) {
       const vertex = (u, y, v, light) =>
         put(cx + c * u + s * v, cy + y, cz - s * u + c * v, shade * light, dry)
       const twist = width * (rand() - 0.5) * 1.3
-      vertex(-width, 0, 0, 0.21)
-      vertex(width, 0, 0, 0.33)
-      vertex(sweep * 0.24 - width * 0.71, length * 0.62, splay * 0.31 - twist, 0.94)
-      vertex(sweep * 0.24 + width * 0.71, length * 0.62, splay * 0.31 + twist, 0.61)
+      // Narrow the leaf at the stalk, then let the blade broaden and taper.
+      const lateral = herb && cy > 0
+      const root = lateral ? 0.11 * width : width
+      const shoulder = lateral ? width : 0.71 * width
+      vertex(-root, 0, 0, lateral ? 0.49 : 0.21)
+      vertex(root, 0, 0, lateral ? 0.65 : 0.33)
+      vertex(sweep * 0.24 - shoulder, length * 0.62, splay * 0.31 - twist, 0.94)
+      vertex(sweep * 0.24 + shoulder, length * 0.62, splay * 0.31 + twist, 0.61)
       vertex(sweep, length - curl, splay, 1.14)
       indices.push(k, k + 1, k + 2, k + 2, k + 1, k + 3, k + 2, k + 3, k + 4)
       return (t) => {
@@ -101,6 +110,7 @@ export function tuft(rand, herb) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(points, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.setAttribute('shoot', new T.Float32BufferAttribute(shoots, 1))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   return geo
@@ -123,7 +133,7 @@ export function leafMaterial(time, fadeEnd) {
     )
     shader.vertexShader =
       breezeGLSL +
-      'uniform float fadeEnd;\n' +
+      'attribute float shoot; uniform float fadeEnd;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -135,9 +145,15 @@ export function leafMaterial(time, fadeEnd) {
       float end=fadeEnd*(.96+.04*sin(phase*11.));
       float growth=1.-smoothstep(end*.73,end,range);
       transformed*=growth;
+      // Mix growth and reaction time across one patch. Scale the whole
+      // shoot about the root plane to keep its leaves attached.
+      float variation=sin(phase*6.7+shoot);
+      transformed.y*=1.+.18*variation;
       float gust=gustAt(phase);
       float height=transformed.y*instanceMatrix[1].y;
       vec2 drift=height*height*gust*vec2(.127*sin(phase-breezeTime*2.3),.071*cos(phase*1.8-breezeTime*3.1));
+      float flutter=sin(phase*3.+shoot*7.+breezeTime*(4.6+.88*variation));
+      drift+=gust*height*height*.049*vec2(flutter,variation*flutter);
       // Apply wind before projection and shadow lookup share world position.
       transformed+=inverse(mat3(instanceMatrix))*vec3(drift.x,0.,drift.y);
     `,
@@ -151,7 +167,8 @@ export function vegetation(track, time, ground, shadow) {
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   let local = 3527
   const shape = () => (local = (Math.imul(1664525, local) + 1013904223) >>> 0) / 4294967296
-  const blades = [tuft(shape, false), tuft(shape, true)]
+  const variants = Array.from({ length: 4 }, () => [tuft(shape, false), tuft(shape, true)])
+  let patch = 0
   const fadeEnd = { value: 0 }
   const mat = leafMaterial(time, fadeEnd)
   const stem = new T.Object3D()
@@ -166,6 +183,7 @@ export function vegetation(track, time, ground, shadow) {
     for (let u = -half; u < half; u += 50) {
       const length = Math.min(50, half - u)
       const capacity = Math.ceil(length * LINE * 5.2)
+      const blades = variants[patch++ % variants.length]
       const mesh = blades.map((geo) => new T.InstancedMesh(geo, mat, capacity))
       for (const m of mesh) m.count = 0
       for (let n = 0; n < capacity; n++) {
@@ -192,6 +210,10 @@ export function vegetation(track, time, ground, shadow) {
         shadow(x, z, 0.36 * size, 0.43 * size, stem.rotation.y, 0.42 + 0.25 * f)
         const color = pigments[type ? 3 : Math.floor(rand() * pigments.length)]
         shade.copy(color).multiplyScalar((wall === 0 ? 0.69 : 1) * (0.61 + 0.61 * rand()))
+        // Greener pockets alternate with sun-dried ochre on the slope.
+        const stress = 0.5 + 0.29 * Math.sin(x * 1.3 + z * 0.41) + 0.21 * Math.cos(z * 0.92 - x * 0.34)
+        shade.r *= 0.78 + 0.5 * stress
+        shade.g *= 1.09 - 0.21 * stress
         group.setMatrixAt(group.count, stem.matrix)
         group.setColorAt(group.count++, shade)
       }

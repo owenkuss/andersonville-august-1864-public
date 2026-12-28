@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.146.0
+# Test results · Windows preview 0.147.0
+
+174 Node tests passed. SQLite integrity and the production build passed. Verified eight shared shapes, stem attachment, ground slope, exclusion zones and the existing per-clump triangle limits. Reviewed the rail capture and tested all 22 named views.
+
+## Earlier baseline · Windows preview 0.146.0
 
 174 Node tests passed. SQLite integrity and the production build passed. Tested skipped lines, scan boundaries, malformed links and missing comparison data. Chrome opened scan 17 line 43, retained the selection and keyboard focus across reload and returned to the grave search. The Balanced sample ran at 60 fps on the test machine.
 

@@ -608,3 +608,7 @@ Extend moving contact shadows from five to eight metres and let them fade smooth
 ## Preview 0.146.0
 
 Make an Atwater reading linkable by scan and OCR line. Display nearby indexed entries on that scan only, mark gaps as possible and keep the link to the original image alongside each reading.
+
+## Preview 0.147.0
+
+Vary the individual shoots across four grass and four broadleaf shapes. Taper leaves at their stems, vary the dry and green patches along the wall and stagger their response to wind. Keep the same geometry count per clump and the existing boundaries.
