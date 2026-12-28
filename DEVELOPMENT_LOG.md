@@ -556,3 +556,7 @@ Provide six captioned views of the reconstruction on a separate static page. Off
 ## Preview 0.133.0
 
 Choose prop detail using actual transformed bounds. Keep the near clay courses, small utensils, ties and bedding around the observer, with simpler wall forms beyond that range. Preserve the shadow margin and distant shelters.
+
+## Preview 0.134.0
+
+Add irregular heel scuffs and compressed dust to the travelled lanes and gate approaches. Use the existing ground texture’s spare channel, retain the original tread positions and soften the bright dust response on wet banks.

@@ -25,8 +25,9 @@ export function soleDistance(u, v, side, bare) {
     }
   return d
 }
-export function impressions(seed = 18640817) {
+export function impressions(seed = 18640817, scuffs = null) {
   const rand = random(seed),
+    drag = random(seed + 1),
     bed = new Float32Array(size * size)
   const unit = tileMetres / size
   function stamp(x, z, bearing, weight, scale, bare, side) {
@@ -34,6 +35,28 @@ export function impressions(seed = 18640817) {
       s = Math.sin(bearing)
     const ix = Math.floor(x / unit),
       iz = Math.floor(z / unit)
+    // A sliding heel pushes a short uneven streak through the dust.
+    // Use the spare channel of the same tile and keep the print RNG stable.
+    if (scuffs && drag() < 0.68) {
+      const reach = 0.07 + 0.21 * drag(),
+        drift = (drag() - 0.5) * 0.05,
+        width = (bare ? 0.035 : 0.047) * scale
+      const strength = 0.36 + 0.55 * drag()
+      for (let j = iz - 38; j <= iz + 38; j++)
+        for (let i = ix - 38; i <= ix + 38; i++) {
+          const dx = i * unit - x,
+            dz = j * unit - z
+          const v = -(s * dx + c * dz) - 0.076 * scale
+          if (v < -0.05 || v > reach) continue
+          const t = Math.max(0, v / reach)
+          const u = (c * dx - s * dz - drift * t) / (width * (1 + 0.35 * t))
+          if (Math.abs(u) > 1.45) continue
+          const grit = 0.73 + 0.18 * Math.sin(10 * u + t) + 0.09 * Math.cos(22 * u - 2 * t)
+          const dragMark = Math.max(0, 1 - u * u * 0.65) * Math.min(1, 1 + 20 * v) * (1 - t) * grit
+          const k = index(i, j)
+          scuffs[k] = Math.max(scuffs[k], strength * dragMark)
+        }
+    }
     for (let j = iz - 18; j <= iz + 18; j++) {
       for (let i = ix - 18; i <= ix + 18; i++) {
         const dx = i * unit - x,
@@ -78,7 +101,8 @@ export function impressions(seed = 18640817) {
 }
 
 export function trackTexture() {
-  const bed = impressions()
+  const scuffs = new Float32Array(size * size)
+  const bed = impressions(18640817, scuffs)
   const data = new Uint8Array(size * size * 4)
   const slope = (a, b) => Math.round(128 + 100 * (bed[b] - bed[a]))
   for (let z = 0; z < size; z++)
@@ -87,7 +111,7 @@ export function trackTexture() {
       data[4 * k] = Math.round(Math.max(0, bed[k]) * 255)
       data[4 * k + 1] = slope(index(x - 1, z), index(x + 1, z))
       data[4 * k + 2] = slope(index(x, z - 1), index(x, z + 1))
-      data[4 * k + 3] = 255
+      data[4 * k + 3] = Math.round(scuffs[k] * 255)
     }
   const texture = new T.DataTexture(data, size, size)
   texture.wrapS = texture.wrapT = T.RepeatWrapping

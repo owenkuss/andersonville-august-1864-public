@@ -247,17 +247,22 @@ export function landscape(scene, world, m, b, time, sky) {
       float damp=smoothstep(.13,.99,vSurface.y+grain*.55);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.59,.69,.81),worn);
       vec2 footUV=soilPoint/${tileMetres}+vec2(.004,-.003)*grain;
-      vec3 imprint=texture2D(tracks,footUV).rgb;
+      vec4 imprint=texture2D(tracks,footUV);
       // Exchange the two slope channels as well as the coordinates.
-      vec3 crossing=texture2D(tracks,footUV.yx+vec2(.23,.71)).rbg;
+      vec4 crossing=texture2D(tracks,footUV.yx+vec2(.23,.71)).rbga;
       float lengthwise=clamp(1.28*vSurface.x+.93*damp,0.,1.);
       float across=clamp(1.28*vSurface.z,0.,1.);
-      bool crossTrack=(crossing.r+.05)*across>(imprint.r+.05)*lengthwise;
+      bool crossTrack=(crossing.r+.25*crossing.a+.05)*across>(imprint.r+.25*imprint.a+.05)*lengthwise;
       if(crossTrack)imprint=crossing;
       float traffic=(crossTrack?across:lengthwise)*(1.-smoothstep(5.,14.,length(vViewPosition)));
-      float indent=traffic*imprint.r;
+      float indent=traffic*pow(imprint.r,.73);
+      float scuff=traffic*imprint.a;
+      // Fine dust softens the gravel texture where feet repeatedly pass.
+      float powder=smoothstep(.15,.9,worn)*(1.-damp);
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.,1.1,1.16)+vec3(.023,.014,.008),powder);
       diffuseColor.rgb*=1.-.23*damp;
-      diffuseColor.rgb*=1.-indent*(.55+.08*damp);
+      diffuseColor.rgb*=1.-indent*(.73-.08*damp);
+      diffuseColor.rgb*=1.+scuff*(.78-.92*damp);
       diffuseColor.rgb*=.64+grain;
     `,
         )
@@ -273,9 +278,9 @@ export function landscape(scene, world, m, b, time, sky) {
           '#include <normal_fragment_maps>',
           `
     #include <normal_fragment_maps>
-    vec2 trackSlope=(imprint.gb-vec2(128./255.))*traffic*(.43+.56*damp);
+    vec2 trackSlope=(imprint.gb-vec2(128./255.))*traffic*(.95+.2*damp);
     vec3 rim=mat3(viewMatrix)*vec3(trackSlope.x,0.,trackSlope.y);
-    normal=normalize(mix(normal,nonPerturbedNormal,.43*worn+.32*damp)+rim);
+    normal=normalize(mix(normal,nonPerturbedNormal,min(.9,.43*worn+.32*damp+.28*powder+.27*scuff))+rim);
     `,
         )
   }

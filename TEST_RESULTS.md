@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.133.0
+# Test results · Windows preview 0.134.0
+
+167 Node tests passed. SQLite integrity and the production build passed. Inspected the opening lane, gate approach and wet bank on Balanced. Chrome passed the full view sweep and 21 named inspections. The original footprint locations remain unchanged.
+
+## Earlier baseline · Windows preview 0.133.0
 
 166 Node tests passed. SQLite integrity and the production build passed. Chrome passed the scripted views and all 21 assigned inspections. On Balanced at 1280 × 720 the two fixed samples fell from 1,177,785 to 1,151,169 triangles at the entrance and 1,430,561 to 1,342,759 on the north slope. Both near figure counts were unchanged. These are triangle counts, not frame rates.
 

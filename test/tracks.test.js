@@ -35,6 +35,26 @@ test('the soil retains scattered worn impressions, raised rims and untouched pat
   assert.ok(bed.filter((x) => x === 0).length > bed.length * 0.5)
 })
 
+test('heel scuffs use the spare channel without shifting steps or leaving a solid path', () => {
+  const tile = trackTexture()
+  const { width, height, data } = tile.image
+  const scuffs = new Float32Array(width * height)
+  const prints = impressions(18640817, scuffs)
+  assert.deepEqual(prints, impressions())
+  let marked = 0,
+    outside = 0
+  for (let k = 0; k < scuffs.length; k++) {
+    assert.equal(data[4 * k + 3], Math.round(scuffs[k] * 255))
+    if (scuffs[k] > 0.04) {
+      marked++
+      if (prints[k] === 0) outside++
+    }
+  }
+  assert.ok(marked > scuffs.length * 0.04 && marked < scuffs.length * 0.22)
+  assert.ok(outside > marked * 0.25)
+  tile.dispose()
+})
+
 test('the track map samples the opposite edge at tile boundaries and mipmaps at distance', () => {
   const t = trackTexture()
   const { width: w, height: h, data } = t.image
