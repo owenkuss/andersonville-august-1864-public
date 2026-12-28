@@ -1,4 +1,4 @@
-import { reasons, profileGroup, people, age, sources, serviceUnits } from './identity.js'
+import { reasons, profileGroup, people, age, sources, serviceUnits, present } from './identity.js'
 import { ransomURL as sourcePage, nearbyRows, nearbyReadings } from './registers.js'
 import { augustRows, sectionRows, normalize, checkedList, searchReadings } from './registers.js'
 import { namesFor, profileMatcher } from './profile-names.js'
@@ -75,6 +75,12 @@ function profile(p, match) {
     const group = el('a', 'Compare biographies · ' + p.regiment, d)
     group.href = '#' + new URLSearchParams({ scope: 'units', unit: p.regiment })
     group.className = 'unitGroup'
+  }
+  if (present.includes(p)) {
+    const entry = el('a', 'Start a walk near this figure', d)
+    entry.href = './?near=' + encodeURIComponent(p.id)
+    entry.className = 'entryView'
+    el('small', 'The position and appearance are reconstructed.', d)
   }
   const direct = el('a', 'Link to this biography', d)
   direct.href = '#profile=' + encodeURIComponent(p.id)

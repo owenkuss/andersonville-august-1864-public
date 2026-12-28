@@ -158,35 +158,14 @@ try {
     'goss-wl',
   ]) {
     const result = await page.evaluate(async (id) => {
-      const { height, EYE, poseAt } = await import('/src/world.js')
-      const sim = window.sim,
-        p = sim.world.people.find((p) => p.profile?.id === id)
-      const { stanceFor, lean } = await import('/src/postures.js')
-      // At the centre of the lane walker 35 now passes inside the camera
-      // fade. Step back far enough to put his opaque torso in the ray.
-      // Keep the observer clear of the shoes projecting into the lane.
-      const approaches = {
-        'chadwick-ra': [-104, -3],
-        'ransom-jl': [-104, 16],
-        'rowe-wb': [-104.45, 16.55],
-        'sanders-ep': [-103.6, 19.5],
-        'williams-ct': [-103.8, p.z],
-        'kellogg-aa': [poseAt(sim.world.people[35], 2.56, {}).x - 0.64, p.z],
-      }
-      const [x, z] = approaches[id] ?? [-104, p.z]
-      // Aim at the leaned ribcage from the walking lane.
-      const chest = 1.245 - (p.pose === 1 ? 0.745 : 0)
-      const offset = (1.245 - 0.89) * lean[stanceFor(p)] * p.scale
-      const dx = x - p.x - Math.sin(p.angle) * offset,
-        dz = z - p.z - Math.cos(p.angle) * offset
-      const pitch = Math.atan2(p.y + chest * p.scale - height(x, z) - EYE, Math.hypot(dx, dz))
-      if (sim.world.blocked(x, z) || sim.world.occupied(x, z)) throw Error('Blocked approach to ' + id)
-      const view = { x, z, yaw: Math.atan2(dx, dz), pitch }
+      const { entryView } = await import('/src/entry-view.js')
+      const sim = window.sim
+      const { view, time } = entryView(sim.world, id)
       sim.draw(view, 2.56, 0)
       if (id === 'kellogg-aa') {
         // Walker 35 is crossing this sight line. Wait for the same view to clear.
         if (sim.focus()?.id !== 35) throw Error('Expected walker 35 to occlude the seated figure')
-        sim.draw(view, 5.56, 0)
+        sim.draw(view, time, 0)
       }
       return sim.focus()?.profile?.id
     }, id)
@@ -198,6 +177,22 @@ try {
     (await import('/src/identity.js')).present.map((p) => p.id),
   )
   assert.deepEqual(inspectedIds.sort(), assigned.sort())
+  const failures = await page.evaluate(async (ids) => {
+    const { entryView } = await import('/src/entry-view.js')
+    const sim = window.sim
+    const errors = []
+    for (const mode of [0, 1, 2]) {
+      sim.setQuality(mode)
+      for (const id of ids) {
+        const { view, time } = entryView(sim.world, id)
+        sim.draw(view, time, 0)
+        if (sim.focus()?.profile?.id !== id) errors.push([mode, id, sim.focus()?.profile?.id])
+      }
+    }
+    sim.setQuality(1)
+    return errors
+  }, assigned)
+  assert.deepEqual(failures, [])
   console.log('Verified named inspection views', inspectedIds.length)
   await page.evaluate(() => {
     const sim = window.sim,

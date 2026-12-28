@@ -612,3 +612,7 @@ Make an Atwater reading linkable by scan and OCR line. Display nearby indexed en
 ## Preview 0.147.0
 
 Vary the individual shoots across four grass and four broadleaf shapes. Taper leaves at their stems, vary the dry and green patches along the wall and stagger their response to wind. Keep the same geometry count per clump and the existing boundaries.
+
+## Preview 0.148.0
+
+Open the walk from a reviewed biography and begin on the lane facing the represented person. Show the evidence category and reconstruction caveat before entry. Share the camera placement code with the inspection test, keep the usual start for unknown and unassigned names and preserve the standard entry link.

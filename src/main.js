@@ -4,7 +4,8 @@ import { KeyboardLook } from './keyboard.js'
 import { plan, heading } from './plan.js'
 import { updateLandmark } from './landmarks.js'
 import { START, branch, clamp } from './world.js'
-import { age, sources } from './identity.js'
+import { entryView } from './entry-view.js'
+import { age, sources, present } from './identity.js'
 import { Soundscape } from './audio.js'
 
 const $ = (id) => document.getElementById(id)
@@ -12,6 +13,17 @@ const canvas = $('scene'),
   panel = $('panel'),
   body = $('walk'),
   audio = new Soundscape()
+const requested = new URLSearchParams(location.search).get('near')
+const person = present.find((p) => p.id === requested)
+if (person) {
+  document.querySelector('.lead').textContent =
+    'Begin near ' +
+    person.name +
+    '. ' +
+    (person.basis === 'entry' ? 'Dated entry. ' : 'Presence inferred. ') +
+    'The position and appearance are reconstructed.'
+  document.querySelector('.recordsLink').href = './records.html#profile=' + encodeURIComponent(person.id)
+}
 const pos = { ...START },
   walking = new Walking(),
   keyboard = new KeyboardLook()
@@ -317,12 +329,15 @@ $('enter').onclick = async (event) => {
     status.textContent = 'Preparing the first view…'
     await new Promise((resolve) => requestAnimationFrame(resolve))
     if (generation !== lossCount || recovery.open) return
-    sim.draw(START, 0, 0)
+    const entry = entryView(sim.world, person?.id)
+    const start = entry?.view ?? START
+    const time = entry?.time ?? 0
+    sim.draw(start, time, 0)
     await new Promise((resolve) => requestAnimationFrame(resolve))
     if (generation !== lossCount || recovery.open) return
     $('stats').textContent = ''
-    Object.assign(pos, START)
-    elapsed = lookAt = 0
+    Object.assign(pos, start)
+    elapsed = lookAt = time
     walking.reset()
     status.textContent = ''
     if (!panel.open) resume()

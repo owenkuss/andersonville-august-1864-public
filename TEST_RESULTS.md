@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.147.0
+# Test results · Windows preview 0.148.0
+
+174 Node tests passed. SQLite integrity and the production build passed. All 22 entry views identified the corresponding profile at Low, Balanced and High in Chrome. Checked 77 profiles against the assignment list, clear positions on the lane, the default route, and the production page from Shatzel’s biography to his in-walk record.
+
+## Earlier baseline · Windows preview 0.147.0
 
 174 Node tests passed. SQLite integrity and the production build passed. Verified eight shared shapes, stem attachment, ground slope, exclusion zones and the existing per-clump triangle limits. Reviewed the rail capture and tested all 22 named views.
 
