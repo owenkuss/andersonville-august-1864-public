@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.142.0
+# Test results · Windows preview 0.143.0
+
+173 Node tests passed. SQLite integrity and the production build passed. Verified all 22 named inspection views, checked the felt hat, cap and clearing captures against the previous build and ran the lighting and geometry checks.
+
+## Earlier baseline · Windows preview 0.142.0
 
 173 Node tests passed. SQLite integrity and the production build passed. Checked unit and surname bookmarks, unknown units, comparison links and Back navigation in Chrome at phone width.
 

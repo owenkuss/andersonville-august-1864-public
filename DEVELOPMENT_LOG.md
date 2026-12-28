@@ -592,3 +592,7 @@ Add optional offline comparison of supplied CSV and TSV names with reviewed biog
 ## Preview 0.142.0
 
 Browse the reviewed prisoner profiles by service unit. Keep unmatched readings and unknown units separate. Let visitors follow a comparison link from a biography and preserve the selected unit and surname in a bookmark.
+
+## Preview 0.143.0
+
+Vary the cut at the back and sides of the head. Bring shorter hair in towards the neck. Tuck projecting locks under headwear while the hair and skull share the same fit at the temples.

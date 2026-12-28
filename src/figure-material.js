@@ -398,7 +398,17 @@ varying float coverage;
           float low=1.-smoothstep(.138,.259,local.y);
           float temple=smoothstep(.059,.103,local.z);
           float recession=temple*max(0.,.051-.084*wear);
-          local.y-=low*(1.-temple)*.064*smoothstep(.52,.94,build);
+          float lengthAtNape=smoothstep(.52,.94,build);
+          float back=1.-smoothstep(-.064,.019,local.z);
+          float fringe=1.-smoothstep(.0,.68,radial.x);
+          float sidePart=sin(phase*3.+local.x*26.+local.z*23.);
+          local.y-=low*(1.-temple)*.058*lengthAtNape;
+          // Break up the horizontal cut at the nape and bring short hair
+          // in towards the neck. Keep the lower ear visible on either side.
+          local.y+=fringe*(.014*sidePart-.012*back);
+          local.y+=.012*low*(1.-back)*(1.-temple)*(1.-lengthAtNape);
+          local.z+=.013*back*low*(1.-lengthAtNape);
+          local.x*=1.-.105*low*back;
           local.y+=low*(.024-.074*seed)+recession*(1.-smoothstep(.196,.298,local.y));
           local.z-=recession*.45;
           portraitUV=vec3(radial.zy,-1.);
@@ -408,9 +418,12 @@ varying float coverage;
           local.y-=tip*tip*.012*(1.-temple*.7)*seed;
           local.xz*=1.01+.055*seed+.029*tip*wavelet;
           if(hat>=.44){
-            float tuck=smoothstep(.145,.209,local.y);
-            local.xz*=1.-.15*tuck;
-            local.z+=.011*tuck;
+            // Only tuck the loose ends. Shrinking the shell separately
+            // from the skull here let the temples show through the hair.
+            float tuck=smoothstep(.156,.215,local.y);
+            local.xz*=1.-.102*tuck*tip;
+            local.z+=.004*tuck;
+            local.xz*=1.-.046*smoothstep(.205,.24,local.y);
           }
         }
         if(hat>=.44 && item!=5. && item!=7. && (item<19.||item==24.)){
