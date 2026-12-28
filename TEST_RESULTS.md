@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.132.0
+# Test results · Windows preview 0.133.0
+
+166 Node tests passed. SQLite integrity and the production build passed. Chrome passed the scripted views and all 21 assigned inspections. On Balanced at 1280 × 720 the two fixed samples fell from 1,177,785 to 1,151,169 triangles at the entrance and 1,430,561 to 1,342,759 on the north slope. Both near figure counts were unchanged. These are triangle counts, not frame rates.
+
+## Earlier baseline · Windows preview 0.132.0
 
 165 Node tests passed. SQLite integrity and the production build passed. Checked the production site with WebGL disabled, retried the entrance, followed the records link and decoded all six captures with JavaScript both disabled and enabled. Reviewed the layout at 320 and 940 pixels.
 

@@ -21,8 +21,9 @@ export function batchFactory(scene) {
     pole = new T.CylinderGeometry(0.46, 0.5, 1, 7)
   // Explicitly opt an asset into distance-based detail before placing it.
   // With a proxy, keep a one-to-one instance on the far side of the cutoff.
-  function levels(near, far = null) {
-    farShapes.set(near, far)
+  function levels(near, far = null, limit = Infinity) {
+    // Limit only detail too small to resolve beyond the shadow area.
+    farShapes.set(near, { far, limit: Math.max(shadowReach, limit) })
     return near
   }
   function place(opaque, mat, geo, x, y, z, w, h, d, tint, angle = 0, tilt = 0, bank = 0, grade = null) {
@@ -37,8 +38,6 @@ export function batchFactory(scene) {
         mat,
         geo,
         detail,
-        x0: Math.floor(x / cell) * cell,
-        z0: Math.floor(z / cell) * cell,
         items: [],
       })
     temp.position.set(x, y, z)
@@ -72,15 +71,17 @@ export function batchFactory(scene) {
         // The same bounds must include both levels of detail.
         const local = new T.Box3(),
           world = new T.Box3()
-        for (const shape of [geo, farShapes.get(geo)]) {
+        const { far, limit = Infinity } = farShapes.get(geo) ?? {}
+        for (const shape of [geo, far]) {
           if (!shape) continue
           if (!shape.boundingBox) shape.computeBoundingBox()
           local.union(shape.boundingBox)
         }
         for (const [matrix] of items) world.union(transformed.copy(local).applyMatrix4(matrix))
         batch.bounds = world.getBoundingSphere(new T.Sphere())
+        batch.box = world
         const id = mat.id + ':' + geo.id
-        if (!loose.has(id)) loose.set(id, { mat, geo, cells: [], total: 0 })
+        if (!loose.has(id)) loose.set(id, { mat, geo, cells: [], total: 0, limit })
         const group = loose.get(id)
         group.cells.push(batch)
         group.total += items.length
@@ -108,7 +109,7 @@ export function batchFactory(scene) {
         return mesh
       }
       group.mesh = make(group.geo, true)
-      const far = farShapes.get(group.geo)
+      const far = farShapes.get(group.geo)?.far
       if (far) group.far = make(far, false)
     }
     batches.clear()
@@ -156,13 +157,14 @@ export function batchFactory(scene) {
     lastX = pos.x
     lastZ = pos.z
     const reach = [28, 51, 80][quality]
-    for (const { mesh, far, cells } of loose.values()) {
+    for (const { mesh, far, cells, limit } of loose.values()) {
       mesh.count = 0
       if (far) far.count = 0
-      for (const { x0, z0, items, bounds } of cells) {
-        const dx = Math.max(0, x0 - pos.x, pos.x - x0 - 16)
-        const dz = Math.max(0, z0 - pos.z, pos.z - z0 - 16)
-        const target = dx * dx + dz * dz > (reach + refreshDistance) ** 2 ? far : mesh
+      const radius2 = (Math.min(reach, limit) + refreshDistance) ** 2
+      for (const { box, items, bounds } of cells) {
+        const dx = Math.max(0, box.min.x - pos.x, pos.x - box.max.x)
+        const dz = Math.max(0, box.min.z - pos.z, pos.z - box.max.z)
+        const target = dx * dx + dz * dz > radius2 ? far : mesh
         if (!target) continue
         if (camera) {
           const distance = eye.distanceTo(bounds.center)

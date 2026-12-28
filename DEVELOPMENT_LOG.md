@@ -552,3 +552,7 @@ Add touchscreen walking with a variable-speed pad, independent swipe look, tap i
 ## Preview 0.132.0
 
 Provide six captioned views of the reconstruction on a separate static page. Offer it and the records index if WebGL 2 is unavailable or the scene cannot start. Keep the screenshots out of the interactive startup path.
+
+## Preview 0.133.0
+
+Choose prop detail using actual transformed bounds. Keep the near clay courses, small utensils, ties and bedding around the observer, with simpler wall forms beyond that range. Preserve the shadow margin and distant shelters.

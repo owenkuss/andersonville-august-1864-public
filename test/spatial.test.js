@@ -92,6 +92,25 @@ test('shelter proxies cover each distant position exactly once and yield to full
   assert.ok(!a.visible && f.visible && f.count === points.length)
 })
 
+test('fine prop ranges include transformed extents and retain nearby shadows', () => {
+  const scene = new T.Scene(),
+    b = batchFactory(scene)
+  const proxy = new T.BoxGeometry()
+  const wall = b.levels(new T.BoxGeometry(), proxy, 34)
+  const small = b.levels(new T.BoxGeometry(), null, 10)
+  const mat = new T.MeshLambertMaterial()
+  b.add(mat, wall, 46, 0, 0, 1, 1, 4, 0xffffff, Math.PI / 2)
+  b.add(mat, small, 34, 0, 0, 0.2, 0.2, 0.2, 0xffffff)
+  b.finish()
+  const count = (geo) => scene.children.find((m) => m.geometry === geo).count
+  b.update({ x: 0, z: 0 }, 2)
+  assert.deepEqual([count(wall), count(proxy), count(small)], [0, 1, 1])
+  b.update({ x: 8.1, z: 0 }, 2)
+  assert.deepEqual([count(wall), count(proxy)], [1, 0])
+  b.update({ x: 8.1, z: 0 }, 0)
+  assert.deepEqual([count(wall), count(proxy)], [0, 1])
+})
+
 test('coarse patches preserve every seam, orientation and covered cell area', () => {
   for (const [w, h] of [
     [121, 231],

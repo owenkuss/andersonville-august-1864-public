@@ -122,10 +122,10 @@ export function shelters(world, m, b, ground = height) {
   )
   const fabrics = Array.from({ length: 8 }, (_, i) => levels(drape(i), drape(i, 4, 2)))
   const shirt = levels(washedShirt())
-  const clay = levels(clayWall(), clayWall(false))
+  const clay = levels(clayWall(), clayWall(false), 34)
   // Two narrow turns just below each joint. The bands share one mesh
   // and use the same short-distance batch as other small possessions.
-  const binding = levels(new T.CylinderGeometry(0.5, 0.49, 1, 7, 1, true))
+  const binding = levels(new T.CylinderGeometry(0.5, 0.49, 1, 7, 1, true), null, 32)
   const cord = new T.MeshStandardMaterial({ map: m.cloth.map, roughness: 0.97 })
   const linen = new T.MeshStandardMaterial({
     map: m.cloth.map,
@@ -134,11 +134,11 @@ export function shelters(world, m, b, ground = height) {
     side: T.DoubleSide,
     roughness: 0.97,
   })
-  const roll = levels(bedroll()),
+  const roll = levels(bedroll(), null, 40),
     wool = blanketMaterial(m.cloth)
-  const ladle = levels(spoon())
+  const ladle = levels(spoon(), null, 32)
   const tin = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.44, roughness: 0.51 })
-  const cup = levels(tinCup())
+  const cup = levels(tinCup(), null, 36)
   for (const hut of world.huts) {
     const { x, y, z, w, d, h, angle: a, c, s, model: k, tint, seed } = hut
     const local = (u, v) => [x + c * u + s * v, z - s * u + c * v]
