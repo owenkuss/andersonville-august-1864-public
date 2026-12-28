@@ -57,3 +57,34 @@ test('mud, reduced motion, opposing keys and clearing during pause stay independ
   w.advance(10000, pos)
   assert.equal(pos.z, 0)
 })
+import { padVector } from '../src/touch.js'
+test('the touch pad has a dead zone, partial speeds and the same diagonal limit as WASD', () => {
+  for (const [x, y, speed] of [
+    [2, -2, 0],
+    [0, -22.6, 0.5],
+    [0, -40, 1],
+    [50, -60, 1],
+  ]) {
+    const { side, forward } = padVector(x, y, 40)
+    assert.ok(Math.abs(Math.hypot(side, forward) - speed) < 1e-6)
+    const walk = new Walking(),
+      pos = { x: 0, z: -80, yaw: Math.PI }
+    const world = {
+        walk(p, a, b) {
+          p.x += a
+          p.z += b
+        },
+      },
+      audio = { step() {} }
+    walk.steer(side, forward, 0, pos, world, audio, true)
+    for (let t = 50; t <= 1000; t += 50) walk.advance(t, pos, world, audio, true)
+    walk.steer(0, 0, 1000, pos, world, audio, true)
+    for (let t = 1050; t <= 2500; t += 50) walk.advance(t, pos, world, audio, true)
+    assert.ok(Math.abs(Math.hypot(pos.x, pos.z + 80) - 1.82 * speed) < 0.00001)
+    assert.equal(walk.bob, 0)
+    walk.steer(1, 1, 2500, pos, world, audio, true)
+    walk.clear()
+    assert.equal(walk.side, 0)
+    assert.equal(walk.forward, 0)
+  }
+})

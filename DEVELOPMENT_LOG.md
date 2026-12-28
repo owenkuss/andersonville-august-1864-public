@@ -544,3 +544,7 @@ Publish the tested browser preview from the separate public main branch. Check b
 ## Preview 0.130.0
 
 Keep the entrance, content advisory and links visible together on short browser panels. Add coverage for three compact viewports and a repeatable production walkthrough against the deployed Pages site.
+
+## Preview 0.131.0
+
+Add touchscreen walking with a variable-speed pad, independent swipe look, tap inspection and a pause button. Use the same motion and collision solver as the keyboard. Clear pointer ownership on cancellation or interruption.

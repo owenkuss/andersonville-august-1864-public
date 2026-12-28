@@ -1,4 +1,5 @@
 import { Walking } from './walking.js'
+import { tapAction, touchControls } from './touch.js'
 import { KeyboardLook } from './keyboard.js'
 import { plan, heading } from './plan.js'
 import { updateLandmark } from './landmarks.js'
@@ -29,6 +30,17 @@ let last = 0,
   muted = false,
   view = ''
 const fields = ['quality', 'sensitivity', 'turn', 'volume', 'reduce', 'metrics']
+let touch = false
+const clearTouch = touchControls(
+  $('pad'),
+  canvas,
+  () => touch && running,
+  (x, z) => walking.steer(x, z, performance.now(), pos, sim.world, audio, $('reduce').checked),
+  rotate,
+)
+tapAction($('pauseTouch'), () => {
+  if (running) show('paused')
+})
 $('reduce').checked = matchMedia('(prefers-reduced-motion: reduce)').matches
 try {
   const prefs = JSON.parse(localStorage.getItem('camp-settings')) || {}
@@ -107,9 +119,18 @@ function identify(p) {
       .join(' · ')
   details.textContent = profile
     ? (profile.basis === 'entry' ? 'Diary entry' : 'Presence inferred') +
-      ' · Reconstructed appearance · E to inspect'
-    : 'Reconstructed figure · E for details'
+      ' · Reconstructed appearance' +
+      (touch ? '' : ' · E to inspect')
+    : 'Reconstructed figure' + (touch ? '' : ' · E for details')
   tag.replaceChildren(title, summary, details)
+  if (touch) {
+    const open = document.createElement('button')
+    open.textContent = 'Inspect'
+    tapAction(open, () => {
+      if (running && focused === p) inspect()
+    })
+    tag.append(open)
+  }
 }
 function inspect() {
   const p = focused?.profile,
@@ -172,6 +193,7 @@ function inspect() {
 }
 function stop() {
   running = false
+  clearTouch()
   walking.clear()
   keyboard.clear()
   drag = false
@@ -250,15 +272,25 @@ function resume() {
   last = measure = performance.now()
   frames = 0
   volume()
-  try {
-    const request = canvas.requestPointerLock?.()
-    request?.catch(() => {})
-  } catch {}
-  if (!document.pointerLockElement) hint('WASD to walk · Drag or use arrow keys to look · P to pause')
+  if (touch) {
+    hint(elapsed < 1 ? 'Move with the circle · Swipe to look around' : '')
+  } else {
+    try {
+      const request = canvas.requestPointerLock?.()
+      request?.catch(() => {})
+    } catch {}
+    if (!document.pointerLockElement) hint('WASD to walk · Drag or use arrow keys to look · P to pause')
+  }
   cancelAnimationFrame(frame.id)
   frame.id = requestAnimationFrame(frame)
 }
-$('enter').onclick = async () => {
+$('enter').onclick = async (event) => {
+  touch =
+    event.pointerType === 'touch' ||
+    event.pointerType === 'pen' ||
+    matchMedia('(pointer: coarse)').matches
+  $('touch').hidden = !touch
+  body.classList.toggle('touch', touch)
   const enter = $('enter'),
     status = $('status')
   const generation = lossCount
@@ -311,12 +343,14 @@ function rotate(x, y) {
   pos.pitch = clamp(pos.pitch - y * scale, -1.38, 1.38)
 }
 canvas.onpointerdown = (e) => {
-  if (running) {
+  if (running && e.pointerType === 'mouse') {
     canvas.setPointerCapture(e.pointerId)
     drag = true
   }
 }
-canvas.onpointerup = canvas.onpointercancel = () => (drag = false)
+canvas.onpointerup = canvas.onpointercancel = (e) => {
+  if (e.pointerType === 'mouse') drag = false
+}
 document.onmousemove = (e) => {
   if (running && (drag || document.pointerLockElement === canvas)) rotate(e.movementX, e.movementY)
 }
@@ -435,6 +469,10 @@ canvas.addEventListener('webglcontextrestored', () => {
 })
 window.addEventListener('resize', () => {
   if (!sim || recovery.open) return
+  if (touch && running) {
+    clearTouch()
+    walking.clear()
+  }
   sim.resize()
   if (active && !running) sim.draw(pos, elapsed, walking.bob)
 })

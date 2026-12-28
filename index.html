@@ -45,6 +45,10 @@
       <div id="dot"></div>
       <div id="hint" role="status"></div>
       <aside id="identity" hidden aria-live="polite"></aside>
+      <div id="touch" hidden>
+        <button id="pauseTouch" aria-label="Pause walk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="3.5"/></svg></button>
+        <div id="pad" aria-hidden="true"><span></span></div>
+      </div>
       <output id="stats" hidden></output>
     </main>
     <section id="cover" aria-labelledby="title">
@@ -130,6 +134,7 @@
         <label>Show performance<input type="checkbox" id="metrics" /></label>
       </div>
       <div id="help" hidden>
+        <p class="touchHelp">On a touchscreen, drag the circle to walk and swipe the scene to look around. Center a nearby figure and tap Inspect. The pause button opens settings and the stockade plan.</p>
         <dl>
           <dt>Walk</dt>
           <dd>W A S D</dd>

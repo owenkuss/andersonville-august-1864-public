@@ -2,7 +2,9 @@
 
 **[Open the walk](https://owenkuss.github.io/andersonville-august-1864-public/)** · [Search prisoner records](https://owenkuss.github.io/andersonville-august-1864-public/records.html)
 
-Use a desktop browser with WebGL 2. Choose **Enter the stockade**, move with **W A S D** and look around with the mouse or arrow keys. Press **P** to pause.
+Use a browser with WebGL 2. Choose **Enter the stockade**, move with **W A S D** and look around with the mouse or arrow keys. Press **P** to pause.
+
+On touchscreens, drag the lower-left circle to move and swipe the view to look. Center a nearby figure and tap **Inspect**. Use the upper-right pause button to open the plan, change settings or leave the walk.
 
 A desktop, first-person reconstruction of Camp Sumter, the Confederate prison in Georgia. This **public source preview** includes captivity, illness, malnutrition and human suffering. You observe without taking part. There is no score or goal.
 
@@ -20,7 +22,7 @@ Compare the [covered well](docs/stockade-well-covered.jpg), [open shaft](docs/st
 
 ## Start on Windows
 
-Current preview 0.130.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.131.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 
@@ -70,6 +72,7 @@ With Chrome and Edge installed normally and the build up to date, run the follow
 npm.cmd run bench
 node scripts/browser.js chrome Balanced
 node scripts/browser.js msedge Balanced
+node scripts/touch.js
 node scripts/route.js
 ```
 

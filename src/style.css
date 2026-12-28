@@ -385,6 +385,79 @@ body:has(#identity:not([hidden])) #hint {
 #identity small {
   color: var(--gold);
 }
+.touchHelp {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .touchHelp {
+    display: block;
+    margin: 0 0 14px;
+  }
+}
+#pauseTouch,
+#pad {
+  position: fixed;
+  z-index: 2;
+  touch-action: none;
+  user-select: none;
+  border-radius: 50%;
+  border: 1px solid #f6dfbb88;
+  background: #19151085;
+  color: var(--ivory);
+}
+#pauseTouch {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 46px;
+  height: 46px;
+}
+#pad {
+  display: grid;
+  place-items: center;
+  width: clamp(88px, 25vmin, 112px);
+  aspect-ratio: 1;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(22px, env(safe-area-inset-bottom));
+}
+#pad span {
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe6bcca;
+  box-shadow: 0 1px 4px #23180c60;
+}
+.touch #identity,
+.touch #hint {
+  left: auto;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: none;
+  max-width: calc(100vw - 150px);
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.touch #identity h3 {
+  font-size: 21px;
+}
+.touch #identity button {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  width: 100%;
+  margin-top: 5px;
+  border-top: 1px solid var(--line);
+  color: var(--gold);
+}
+.touch #stats {
+  max-width: calc(100vw - 82px);
+  font-size: 11px;
+}
+body:has(dialog[open]) #touch,
+body:has(dialog[open]) #hint {
+  display: none;
+}
 #stats {
   top: 10px;
   left: 10px;

@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.130.0
+# Test results · Windows preview 0.131.0
+
+164 Node tests passed. SQLite integrity and the production build passed. Chrome touch emulation verified simultaneous movement and looking, cancellation, tap versus drag on Inspect, pause and orientation changes. The desktop walkthrough passed. No physical phone was tested.
+
+## Earlier baseline · Windows preview 0.130.0
 
 163 Node tests passed. SQLite integrity and the production build passed. The live v0.129.0 Chrome walkthrough passed on GitHub Pages, including WebGL rendering, named inspection, audio, recovery and prisoner records. Local v0.130.0 passed the Chrome walkthrough with new cover checks at 624 × 607, 320 × 568 and 390 × 844. Reviewed the short layouts.
 
