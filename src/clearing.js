@@ -23,8 +23,45 @@ function makeField() {
   }
 }
 const outside = (x, z) => Math.max(Math.abs(x) - X, Math.abs(z) - Z)
-export function clearingColors(trees) {
+// Bake the distant timber shadows once. Work in ground metres and take
+// the maximum coverage where adjoining poles share a texel.
+export function timberShadows(runs, stumps) {
+  const shade = new Uint8Array(width * depth)
+  function post(x, z, h, d, strength) {
+    const dx = -sunlight.x / sunlight.y,
+      dz = -sunlight.z / sunlight.y
+    const fall = Math.max(0.01, h + height(x, z) - height(x + h * dx, z + h * dz))
+    const u = dx * fall,
+      v = -dz * fall
+    const cx = x + width / 2,
+      cy = depth / 2 - z
+    for (
+      let j = Math.max(0, Math.floor(cy + Math.min(0, v) - 1));
+      j < Math.min(depth, cy + Math.max(0, v) + 1);
+      j++
+    )
+      for (
+        let i = Math.max(0, Math.floor(cx + Math.min(0, u) - 1));
+        i < Math.min(width, cx + Math.max(0, u) + 1);
+        i++
+      ) {
+        const a = i + 0.5 - cx,
+          b = j + 0.5 - cy
+        const t = clamp((a * u + b * v) / (u * u + v * v), 0, 1)
+        const radius = Math.hypot(a - u * t, b - v * t)
+        const edge = 1 - T.MathUtils.smoothstep(radius, 0.4 * d, 0.58 + 0.5 * d)
+        const k = i + j * width
+        shade[k] = Math.max(shade[k], Math.round(strength * edge))
+      }
+  }
+  for (const run of runs) for (const p of run) post(p.x, p.z, p.high, p.diameter, 132)
+  for (const p of stumps) post(p.x, p.z, p.h, p.d, 92)
+  return shade
+}
+
+export function clearingColors(trees, runs = [], stumps = []) {
   const map = new Uint8Array(width * depth * 4)
+  const shadows = timberShadows(runs, stumps)
   const field = makeField()
   for (let j = 0; j < depth; j++)
     for (let i = 0; i < width; i++) {
@@ -35,13 +72,16 @@ export function clearingColors(trees) {
       const k = (j * width + i) * 4
       const variation =
         0.51 * field(i / 19, j / 19) + 0.31 * field(i / 6.3, j / 6.3) + 0.18 * field(i / 1.8, j / 1.8)
-      const cover = clamp((variation - 0.41) * 3.4 + (edge - 35) * 0.007, 0, 1)
+      const strip = x < -X ? Math.min(...GATES.map((g) => Math.abs(z - g))) : Infinity
+      const traffic = 1 - T.MathUtils.smoothstep(strip, 2, 7)
+      const cover = clamp((variation - 0.38) * 3.4 + (edge - 35) * 0.007, 0, 1) * (1 - traffic)
+      const dry = clamp((field(i / 9.7, j / 15.4) - 0.29) * 1.65, 0, 1) * cover
       const shade = clamp(1 - (edge - 59) * 0.018, 0.4, 1)
       const damp = clamp(Math.abs(z - branch(x)) * 0.12, 0.47, 1)
-      const bright = shade * damp * (0.72 + 0.52 * field(j / 9, i / 14))
-      map[k] = (202 - 132 * cover) * bright
-      map[k + 1] = (144 + 19 * cover) * bright
-      map[k + 2] = (90 - 37 * cover) * bright
+      const bright = shade * damp * (0.72 + 0.52 * field(j / 9, i / 14)) * (1 - shadows[k / 4] / 255)
+      map[k] = (192 - 123 * cover + 56 * dry) * bright
+      map[k + 1] = (147 + 16 * cover - 15 * dry) * bright
+      map[k + 2] = (94 - 36 * cover + 4 * dry) * bright
       map[k + 3] = 255
     }
   // Bake coarse crown shadows beyond the range of the live shadow camera.
@@ -189,8 +229,9 @@ export function fieldGrass(floor, map) {
   return mesh
 }
 
-export function addClearing(scene, soil, trees) {
-  const map = clearingColors(trees)
+export function addClearing(scene, soil, trees, runs) {
+  const stumps = cutTrees()
+  const map = clearingColors(trees, runs, stumps)
   map.generateMipmaps = true
   map.minFilter = T.LinearMipmapLinearFilter
   map.magFilter = T.LinearFilter
@@ -210,7 +251,6 @@ export function addClearing(scene, soil, trees) {
   }
   const floor = exteriorFloor()
   scene.add(new T.Mesh(floor, surface), fieldGrass(floor, map))
-  const stumps = cutTrees()
   const mesh = new T.InstancedMesh(
     new T.CylinderGeometry(0.41, 0.56, 1, 5),
     new T.MeshBasicMaterial(),

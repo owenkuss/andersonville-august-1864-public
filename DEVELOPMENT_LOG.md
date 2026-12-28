@@ -572,3 +572,7 @@ Compare the photograph catalog with the 1873 account by Warren Lee Goss. Mark hi
 ## Preview 0.137.0
 
 Reshape the shared foot surface for barefoot figures so the toe meshes remain visible. Mirror the arches, taper the toes toward the outside and rotate the altered shape about the same ankle on slopes. Keep the complete silhouette at middle distances.
+
+## Preview 0.138.0
+
+Project the cut stumps and secondary palisade onto the exterior terrain using the direction of the scene light. Mix dry and green patches beyond the wall while preserving the gate corridors. Reuse existing geometry and the ground map.

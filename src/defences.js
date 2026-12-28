@@ -38,13 +38,13 @@ export function middleSections() {
   })
 }
 
-export function addMiddleStockade(scene, wood) {
+export function addMiddleStockade(scene, wood, runs = middleSections()) {
   const section = new T.CylinderGeometry(0.475, 0.5, 1, 6)
   const uv = section.attributes.uv
   for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 0.74)
   const item = new T.Object3D()
   const tint = new T.Color()
-  for (const poles of middleSections()) {
+  for (const poles of runs) {
     // One batch per run so the opposite hillside can be culled. The lower
     // half metre overlaps the coarser, interpolated exterior surface.
     const mesh = new T.InstancedMesh(section, wood, poles.length)

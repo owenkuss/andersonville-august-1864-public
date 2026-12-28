@@ -115,7 +115,18 @@ test('partial middle wall follows the hillside beyond the enclosure and stops sh
     }
   })
 })
-import { clearingColors, exteriorFloor, cutTrees, fieldGrass } from '../src/clearing.js'
+import { clearingColors, exteriorFloor, cutTrees, fieldGrass, timberShadows } from '../src/clearing.js'
+test('distant timber shade follows the sun and adjoining poles share a shadow', () => {
+  const pole = { x: -175.5, z: -118.5, high: 3.8, diameter: 0.33 }
+  const mask = timberShadows([[pole]], [])
+  const { width, height } = clearingColors([]).image
+  const at = (x, z) => mask[Math.floor(width / 2 + x) + width * Math.floor(height / 2 - z)]
+  assert.equal(at(pole.x, pole.z), 132)
+  assert.ok(at(pole.x + 1, pole.z - 1) > 0)
+  assert.equal(at(pole.x - 1, pole.z + 1), 0)
+  assert.deepEqual(mask, timberShadows([[pole, pole]], []))
+  assert.ok(timberShadows([], cutTrees()).some((x) => x > 50))
+})
 test('distant grass follows the clearing triangles and leaves gate and creek corridors open', () => {
   const floor = exteriorFloor(),
     map = clearingColors(woodlandStand())

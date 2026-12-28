@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.137.0
+# Test results · Windows preview 0.138.0
+
+170 Node tests passed. SQLite integrity and the production build passed. Checked adjoining shadows, planting bounds, clear gate and creek routes and repeatable canopy movement. Reviewed additional west-facing views in Chrome and kept the unobstructed view in the route. All 22 assigned inspections passed.
+
+## Earlier baseline · Windows preview 0.137.0
 
 169 Node tests passed. SQLite integrity and the production build passed. Verified the toe taper and ankle offsets on eight poses and inspected the additional barefoot view in Chrome. All 22 assigned inspections and the scene budget checks passed.
 

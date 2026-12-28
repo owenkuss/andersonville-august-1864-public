@@ -1,4 +1,4 @@
-import { addMiddleStockade } from './defences.js'
+import { addMiddleStockade, middleSections } from './defences.js'
 import { addClearing } from './clearing.js'
 import { addWoodland, woodlandStand } from './woodland.js'
 import * as T from 'three'
@@ -8,8 +8,9 @@ import { height, X, Z } from './world.js'
 // seams at the texture edges. The second line has independent heights and phase.
 export function forest(scene, texture, soil, wood, time) {
   const trees = woodlandStand()
-  addClearing(scene, soil, trees)
-  addMiddleStockade(scene, wood)
+  const runs = middleSections()
+  addClearing(scene, soil, trees, runs)
+  addMiddleStockade(scene, wood, runs)
   addWoodland(scene, trees, time)
   texture.anisotropy = 4
   texture.wrapS = T.MirroredRepeatWrapping
