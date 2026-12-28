@@ -15,10 +15,23 @@ export async function createRenderer(canvas, quality, progress) {
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(65, 1, 0.052, 650)
-  const time = { value: 0 },
-    light = await atmosphere(scene)
-  const world = makeWorld()
-  const m = await materials(renderer, time)
+  const time = { value: 0 }
+  const manager = new T.LoadingManager()
+  manager.onProgress = (_, n, total) => progress('Loading materials… ' + n + ' / ' + total)
+  const loader = new T.TextureLoader(manager)
+  let light, m, world
+  try {
+    const loading = Promise.all([atmosphere(scene, loader), materials(renderer, time, loader)])
+    world = makeWorld()
+    ;[light, m] = await loading
+  } catch (error) {
+    // A retry reuses this canvas, so release the failed renderer's listeners.
+    renderer.dispose()
+    throw error
+  } finally {
+    // Late image completions from a failed attempt must not replace the next status.
+    manager.onProgress = undefined
+  }
   progress('Building the enclosure…')
   await new Promise((r) => setTimeout(r, 20))
   const batches = batchFactory(scene)

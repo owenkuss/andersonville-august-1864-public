@@ -2,8 +2,8 @@ import { anchorSun, sunlight } from './shadows.js'
 import * as T from 'three'
 import summerSky from './assets/sky.png'
 
-export async function atmosphere(scene) {
-  const clouds = await new T.TextureLoader().loadAsync(summerSky)
+export async function atmosphere(scene, loader) {
+  const clouds = await loader.loadAsync(summerSky)
   clouds.wrapS = T.RepeatWrapping
   const sample = `
       uniform sampler2D clouds;

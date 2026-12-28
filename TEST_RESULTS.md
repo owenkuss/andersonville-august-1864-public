@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.139.0
+# Test results · Windows preview 0.140.0
+
+171 Node tests passed. SQLite integrity and the production build passed. Chrome held two images while the other seven finished, then aborted the sky. The late forest response left the status clear and a retry honored Low selected during loading. The desktop production walkthrough also passed.
+
+## Earlier baseline · Windows preview 0.139.0
 
 171 Node tests passed. SQLite integrity and the production build passed. Both shader programs compile in Chrome. Checked the shared mask and pinned edges for eight near and distant shelter forms, floor shading, preset changes and all 22 assigned inspection views.
 

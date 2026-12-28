@@ -20,21 +20,21 @@ import faceURL from './assets/faces.jpg'
 import forestURL from './assets/forest.webp'
 import { X, Z, LINE, WALL, GATES, branch, height, clamp } from './world.js'
 
-export async function materials(renderer, time) {
+export async function materials(renderer, time, loader) {
   const files = import.meta.glob('./assets/*_1k.jpg', { eager: true, query: '?url', import: 'default' })
-  const loader = new T.TextureLoader()
-  const [faceMap, woodland] = await Promise.all([faceURL, forestURL].map((url) => loader.loadAsync(url)))
-  faceMap.colorSpace = T.SRGBColorSpace
   const maps = {}
-  await Promise.all(
-    Object.entries(files).map(async ([key, url]) => {
+  const [faceMap, woodland] = await Promise.all([
+    loader.loadAsync(faceURL),
+    loader.loadAsync(forestURL),
+    ...Object.entries(files).map(async ([key, url]) => {
       const tex = await loader.loadAsync(url)
       tex.wrapS = tex.wrapT = T.RepeatWrapping
       tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
       if (key.includes('_diff_')) tex.colorSpace = T.SRGBColorSpace
       maps[key.split('/').pop().replace('_1k.jpg', '')] = tex
     }),
-  )
+  ])
+  faceMap.colorSpace = T.SRGBColorSpace
   function create(id, scale, repeats, extra = {}) {
     const map = maps[id + '_diff'],
       normalMap = maps[id + '_nor_gl']

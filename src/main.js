@@ -310,11 +310,9 @@ $('enter').onclick = async (event) => {
       }
       status.textContent = 'Loading materials…'
       const { createRenderer } = await import('./renderer.js')
-      sim = await createRenderer(
-        canvas,
-        $('quality').selectedIndex,
-        (text) => (status.textContent = text),
-      )
+      const quality = $('quality').selectedIndex
+      sim = await createRenderer(canvas, quality, (text) => (status.textContent = text))
+      if ($('quality').selectedIndex !== quality) sim.setQuality($('quality').selectedIndex)
     }
     status.textContent = 'Preparing the first view…'
     await new Promise((resolve) => requestAnimationFrame(resolve))
@@ -339,7 +337,7 @@ $('enter').onclick = async (event) => {
     console.warn(e)
     status.textContent = ''
     $('reason').textContent =
-      'The scene could not load. Check your connection and reload the page to try again.'
+      'The scene could not load. Check your connection and try entering again. If this keeps happening, reload the page.'
     show('unavailable')
   } finally {
     enter.disabled = false

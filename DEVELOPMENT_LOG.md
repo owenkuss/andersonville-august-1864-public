@@ -580,3 +580,7 @@ Project the cut stumps and secondary palisade onto the exterior terrain using th
 ## Preview 0.139.0
 
 Move slack blanket panels with the same breeze as plants and tree branches. Keep beams, posts and lower edges fixed at both detail levels. Project the moving fabric, frayed edges and tears into the directional shadow map.
+
+## Preview 0.140.0
+
+Start all nine scene texture downloads together, overlap them with population generation and report progress at the entrance. Dispose of the renderer after a failed load, ignore stale completions and apply any quality change made during loading.
