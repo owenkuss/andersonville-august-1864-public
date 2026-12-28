@@ -588,3 +588,7 @@ Start all nine scene texture downloads together, overlap them with population ge
 ## Preview 0.141.0
 
 Add optional offline comparison of supplied CSV and TSV names with reviewed biographies. Use only complete documented readings, flag date agreements and conflicts by field name, and leave every assignment unchanged. Index the full name from the title page of the Goss memoir.
+
+## Preview 0.142.0
+
+Browse the reviewed prisoner profiles by service unit. Keep unmatched readings and unknown units separate. Let visitors follow a comparison link from a biography and preserve the selected unit and surname in a bookmark.

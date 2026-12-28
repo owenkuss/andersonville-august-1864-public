@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.141.0
+# Test results · Windows preview 0.142.0
+
+173 Node tests passed. SQLite integrity and the production build passed. Checked unit and surname bookmarks, unknown units, comparison links and Back navigation in Chrome at phone width.
+
+## Earlier baseline · Windows preview 0.141.0
 
 172 Node tests passed. SQLite integrity and the production build passed. Exercised exact full-name comparison on 42,000 synthetic rows made by repeating the 77 profiles. Every row returned its source profile. Tested invalid and conflicting dates, repeated IDs, partial names, variants and omission of supplied names and dates from the report. No park extract was supplied.
 

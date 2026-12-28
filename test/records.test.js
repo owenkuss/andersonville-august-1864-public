@@ -4,6 +4,20 @@ import assert from 'node:assert/strict'
 import { profileGroup, reasons, people, present, age, sources } from '../src/identity.js'
 import '../scripts/data.js'
 
+test('unit filters preserve uncertain assignments and distinct regiments', () => {
+  assert.equal(profileGroup('units'), people)
+  for (const p of people) assert.ok(profileGroup('units', p.regiment ?? 'unknown').includes(p))
+  assert.deepEqual(
+    profileGroup('units', '17th Indiana Infantry').map((p) => p.id),
+    ['bolton-j'],
+  )
+  assert.deepEqual(
+    profileGroup('units', '17th Indiana Cavalry').map((p) => p.id),
+    ['botton-j'],
+  )
+  assert.deepEqual(profileGroup('units', '17th Indiana'), [])
+  assert.ok(profileGroup('units', 'unknown').every((p) => !p.regiment))
+})
 test('Shatzel has direct date evidence and the transfer precedes parole', () => {
   const p = people.find((p) => p.id === 'shatzel-ah')
   assert.ok(present.includes(p))

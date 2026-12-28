@@ -1,4 +1,4 @@
-import { reasons, profileGroup, people, age, sources } from './identity.js'
+import { reasons, profileGroup, people, age, sources, serviceUnits } from './identity.js'
 import { ransomURL as sourcePage, nearbyRows } from './registers.js'
 import { augustRows, sectionRows, normalize, checkedList, searchReadings } from './registers.js'
 import { namesFor, profileMatcher } from './profile-names.js'
@@ -10,9 +10,14 @@ import { trialIndex, searchTrial } from './trial.js'
 const trialRows = trialIndex(trialText)
 const $ = (id) => document.getElementById(id)
 const scope = $('scope'),
+  unit = $('unit'),
   day = $('day'),
   section = $('section'),
   counts = new Map()
+for (const key of [...serviceUnits.keys()].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+  const label = key === 'unknown' ? 'Unit unknown' : key
+  unit.add(new Option(label + ' · ' + serviceUnits.get(key).length, key))
+}
 for (let i = 1; i <= 31; i++) day.add(new Option('August ' + i, String(i), i === 17, i === 17))
 const field = $('query'),
   form = field.form
@@ -65,6 +70,11 @@ function profile(p, match) {
     const group = el('a', 'Compare all five men in the May 23 ration group', d)
     group.href = '#scope=rations'
     group.className = 'rationGroup'
+  }
+  if (p.regiment && serviceUnits.get(p.regiment).length > 1 && scope.value !== 'units') {
+    const group = el('a', 'Compare biographies · ' + p.regiment, d)
+    group.href = '#' + new URLSearchParams({ scope: 'units', unit: p.regiment })
+    group.className = 'unitGroup'
   }
   const direct = el('a', 'Link to this biography', d)
   direct.href = '#profile=' + encodeURIComponent(p.id)
@@ -248,8 +258,17 @@ function displayRegister(value) {
 }
 function queryHints() {
   const trial = scope.value === 'trial'
-  $('queryLabel').textContent = trial ? 'Name, unit or printed page' : 'Name or grave number'
-  field.placeholder = trial ? 'Surname, 12th USCT or 233' : 'Surname or #3664'
+  const units = scope.value === 'units'
+  $('queryLabel').textContent = trial
+    ? 'Name, unit or printed page'
+    : units
+      ? 'Name (optional)'
+      : 'Name or grave number'
+  field.placeholder = trial
+    ? 'Surname, 12th USCT or 233'
+    : units
+      ? 'Leave blank to browse'
+      : 'Surname or #3664'
   const examples = { Gibson: 'Kellogg', Baty: '12th USCT', '#3664': '233' }
   for (const button of form.querySelectorAll('[data-term]'))
     button.textContent = trial ? examples[button.dataset.term] : button.dataset.term
@@ -262,6 +281,7 @@ function search(value, refocus = false, preserveProfiles = false) {
   const all = scope.value === 'all'
   $('sectionPicker').hidden = scope.value !== 'sections'
   $('dayPicker').hidden = scope.value !== 'august'
+  $('unitPicker').hidden = scope.value !== 'units'
   for (const id of preserveProfiles ? ['ransom', 'atwater'] : ['profiles', 'trial', 'ransom', 'atwater'])
     $(id).replaceChildren()
   const name = value.trim()
@@ -285,7 +305,7 @@ function search(value, refocus = false, preserveProfiles = false) {
     $('status').textContent = 'Choose All records to compare grave numbers.'
     return
   }
-  const pool = profileGroup(scope.value)
+  const pool = profileGroup(scope.value, unit.value)
   const matches = profileMatcher(name)
   const reviewed = name.startsWith('#') ? [] : pool.filter(matches)
   const { register, atwater } = name && all ? searchReadings(a, b, name) : { register: [], atwater: [] }
@@ -362,6 +382,7 @@ function visit(value, refocus = false) {
   if (scope.value !== 'all') params.set('scope', scope.value)
   if (scope.value === 'sections' && section.value) params.set('section', section.value)
   if (scope.value === 'august') params.set('day', day.value)
+  if (scope.value === 'units' && unit.value) params.set('unit', unit.value)
   if (value.trim()) params.set('q', value.trim())
   const hash = params.size ? '#' + params.toString() : ''
   if (hash !== location.hash) history.pushState(null, '', location.pathname + location.search + hash)
@@ -400,6 +421,7 @@ function restore() {
   if (id !== null) {
     $('sectionPicker').hidden = true
     $('dayPicker').hidden = true
+    $('unitPicker').hidden = true
     const p = people.find((p) => p.id === id)
     scope.value = 'all'
     queryHints()
@@ -426,12 +448,20 @@ function restore() {
       ? filter
       : 'all'
   day.value = filter === 'august' ? (params.get('day') ?? '17') : '17'
+  const requestedUnit = params.get('unit') || ''
+  unit.value = filter === 'units' ? requestedUnit : ''
   const key = params.get('section')
   section.value = counts.has(key) ? key : ''
   search((params.get('q') || '').slice(0, field.maxLength))
   // Following the comparison link from an expanded biography can leave
   // the beginning of the much shorter list above the viewport.
-  if (filter === 'rations' && !params.has('q')) {
+  if (filter === 'units' && requestedUnit && !serviceUnits.has(requestedUnit)) {
+    $('profiles').replaceChildren()
+    $('status').textContent = 'This unit is unavailable. Choose a unit from the list.'
+    unit.selectedIndex = -1
+    return
+  }
+  if ((filter === 'rations' || filter === 'units') && !params.has('q')) {
     const status = $('status')
     status.tabIndex = -1
     status.focus({ preventScroll: true })
@@ -444,6 +474,7 @@ form.onsubmit = (e) => {
   visit(field.value)
 }
 day.onchange =
+  unit.onchange =
   section.onchange =
   scope.onchange =
     () => {

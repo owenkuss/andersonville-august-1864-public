@@ -10,6 +10,8 @@ Start with a name and unit, or ask the park about an existing extract. For the r
 
 ## Search in a browser
 
+Select **Biographies by unit**, choose **1st Vermont Cavalry** and leave the name blank to compare the two reviewed biographies. Choose **Unit unknown** to see missing unit information. Each group reflects the unit wording in this collection and does not represent a complete roster. Open a biography from another search and use **Compare biographies** to see other profiles with the same unit label.
+
 Try **Smith** in **All records**. When several sources match, Tab to **Jump to**, then press Enter on **Ransom** or **Atwater** to move to that heading. Use **Show 25 more** to continue from the first new row. Select a grave number to compare readings. Back restores the expanded list and returns focus to that grave. A shared search link opens the first group of results.
 
 Open **Prisoner records** on the title screen. Use **Search in** to restrict a search to the people in the walk or the NPS escape table. Clear the name to browse that group. Choose **All records** for both burial lists and all profiles. Type a name in either order or enter a grave number prefixed with #. Reset returns to all records. The example buttons search all records except in the Wirz trial index, where they use the trial filter. Select a biography to inspect its evidence, or select a grave to compare all readings for that number. Atwater scan links open the Library of Congress in a new tab. The search runs locally and needs no account. Source links require an internet connection.
