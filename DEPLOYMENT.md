@@ -33,6 +33,8 @@ The script checks both repositories, the public chain from its first snapshot, a
 
 ## Public preview and licensed release
 
+The first verified deployment was [public preview v0.129.0](https://github.com/owenkuss/andersonville-august-1864-public/commit/8d2775085fb1e821765addb0c57a9225b017b142). The [build and publish jobs](https://github.com/owenkuss/andersonville-august-1864-public/actions/runs/52183058605) succeeded. Both live pages returned HTTP 200 and the Chrome walkthrough passed on December 28, 2026 UTC. To run the same checks for a later release, wait for the publish job to finish and run `node scripts/browser.js chrome Balanced --public` in the matching checkout. The checks open a new browser session and save captures under `.cache/pages-chrome-*.jpg`.
+
 The public preview uses the GitHub Actions source in Settings → Pages. A push to the public main branch updates the preview. Pull requests and private pushes cannot deploy it. Check the publish job and verify the walk at the project URL after each update. The separate manual release option requires an approved software license.
 
 Review the asset manifest and generated art, rights to contributions, historic provenance and limitations. If adopting the proposed MIT terms for original code, confirm the copyright line and run the rename below. If choosing another license, put the approved terms in LICENSE instead. Update README.md and the manifest to reflect the decision.

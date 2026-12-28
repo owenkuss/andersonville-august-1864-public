@@ -540,3 +540,7 @@ Refresh the public preview with captures from the v0.127.0 walk, the two wells, 
 ## Preview 0.129.0
 
 Publish the tested browser preview from the separate public main branch. Check both entry points and all three bundled third-party notices before upload. Keep the private repository and pull requests verification-only. Add direct links for the walk and prisoner records.
+
+## Preview 0.130.0
+
+Keep the entrance, content advisory and links visible together on short browser panels. Add coverage for three compact viewports and a repeatable production walkthrough against the deployed Pages site.

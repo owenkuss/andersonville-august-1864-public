@@ -4,7 +4,11 @@ import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 mkdirSync('.cache', { recursive: true })
-const server = await preview({ preview: { host: '127.0.0.1', port: 4213 } })
+const live = process.argv.includes('--public')
+const server = live ? null : await preview({ preview: { host: '127.0.0.1', port: 4213 } })
+const site = live
+  ? 'https://owenkuss.github.io/andersonville-august-1864-public/'
+  : server.resolvedUrls.local[0]
 const channel = process.argv[2] || 'chrome'
 const browser = await chromium.launch({ channel, headless: true })
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -18,7 +22,11 @@ page.on('console', (m) => {
   if (['warning', 'error'].includes(m.type())) console.log(m.type(), m.text().slice(0, 1800))
   if (m.type() === 'error') failures.push(m.text())
 })
-const snap = (name) => page.screenshot({ path: '.cache/' + channel + '-' + name + '.jpg', quality: 91 })
+const snap = (name) =>
+  page.screenshot({
+    path: (live ? '.cache/pages-' : '.cache/') + channel + '-' + name + '.jpg',
+    quality: 91,
+  })
 const press = (key) => page.keyboard.press(key)
 try {
   await page.addInitScript(() => {
@@ -32,7 +40,8 @@ try {
       }
     }
   })
-  await page.goto(server.resolvedUrls.local[0])
+  const response = await page.goto(site)
+  assert.ok(response.ok(), site + ' returned ' + response.status())
   await page.evaluate(() => document.fonts.ready)
   await snap('cover')
   await page.locator('.date').press('Enter')
@@ -70,7 +79,10 @@ try {
   await snap('settings')
   await press('ArrowLeft')
   await page.check('#metrics')
-  await page.selectOption('#quality', process.argv[3] || 'Balanced')
+  await page.selectOption(
+    '#quality',
+    process.argv[3] && process.argv[3] !== '--public' ? process.argv[3] : 'Balanced',
+  )
   await page.click('#done')
   await page.click('#enter')
   await page.waitForSelector('#walk')
@@ -255,8 +267,29 @@ try {
   await press('p')
   await page.click('#leave')
   await page.waitForSelector('#cover')
-  await page.setViewportSize({ width: 390, height: 844 })
-  await snap('phone')
+  for (const [width, height, name] of [
+    [624, 607, 'panel'],
+    [320, 568, 'small'],
+    [390, 844, 'phone'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await snap(name)
+    const bounds = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll('#cover h1,.intro .actions button,footer a,footer button,.advisory'),
+        (el) => {
+          const { left, right, top, bottom } = el.getBoundingClientRect()
+          return [left, right, top, bottom, el.textContent.trim().slice(0, 10)]
+        },
+      ),
+    )
+    for (const [left, right, top, bottom, what] of bounds) {
+      assert.ok(
+        left >= 0 && right <= width && top >= 0 && bottom <= height,
+        JSON.stringify({ width, height, left, right, top, bottom, what }),
+      )
+    }
+  }
   await page.click('.recordsLink')
   await page.waitForSelector('#profiles summary')
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('10,707'))
@@ -507,5 +540,5 @@ try {
   throw error
 } finally {
   await browser.close()
-  server.httpServer.close()
+  server?.httpServer.close()
 }
