@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.143.0
+# Test results · Windows preview 0.144.0
+
+173 Node tests passed. SQLite integrity and the production build passed. Chrome with WebGL disabled and Chrome with JavaScript disabled both opened the gallery. Checked all eight images at 320 px, enlargement and return at 940 px, and navigation to the records page.
+
+## Earlier baseline · Windows preview 0.143.0
 
 173 Node tests passed. SQLite integrity and the production build passed. Verified all 22 named inspection views, checked the felt hat, cap and clearing captures against the previous build and ran the lighting and geometry checks.
 

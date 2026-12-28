@@ -596,3 +596,7 @@ Browse the reviewed prisoner profiles by service unit. Keep unmatched readings a
 ## Preview 0.143.0
 
 Vary the cut at the back and sides of the head. Bring shorter hair in towards the neck. Tuck projecting locks under headwear while the hair and skull share the same fit at the temples.
+
+## Preview 0.144.0
+
+Refresh the gallery from the 0.143.0 renderer, including the grass beyond the deadline, wet ground and carried pail. Add clothing and mending close-ups. Each view has a bookmark and the smaller frames can expand across the desktop grid without JavaScript.

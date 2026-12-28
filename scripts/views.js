@@ -33,7 +33,7 @@ try {
   await plain.waitForURL('**/views.html')
   for (const tab of [page, plain]) {
     const imgs = tab.locator('figure img')
-    assert.equal(await imgs.count(), 6)
+    assert.equal(await imgs.count(), 8)
     for (const img of await imgs.all()) {
       await img.scrollIntoViewIfNeeded()
       await img.evaluate((n) => n.decode())
@@ -41,7 +41,18 @@ try {
     }
     assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
-  await page.setViewportSize({ width: 940, height: 720 })
+  for (const tab of [page, plain]) {
+    await tab.setViewportSize({ width: 940, height: 720 })
+    const image = tab.locator('#mending img')
+    const width = async () => (await image.boundingBox()).width
+    const small = await width()
+    await image.click()
+    await tab.waitForURL('**/views.html#mending')
+    assert.ok((await width()) > small * 1.9)
+    await tab.click('#mending .return')
+    await tab.waitForURL('**/views.html#grid-mending')
+    assert.equal(await width(), small)
+  }
   await page.evaluate(() => scrollTo(0, 0))
   await page.screenshot({ path: '.cache/views-gallery.jpg', quality: 90, fullPage: true })
   await page.click('nav a[href="./records.html"]')
