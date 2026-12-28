@@ -19,7 +19,25 @@ import {
   height,
 } from '../src/world.js'
 import { present, people, age } from '../src/identity.js'
+import { entryView } from '../src/entry-view.js'
 const world = makeWorld()
+test('only assigned profiles open a clear approach inside inspection distance', () => {
+  for (const p of people) {
+    const start = entryView(world, p.id)
+    assert.equal(!!start, present.includes(p), p.id)
+    if (!start) continue
+    const {
+      view: { x, z, yaw, pitch },
+      time,
+    } = start
+    const target = world.people.find((q) => q.profile?.id === p.id)
+    assert.ok(!world.blocked(x, z) && !world.occupied(x, z))
+    assert.ok([x, z, yaw, pitch, time].every(Number.isFinite))
+    assert.ok(Math.abs(pitch) <= 1.38 && Math.hypot(x - target.x, z - target.z) < 4.4)
+  }
+  for (const id of [null, undefined, '', 'constructor', 'unlisted'])
+    assert.equal(entryView(world, id), null)
+})
 
 test('large steps cannot cross shelter, wells and downstream obstacles', () => {
   assert.ok(world.wells.length)

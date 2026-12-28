@@ -620,3 +620,7 @@ Open the walk from a reviewed biography and begin on the lane facing the represe
 ## Preview 0.149.0
 
 Adjust the lower shirt contour and replace sharp repeated points with softer folds. Add stitching, side seams and slight movement to loose hems in the same coordinates as the garment. Correct the gallery capture version in the asset manifest.
+
+## Preview 0.150.0
+
+Offer the regular north slope entrance from a linked biography. Time the control hints from entry even when the crowd animation starts a few seconds into its cycle. Check every biography against the available camera positions and test the alternate entrance on a phone viewport.

@@ -22,6 +22,11 @@ if (person) {
     '. ' +
     (person.basis === 'entry' ? 'Dated entry. ' : 'Presence inferred. ') +
     'The position and appearance are reconstructed.'
+  const usual = document.createElement('a')
+  usual.textContent = 'Use the north slope entrance'
+  usual.href = './'
+  usual.id = 'standardEntry'
+  document.querySelector('.lead').append(' ', usual)
   document.querySelector('.recordsLink').href = './records.html#profile=' + encodeURIComponent(person.id)
 }
 const pos = { ...START },
@@ -33,6 +38,7 @@ let sim,
   running = false,
   drag = false,
   focused,
+  beganAt = 0,
   elapsed = 0
 let last = 0,
   frames = 0,
@@ -286,7 +292,7 @@ function resume() {
   frames = 0
   volume()
   if (touch) {
-    hint(elapsed < 1 ? 'Move with the circle · Swipe to look around' : '')
+    hint(elapsed - beganAt < 1 ? 'Move with the circle · Swipe to look around' : '')
   } else {
     try {
       const request = canvas.requestPointerLock?.()
@@ -337,7 +343,7 @@ $('enter').onclick = async (event) => {
     if (generation !== lossCount || recovery.open) return
     $('stats').textContent = ''
     Object.assign(pos, start)
-    elapsed = lookAt = time
+    elapsed = lookAt = beganAt = time
     walking.reset()
     status.textContent = ''
     if (!panel.open) resume()
@@ -382,7 +388,7 @@ document.onpointerlockchange = () => {
       return
     }
     lockSeen = true
-    if (elapsed < 1) hint('WASD to walk · Mouse to look · E to inspect · Esc to pause')
+    if (elapsed - beganAt < 1) hint('WASD to walk · Mouse to look · E to inspect · Esc to pause')
     else hint('')
   } else if (lockSeen && running) show('paused')
 }

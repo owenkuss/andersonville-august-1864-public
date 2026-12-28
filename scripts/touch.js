@@ -66,6 +66,22 @@ try {
   await page.waitForTimeout(430)
   await capture('landscape')
   assert.deepEqual(await plan(), after)
+  const site = new URL('./', page.url()).href
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(site + '?near=goss-wl')
+  await page.waitForSelector('#standardEntry')
+  assert.match(await page.innerText('.lead'), /Goss.*Presence inferred/)
+  await capture('entry')
+  await tap('#standardEntry')
+  await page.waitForURL(site)
+  assert.equal(await page.locator('#standardEntry').count(), 0)
+  await page.goto(site + '?near=goss-wl')
+  await tap('#enter')
+  await page.waitForSelector('#identity button')
+  assert.match(await page.innerText('#identity'), /Goss/)
+  await tap('#identity button')
+  await page.waitForSelector('#record')
+  assert.match(await page.innerText('#heading'), /Goss/)
   assert.deepEqual(errors, [])
   console.log(
     'Touch inspection, walking, simultaneous look, cancellation and pause passed',

@@ -155,6 +155,11 @@ h1 {
   color: #f2ede4;
   text-wrap: pretty;
 }
+#standardEntry {
+  color: var(--gold);
+  display: inline-block;
+  text-underline-offset: 0.18em;
+}
 .actions,
 .tools,
 footer,

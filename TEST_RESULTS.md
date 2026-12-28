@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.149.0
+# Test results · Windows preview 0.150.0
+
+175 Node tests passed. SQLite integrity and the production build passed. Verified 77 eligibility and location checks and used Chrome touch emulation to start near Goss, switch to the standard entrance, inspect the correct person, walk and rotate the viewport. No physical phone was tested.
+
+## Earlier baseline · Windows preview 0.149.0
 
 174 Node tests passed. SQLite integrity and the production build passed. Reviewed the shirt-back capture, checked front and rear clothing samples, lighting and canopy movement, and verified all 22 linked views at the three manual graphics settings.
 
