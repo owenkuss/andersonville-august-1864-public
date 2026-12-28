@@ -1,6 +1,6 @@
 # Andersonville · August 17, 1864
 
-**[Open the walk](https://owenkuss.github.io/andersonville-august-1864-public/)** · [Search prisoner records](https://owenkuss.github.io/andersonville-august-1864-public/records.html)
+**[Open the walk](https://owenkuss.github.io/andersonville-august-1864-public/)** · [See six views without WebGL](https://owenkuss.github.io/andersonville-august-1864-public/views.html) · [Search prisoner records](https://owenkuss.github.io/andersonville-august-1864-public/records.html)
 
 Use a browser with WebGL 2. Choose **Enter the stockade**, move with **W A S D** and look around with the mouse or arrow keys. Press **P** to pause.
 
@@ -22,7 +22,7 @@ Compare the [covered well](docs/stockade-well-covered.jpg), [open shaft](docs/st
 
 ## Start on Windows
 
-Current preview 0.131.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.132.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 

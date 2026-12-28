@@ -323,6 +323,10 @@ dialog p {
     margin-top: 14px;
   }
 }
+#unavailable a {
+  display: block;
+  padding: 10px 0;
+}
 #record a {
   display: block;
   font-size: 15px;

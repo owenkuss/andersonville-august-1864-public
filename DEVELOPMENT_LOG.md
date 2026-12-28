@@ -548,3 +548,7 @@ Keep the entrance, content advisory and links visible together on short browser 
 ## Preview 0.131.0
 
 Add touchscreen walking with a variable-speed pad, independent swipe look, tap inspection and a pause button. Use the same motion and collision solver as the keyboard. Clear pointer ownership on cancellation or interruption.
+
+## Preview 0.132.0
+
+Provide six captioned views of the reconstruction on a separate static page. Offer it and the records index if WebGL 2 is unavailable or the scene cannot start. Keep the screenshots out of the interactive startup path.

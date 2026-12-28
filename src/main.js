@@ -206,7 +206,7 @@ for (const a of document.querySelectorAll('#evidence [data-source]'))
 function show(id, title) {
   stop()
   view = id
-  for (const key of ['settings', 'help', 'paused', 'record', 'plan', 'evidence'])
+  for (const key of ['settings', 'help', 'paused', 'record', 'plan', 'evidence', 'unavailable'])
     $(key).hidden = key !== id
   if (id === 'plan') {
     plan($('plan').querySelector('svg'), pos, sim.world.wells)
@@ -226,6 +226,7 @@ function show(id, title) {
       paused: 'Walk paused',
       plan: 'Stockade plan',
       evidence: 'Why August 17?',
+      unavailable: 'The walk could not start',
     }[id]
   $('done').textContent = id === 'paused' || id === 'record' ? 'Resume walk' : active ? 'Back' : 'Done'
   if (!panel.open) panel.showModal()
@@ -300,8 +301,13 @@ $('enter').onclick = async (event) => {
       audio.start()?.catch(() => {})
     } catch {}
     if (!sim) {
-      if (!canvas.getContext('webgl2', { powerPreference: 'high-performance', antialias: true }))
-        throw Error('WebGL 2 unavailable. Enable graphics acceleration and reopen in Chrome or Edge.')
+      if (!canvas.getContext('webgl2', { powerPreference: 'high-performance', antialias: true })) {
+        status.textContent = ''
+        $('reason').textContent =
+          'The walk requires WebGL 2. Try enabling graphics acceleration and restarting your browser.'
+        show('unavailable')
+        return
+      }
       status.textContent = 'Loading materials…'
       const { createRenderer } = await import('./renderer.js')
       sim = await createRenderer(
@@ -329,10 +335,12 @@ $('enter').onclick = async (event) => {
       show('paused')
     }
   } catch (e) {
-    console.error(e)
-    status.textContent = e.message.startsWith('WebGL')
-      ? e.message
-      : 'Could not load the walk. Reload the page to retry.'
+    if (recovery.open || generation !== lossCount) return
+    console.warn(e)
+    status.textContent = ''
+    $('reason').textContent =
+      'The scene could not load. Check your connection and reload the page to try again.'
+    show('unavailable')
   } finally {
     enter.disabled = false
   }

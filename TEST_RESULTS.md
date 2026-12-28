@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.131.0
+# Test results · Windows preview 0.132.0
+
+165 Node tests passed. SQLite integrity and the production build passed. Checked the production site with WebGL disabled, retried the entrance, followed the records link and decoded all six captures with JavaScript both disabled and enabled. Reviewed the layout at 320 and 940 pixels.
+
+## Earlier baseline · Windows preview 0.131.0
 
 164 Node tests passed. SQLite integrity and the production build passed. Chrome touch emulation verified simultaneous movement and looking, cancellation, tap versus drag on Inspect, pause and orientation changes. The desktop walkthrough passed. No physical phone was tested.
 

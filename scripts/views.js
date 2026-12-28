@@ -1,0 +1,54 @@
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+mkdirSync('.cache', { recursive: true })
+const live = process.argv.includes('--public')
+const server = live ? null : await preview({ preview: { host: '127.0.0.1', port: 4219 } })
+const site = live
+  ? 'https://owenkuss.github.io/andersonville-august-1864-public/'
+  : server.resolvedUrls.local[0]
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--disable-webgl'] })
+try {
+  const viewport = { width: 320, height: 568 }
+  const page = await browser.newPage({ viewport })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const requests = []
+  page.on('request', (req) => requests.push(req.url()))
+  await page.goto(site)
+  await page.click('#enter')
+  await page.waitForSelector('#unavailable')
+  assert.match(await page.innerText('#reason'), /WebGL 2/)
+  await page.screenshot({ path: '.cache/views-error.jpg', quality: 90 })
+  await page.keyboard.press('Escape')
+  assert.ok(await page.isEnabled('#enter'))
+  await page.click('#enter')
+  await page.click('#unavailable a[href="./views.html"]')
+  await page.waitForURL('**/views.html')
+  assert.ok(!requests.some((url) => url.includes('/renderer-')))
+  const plain = await browser.newPage({ javaScriptEnabled: false, viewport })
+  await plain.goto(site)
+  await plain.click('noscript a')
+  await plain.waitForURL('**/views.html')
+  for (const tab of [page, plain]) {
+    const imgs = tab.locator('figure img')
+    assert.equal(await imgs.count(), 6)
+    for (const img of await imgs.all()) {
+      await img.scrollIntoViewIfNeeded()
+      await img.evaluate((n) => n.decode())
+      assert.equal(await img.evaluate((n) => n.naturalWidth), 1280)
+    }
+    assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await page.setViewportSize({ width: 940, height: 720 })
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.screenshot({ path: '.cache/views-gallery.jpg', quality: 90, fullPage: true })
+  await page.click('nav a[href="./records.html"]')
+  await page.waitForURL('**/records.html')
+  assert.deepEqual(errors, [])
+  console.log('Passed WebGL unavailable, retry, no JavaScript, images and records link', site)
+} finally {
+  await browser.close()
+  server?.httpServer.close()
+}

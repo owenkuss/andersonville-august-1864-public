@@ -4,7 +4,7 @@ All runtime files are local. The viewer contacts external sites only when a visi
 
 | Path or producer | Source and terms | Use |
 |---|---|---|
-| docs/stockade-*.jpg and docs/trial-index.jpg | Screenshots from the renderer and records interface using the assets below, produced by scripts/route.js and scripts/browser.js | Documentation only. |
+| docs/stockade-*.jpg and docs/trial-index.jpg | Screenshots from the renderer and records interface using the assets below, produced by scripts/route.js and scripts/browser.js | Documentation and six still views on the separate views page. |
 | src/assets/stockade.jpg | Original generated artwork for this project, OpenAI image generation. JPEG quality 94. | Entrance interpretation only. Neither an archival photograph nor a screenshot of the real-time scene. |
 | src/assets/faces.jpg | Original generated atlas of eight fictional adult faces. JPEG quality 93. | Facial color on 3D meshes. Reused across the crowd. No historical likeness. Review the applicable output terms before release. |
 | src/assets/forest.webp | Original transparent woodland panorama generated for the project with OpenAI image generation. Encoded as WebP. | Two staggered layers wrap around the exterior. The nearer pines and broadleaf shapes use original code and one procedural foliage texture in `src/woodland.js`. Species and tree positions are illustrative. |

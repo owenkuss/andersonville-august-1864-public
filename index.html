@@ -103,7 +103,7 @@
           </button>
         </div>
       </footer>
-      <noscript>This walk requires JavaScript and WebGL 2.</noscript>
+      <noscript>The walk requires JavaScript. <a href="./views.html">See six views of the stockade</a>.</noscript>
     </section>
     <dialog id="recovery" aria-labelledby="graphicsTitle" aria-describedby="recoveryText">
       <h2 id="graphicsTitle" tabindex="-1" autofocus>Graphics interrupted</h2>
@@ -116,6 +116,12 @@
       </button>
       <div class="kicker">Andersonville &nbsp; / &nbsp; August 1864</div>
       <h2 id="heading" tabindex="-1"></h2>
+      <div id="unavailable" hidden>
+        <p id="reason"></p>
+        <p>You can still explore these pages without 3D graphics.</p>
+        <a href="./views.html">See six views of the stockade →</a>
+        <a href="./records.html">Search prisoner records →</a>
+      </div>
       <div id="settings" hidden>
         <label
           >Graphics<select id="quality">
@@ -150,6 +156,7 @@
           <dd>M / F</dd>
         </dl>
         <p>If the pointer stays visible, drag to look around. The rail marks the limit of the walk.</p>
+        <p><a href="./views.html" target="_blank" rel="noopener">View six stills from the walk ↗</a></p>
         <p>
           Most people are unidentified. The opening illustration, all appearances, positions and actions
           are reconstructions. The record panel distinguishes diary evidence from inferred presence.
