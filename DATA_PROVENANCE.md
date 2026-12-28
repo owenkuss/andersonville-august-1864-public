@@ -43,7 +43,7 @@ The [register page index](data/register-pages.json) stores the first transcripti
 | Charles T. Williams | March 12 arrival. Inside until August 30. No prison departure inferred from the end of his hospital stay. | [Trial PDF p. 246](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=246). |
 | Patrick Shea | Excluded. Death in March. | [NPS film commentary](https://www.nps.gov/articles/000/using-the-film-andersonville-in-the-classroom.htm). |
 
-Three dated accounts and eighteen interval inferences support the twenty-one assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
+Three dated accounts and nineteen interval inferences support the twenty-two assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
 
 ## May 23 ration group
 
@@ -65,7 +65,7 @@ The introduction gives September 12 on p. 83 and September 17 on p. 84. [Shatzel
 
 ## People behind the photographic evidence
 
-- The [Library of Congress catalog for Riddle’s main-gate photograph](https://www.loc.gov/item/2017650850/) names Sergeant Warren L. Goss of Company H, 2nd Massachusetts Heavy Artillery, as a prisoner who assisted Riddle. The photographer’s movements cannot date the prisoner’s stay or locate him in the enclosure. Keep the name as cataloged and the dates blank.
+- The [Library of Congress catalog for Riddle’s main-gate photograph](https://www.loc.gov/item/2017650850/) names Sergeant Warren L. Goss of Company H, 2nd Massachusetts Heavy Artillery, as a prisoner who assisted Riddle. The photographer’s movements cannot date the prisoner’s stay or locate him in the enclosure. Independent evidence comes from Warren Lee Goss’s *The Soldier’s Story* (1873). He describes [Company H and the April 20 surrender at Plymouth](https://archive.org/details/soldiersstoryofh00ingoss/page/54/mode/1up), [May 1 arrival](https://archive.org/details/soldiersstoryofh00ingoss/page/71/mode/1up) and [return after a brief escape](https://archive.org/details/soldiersstoryofh00ingoss/page/135/mode/1up). He places himself at the [flood and its aftermath](https://archive.org/details/soldiersstoryofh00ingoss/page/175/mode/1up), mentions late August construction and describes [a September tunnel before his transfer to Charleston](https://archive.org/details/soldiersstoryofh00ingoss/page/180/mode/1up). This sequence supports an interval inference. Neither his movements on the 17th nor an exact departure date are known. His seat about 58 metres along the western lane is illustrative.
 - [NPS Document D](https://www.nps.gov/common/uploads/teachers/lessonplans/DBQ%20-%20Conditions%20at%20Andersonville.pdf#page=3) identifies Charles Hopkins and his regiment. The [published memoir and editorial notes](https://www.americanheritage.com/hell-and-survivor?issue=54580) supply his full name, Wilderness capture, May 22 arrival and an undated escape and recapture. The [Medal of Honor Society](https://www.cmohs.org/recipients/charles-f-hopkins) supplies the birth date and company. Its rank is tied to 1862. The date of his later capture and his location on August 17 remain open.
 
 ## Checking witness details
@@ -125,7 +125,7 @@ Input SHA-256 at import was `1F6F562972ABE3102C98BB0869C2C12BF88C70D3B4604A01203
 
 ## Adding evidence
 
-See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 77 reviewed profile records, 41 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
+See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 77 reviewed profile records, 40 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
 
 [Park guidance](https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm) identifies the museum-only database, the Atwater list, incomplete files and possible transcription errors. [NARA RG 249](https://www.archives.gov/research/guide-fed-records/groups/249.html) describes registers, rolls and federal prisoner material. These are research leads. No NPS museum database was copied.
 

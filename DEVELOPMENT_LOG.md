@@ -564,3 +564,7 @@ Add irregular heel scuffs and compressed dust to the travelled lanes and gate ap
 ## Preview 0.135.0
 
 Follow the shoulder, elbow and wrist with cloth coordinates shared across the moving sleeve rings. Vary the seams, crease shadows and dirt on rolled and full cuffs while leaving the bare arms and triangle counts intact. Add two close views to the renderer checks.
+
+## Preview 0.136.0
+
+Compare the photograph catalog with the 1873 account by Warren Lee Goss. Mark his presence as inferred, preserve the gap for escape and recapture in the note and leave the departure day unknown. Use an existing seated figure so the population and earlier assignments stay fixed.

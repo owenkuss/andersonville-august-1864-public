@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.135.0
+# Test results · Windows preview 0.136.0
+
+168 Node tests passed. SQLite integrity and the production build passed. Verified all 22 named figures by line of sight, including Goss from the western lane. The reviewed set remains 77 profiles, with three dated entries, 19 interval inferences, 40 unresolved, ten work or hospital details and five excluded by dates.
+
+## Earlier baseline · Windows preview 0.135.0
 
 168 Node tests passed. SQLite integrity and the production build passed. Checked the sleeve coordinates on both arms at two levels of detail across all eight postures. Reviewed the two added close-ups, the Chrome scene sweep and 21 named inspection views.
 

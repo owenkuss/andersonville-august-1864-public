@@ -19,7 +19,7 @@ test('Shatzel has direct date evidence and the transfer precedes parole', () => 
   )
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 21)
+  assert.equal(present.length, 22)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -45,20 +45,26 @@ test('Maile’s detachment date supports arrival but leaves the transfer open', 
   assert.match(sources[p.sources[0]][1], /#Page_55$/)
   assert.ok(!present.includes(p))
 })
-test('photograph and water accounts preserve uncertainty about locations on August 17', () => {
+test('Goss has independent interval evidence while the Hopkins escape remains undated', () => {
   const goss = people.find((p) => p.id === 'goss-wl'),
     hopkins = people.find((p) => p.id === 'hopkins-cf')
   assert.equal(goss.company, 'H')
-  assert.equal(goss.arrival, null)
+  assert.equal(goss.capture, '1864-04-20')
+  assert.equal(goss.arrival, '1864-05-01')
+  assert.equal(goss.departure, null)
+  assert.equal(goss.basis, 'interval')
+  assert.ok(present.includes(goss))
+  assert.deepEqual(
+    goss.sources.slice(1).map((id) => Number(sources[id][1].split('/page/')[1].split('/')[0])),
+    [54, 71, 135, 175, 180],
+  )
   assert.match(sources[goss.sources[0]][1], /2017650850/)
   assert.equal(age(hopkins), 22)
   assert.equal(hopkins.arrival, '1864-05-22')
   assert.equal(hopkins.rank, null)
   assert.deepEqual(hopkins.sources, ['CHD', 'CHM', 'CHP'])
-  for (const p of [goss, hopkins]) {
-    assert.equal(p.basis, 'unknown')
-    assert.ok(!present.includes(p))
-  }
+  assert.equal(hopkins.basis, 'unknown')
+  assert.ok(!present.includes(hopkins))
 })
 test('import includes naval format and preserves blank grave', () => {
   const records = readFileSync('data/register.tsv', 'utf8')
@@ -369,9 +375,9 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 18,
+    interval: 19,
     detail: 10,
-    unknown: 41,
+    unknown: 40,
     excluded: 5,
   })) {
     const group = profileGroup(basis)

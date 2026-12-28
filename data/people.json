@@ -1440,15 +1440,20 @@
     "regiment": "2nd Massachusetts Heavy Artillery",
     "company": "H",
     "state": "Massachusetts",
-    "capture": null,
-    "location": null,
-    "arrival": null,
+    "capture": "1864-04-20",
+    "location": "Plymouth, North Carolina",
+    "arrival": "1864-05-01",
     "departure": null,
-    "outcome": null,
-    "basis": "unknown",
-    "note": "The Library of Congress credits the photograph description to notes by Goss, a prisoner who assisted the photographer. The date printed for the view does not establish where Goss was on August 17. His dates of confinement need separate evidence.",
+    "outcome": "Transferred to Charleston. Survived captivity and published his account.",
+    "basis": "interval",
+    "note": "Warren Lee Goss dates his arrival to May 1. His memoir describes a temporary escape, his return, the flooding and a failed September tunnel before transfer. It supports an August stay without fixing his whereabouts on the 17th. The photograph catalog credits him with helping the photographer.",
     "sources": [
-      "WLG"
+      "WLG",
+      "WGC",
+      "WGA",
+      "WGR",
+      "WGF",
+      "WGT"
     ]
   },
   {
