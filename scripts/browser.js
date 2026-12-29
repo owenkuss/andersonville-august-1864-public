@@ -157,7 +157,7 @@ try {
   await page.bringToFront()
   assert.ok(await page.isVisible('#record'))
   // Exercise an actual WebGL loss while reading, then while moving.
-  const lose = async () => {
+  const lose = async (restore = true) => {
     const available = await page.evaluate(() => {
       const ext = document
         .querySelector('#scene')
@@ -172,6 +172,7 @@ try {
     await page.waitForSelector('#recovery[open]')
     await press('Escape')
     assert.ok(await page.isVisible('#recovery'))
+    if (!restore) return
     await page.evaluate(() => window.restoreGL())
     await page.waitForSelector('#recovery', { state: 'hidden' })
   }
@@ -567,6 +568,23 @@ try {
   await press('e')
   await page.waitForSelector('#record')
   assert.match(await page.innerText('#heading'), /Shatzel/)
+  await page.click('#done')
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForTimeout(435)
+  await page.keyboard.up('ArrowLeft')
+  const recoveryMarker = async () => {
+    await press('p')
+    await page.click('#paused [data-show=plan]')
+    return page.getAttribute('[data-marker]', 'transform')
+  }
+  const beforeLoss = await recoveryMarker()
+  await lose(false)
+  await page.click('#reloadWalk')
+  await page.getByRole('button', { name: 'Resume walk' }).waitFor()
+  await page.click('#enter')
+  await page.waitForSelector('#walk')
+  assert.equal(await recoveryMarker(), beforeLoss)
+  assert.equal(await page.evaluate(() => history.state?.walkRecovery), null)
   assert.deepEqual(failures, [])
 } catch (error) {
   console.error(

@@ -1,3 +1,4 @@
+import { recoveryView } from './recovery.js'
 import { Walking } from './walking.js'
 import { tapAction, touchControls } from './touch.js'
 import { KeyboardLook } from './keyboard.js'
@@ -28,6 +29,13 @@ if (person) {
   usual.id = 'standardEntry'
   document.querySelector('.lead').append(' ', usual)
   document.querySelector('.recordsLink').href = './records.html#profile=' + encodeURIComponent(person.id)
+}
+const enterLabel = $('enter').querySelector('span')
+const defaultLabel = enterLabel.textContent
+let saved = history.state?.walkRecovery
+if (recoveryView(saved)) {
+  enterLabel.textContent = 'Resume walk'
+  $('status').textContent = 'Your position was saved after the graphics interruption.'
 }
 const pos = { ...START },
   walking = new Walking(),
@@ -335,13 +343,20 @@ $('enter').onclick = async (event) => {
     status.textContent = 'Preparing the first view…'
     await new Promise((resolve) => requestAnimationFrame(resolve))
     if (generation !== lossCount || recovery.open) return
-    const entry = entryView(sim.world, person?.id)
+    const entry = recoveryView(saved, sim.world) ?? entryView(sim.world, person?.id)
     const start = entry?.view ?? START
     const time = entry?.time ?? 0
     sim.draw(start, time, 0)
     await new Promise((resolve) => requestAnimationFrame(resolve))
     if (generation !== lossCount || recovery.open) return
     $('stats').textContent = ''
+    if (saved) {
+      saved = null
+      enterLabel.textContent = defaultLabel
+      try {
+        history.replaceState({ ...history.state, walkRecovery: null }, '')
+      } catch {}
+    }
     Object.assign(pos, start)
     elapsed = lookAt = beganAt = time
     walking.reset()
@@ -465,14 +480,27 @@ function frame(now) {
 // A restored event fires before Three's own listener has finished.
 const recovery = $('recovery')
 recovery.oncancel = (e) => e.preventDefault()
-$('reloadWalk').onclick = () => location.reload()
+$('reloadWalk').onclick = () => {
+  if (active) {
+    try {
+      history.replaceState({ ...history.state, walkRecovery: { ...pos, time: elapsed, version: 1 } }, '')
+    } catch {
+      $('recoveryText').textContent =
+        'This browser could not save the position. Reloading will start a new walk.'
+      $('reloadWalk').onclick = () => location.reload()
+      return
+    }
+  }
+  location.reload()
+}
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
   lossCount++
   stop()
   cancelAnimationFrame(frame.id)
-  $('recoveryText').textContent =
-    'Waiting for the browser to restore graphics. The walk will stay paused. Reloading will return you to the beginning.'
+  $('recoveryText').textContent = active
+    ? 'The walk is paused. Wait for graphics to return, or reload to resume from this position.'
+    : 'Waiting for graphics to return. Reload to try again.'
   if (!recovery.open) recovery.showModal()
 })
 canvas.addEventListener('webglcontextrestored', () => {
@@ -489,8 +517,7 @@ canvas.addEventListener('webglcontextrestored', () => {
       if (!active) $('status').textContent = 'Graphics restored. Enter to start the walk.'
     } catch (error) {
       console.error(error)
-      $('recoveryText').textContent =
-        'The scene could not be restored. Reload to restart and try Low in Settings.'
+      $('recoveryText').textContent = 'Graphics could not be restored. Reload and try Low in Settings.'
     }
   })
 })

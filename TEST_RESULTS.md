@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.150.0
+# Test results · Windows preview 0.151.0
+
+177 Node tests passed. SQLite integrity and the production build passed. Chrome lost and recovered its WebGL context while reading and moving. A separate loss followed by Reload page and Resume walk restored the same map position and heading and consumed the saved state.
+
+## Earlier baseline · Windows preview 0.150.0
 
 175 Node tests passed. SQLite integrity and the production build passed. Verified 77 eligibility and location checks and used Chrome touch emulation to start near Goss, switch to the standard entrance, inspect the correct person, walk and rotate the viewport. No physical phone was tested.
 

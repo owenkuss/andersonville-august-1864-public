@@ -624,3 +624,7 @@ Adjust the lower shirt contour and replace sharp repeated points with softer fol
 ## Preview 0.150.0
 
 Offer the regular north slope entrance from a linked biography. Time the control hints from entry even when the crowd animation starts a few seconds into its cycle. Check every biography against the available camera positions and test the alternate entrance on a phone viewport.
+
+## Preview 0.151.0
+
+Recover the observer’s position, viewing direction and animation time after a manual reload from the graphics interruption dialog. Discard invalid coordinates and positions that are now obstructed. Clear the saved view after successful entry.
