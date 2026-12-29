@@ -40,6 +40,7 @@ export function outerMaterial(palette, time, tones) {
     if(item==11.)item=cut<.215?3.:1.;
     else if(item==12.)item=cut>.73?1.:3.;
     else if(item==22.)item=!guard&&fract(phase*8.03)>.829?3.:2.;
+    else if(item==26.)item=!guard&&fract(phase*17.481)<.265?3.:6.;
     if(item==5.){
       float ht=position.y+(sitting?.745:0.);
       if(hat<.44)item=4.;

@@ -276,6 +276,27 @@ test('distant body projections retain clothing, hats, limbs and posture for ever
       assert.equal(parts.has(0), row % 3 === 2)
     }
 })
+test('the outer 3D ring keeps a planted toe and heel at each ankle for twelve triangles per figure', () => {
+  for (let i = 0; i < stances.length; i++) {
+    const g = figure(i, 0)
+    const { part, position } = g.attributes
+    assert.ok(g.index.count / 3 <= 200)
+    for (const side of [-1, 1]) {
+      const { ankle } = joints(i, side)
+      const offsets = []
+      let triangles = 0
+      for (let k = 0; k < g.index.count; k += 3) {
+        const v = g.index.getX(k)
+        if (part.getX(v) !== 26 || part.getY(v) !== 4 * side) continue
+        triangles++
+        assert.ok(position.getY(v) < 0.005)
+        offsets.push(position.getZ(v) - ankle[2])
+      }
+      assert.equal(triangles, 6)
+      assert.ok(Math.max(...offsets) > 0.17 && Math.min(...offsets) < -0.08)
+    }
+  }
+})
 test('the shortened trouser hems overlap the knee on each posture', () => {
   for (let stance = 0; stance < stances.length; stance++) {
     const { part, position } = figure(stance, 2).attributes

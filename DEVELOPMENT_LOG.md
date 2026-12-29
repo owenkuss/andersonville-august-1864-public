@@ -640,3 +640,7 @@ Review the testimony of Thomas C. Alcoke, Samuel D. Brown and Joseph Adler again
 ## Preview 0.154.0
 
 Link 26 reviewed biographies to their specific entries in the National Park Service witness index. Show the name difference for Brown and unit discrepancy for Williams alongside the original transcription. Check each link against the printed testimony range.
+
+## Preview 0.155.0
+
+Close the visible ankle gap in the last ring of 3D people before the crowd switches to projected figures. Add six triangles per foot, carry the existing stride through to the toes and retain the person’s shoe or skin colour.

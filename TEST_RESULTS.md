@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.154.0
+# Test results · Windows preview 0.155.0
+
+180 Node tests passed. SQLite integrity and the production build passed. Checked the six faces at each ankle on all eight postures. The initial model exceeded the budget. Closing the crown and skull with triangle fans brought it to 198 triangles. All named views and lighting checks passed.
+
+## Earlier baseline · Windows preview 0.154.0
 
 179 Node tests passed. SQLite integrity and the production build passed. Verified each link against a source page and the corresponding park row. Chrome followed the Charles E. Smith links in both directions and displayed the Williams unit discrepancy.
 

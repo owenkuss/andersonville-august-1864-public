@@ -174,7 +174,8 @@ export function figure(stance, detail, carrying = false) {
     [1.613, 0.08, 0.101, 0.032],
     [1.66, 0.078, 0.091, 0.028],
     [1.695, 0.061, 0.073, 0.026],
-    [1.717, 0.001, 0.002, 0.02],
+    // Close the outer skull with a fan under the crown.
+    [1.717, detail ? 0.001 : 0, detail ? 0.002 : 0, 0.02],
   ]
   profile(
     3,
@@ -366,7 +367,7 @@ export function figure(stance, detail, carrying = false) {
         [1.641, 0.093, 0.117, 0.021],
         [1.663, 0.089, 0.108, 0.021],
         [1.709, 0.072, 0.083, 0.021],
-        [1.734, 0.002, 0.002, 0.021],
+        [1.734, 0, 0, 0.021],
       ],
       6,
     )
@@ -608,6 +609,20 @@ export function figure(stance, detail, carrying = false) {
           radial[k + 1] = pos[k + 2] - z - radial[k + 2]
         }
       }
+    } else {
+      // A six-face fan reaches the ground in the outer 3D ring. Keep the
+      // forward length of the toe, with the peak over the moving ankle.
+      const [x, , z] = ankle
+      profile(
+        26,
+        leg,
+        [
+          [0.003, 0.068, 0.129, z + 0.045, x, 0.89],
+          [0.129, 0, 0, z, x, 0.96],
+        ],
+        6,
+        z,
+      )
     }
   }
   if (carrying && detail) {
