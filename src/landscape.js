@@ -15,7 +15,7 @@ import * as T from 'three'
 import { makeGround, tread, moisture } from './ground.js'
 import { stanceFor, contactsAt } from './postures.js'
 import { forest, scatter } from './nature.js'
-import { vegetation, weedCover } from './weeds.js'
+import { vegetation, grassFloor } from './weeds.js'
 import faceURL from './assets/faces.jpg'
 import forestURL from './assets/forest.webp'
 import { X, Z, LINE, WALL, GATES, branch, height, clamp } from './world.js'
@@ -154,10 +154,7 @@ export function landscape(scene, world, m, b, time, sky) {
     const wetness = moisture(x, z)
     surface.push(tread(x, z, 'lane'), wetness, tread(x, z, 'gate'))
     if (wetness > 0.1 && d > 12) shade.multiplyScalar(0.41)
-    const green = weedCover(x, z)
-    shade.r *= 1 - 0.69 * green
-    shade.g *= 1 - 0.29 * green
-    shade.b *= 1 - 0.59 * green
+    grassFloor(shade, x, z)
     colors.push(shade.r, shade.g, shade.b)
   }
   terrain.setAttribute('surfaceKind', new T.Float32BufferAttribute(surface, 3))

@@ -680,3 +680,9 @@ Added shareable filters for trial references linked to a biography and the narro
 ## Preview 0.164.0
 
 Auto keeps the two-second response to poor performance. If a newly restored preset is too slow within five sampling windows, the next retry requires a longer fast period for that preset only. The wait doubles from seven seconds to a maximum of 42. A stable recovery or a manual choice clears the penalty.
+
+## Preview 0.165.0
+
+The grass strip now keeps the same pattern of dried straw and greener pockets on the ground as on the stems. This preserves colour variation when individual blades fade out. The colour field uses the existing placement mask and adds no geometry or texture loads.
+
+Fixed the v0.164.0 dependency lock regression. The application and @oxc-project/types shared version 0.163.0, and a global replacement changed both. Restored all dependency entries from v0.163.0 and changed only the root versions. Verify future releases with an isolated npm ci.

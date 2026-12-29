@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.164.0
+# Test results · Windows preview 0.165.0
+
+188 Node tests passed. SQLite integrity and the production build passed. An isolated npm ci with scripts disabled passed. Only the two project version fields in the lockfile differ from v0.163.0. This corrects the clean install failure on GitHub for v0.164.0. Chrome verified 24 named views across all three quality levels. The ground test keeps the strip outside the paths, gates and water.
+
+## Earlier baseline · Windows preview 0.164.0
 
 187 Node tests passed. SQLite integrity and the production build passed. The same two-minute synthetic trace at 56 ms on Balanced and 17 ms on Low switched 9 times, down from 22. Recovery, manual override and quick downgrade cases passed. Chrome emulated touch walking, simultaneous look, inspection, rotation and pause successfully. Also checked the updated gallery on the public site.
 

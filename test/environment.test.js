@@ -1,10 +1,37 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { weedCover, vegetation, tuft, leafMaterial } from '../src/weeds.js'
+import { drying, grassFloor, weedCover, vegetation, tuft, leafMaterial } from '../src/weeds.js'
 import { ShaderLib, Mesh, Matrix4, Vector3, Raycaster } from 'three'
 import { fadeShadows } from '../src/shadows.js'
 import { X, Z, GATES, LINE, branch } from '../src/world.js'
 
+test('the ground keeps green and straw patches when distant blades fade, leaving paths bare', () => {
+  const soil = (x, z) => {
+    const shade = { r: 1, g: 1, b: 1 }
+    grassFloor(shade, x, z)
+    return shade
+  }
+  const bare = { r: 1, g: 1, b: 1 }
+  assert.deepEqual(soil(0, 0), bare)
+  const x = -X + 3
+  for (const z of [...GATES, branch(x)]) assert.deepEqual(soil(x, z), bare)
+  let dry = 0,
+    green = 0
+  for (let z = -Z + 2; z < Z - 2; z += 0.5) {
+    if (weedCover(x, z) < 0.65) continue
+    const tint = soil(x, z)
+    assert.ok(Object.values(tint).every((c) => c > 0 && c < 1))
+    if (drying(x, z) < 0.16) {
+      assert.ok(tint.r / tint.g < 0.65)
+      green++
+    }
+    if (drying(x, z) > 0.84) {
+      assert.ok(tint.r / tint.g > 0.8)
+      dry++
+    }
+  }
+  assert.ok(green > 10 && dry > 10)
+})
 test('vegetation stays behind the rail and out of water and gate tracks', () => {
   for (const gate of GATES) assert.equal(weedCover(-X + 3, gate), 0)
   for (const sign of [-1, 1]) {

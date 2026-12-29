@@ -17,6 +17,20 @@ export function weedCover(x, z) {
   return clamp(cover, 0.035, 1) * clamp((LINE - edge) * 2.25, 0, 1)
 }
 
+// Match straw and green patches on the hillside even beyond the last
+// rendered stems. This is a colour pattern, not measured soil moisture.
+export function drying(x, z) {
+  return 0.5 + 0.29 * Math.sin(x * 1.3 + z * 0.41) + 0.21 * Math.cos(z * 0.92 - x * 0.34)
+}
+export function grassFloor(shade, x, z) {
+  const f = weedCover(x, z)
+  if (!f) return
+  const dry = drying(x, z)
+  shade.r *= 1 - f * (0.84 - 0.51 * dry)
+  shade.g *= 1 - f * (0.19 + 0.11 * dry)
+  shade.b *= 1 - f * (0.64 - 0.17 * dry)
+}
+
 // A clump shares a root plane. Fade the lower leaves into the ground and
 // let their tips curl away from the upright culms. Preserve the original
 // triangle allowance per patch, including the seed heads.
@@ -211,7 +225,7 @@ export function vegetation(track, time, ground, shadow) {
         const color = pigments[type ? 3 : Math.floor(rand() * pigments.length)]
         shade.copy(color).multiplyScalar((wall === 0 ? 0.69 : 1) * (0.61 + 0.61 * rand()))
         // Greener pockets alternate with sun-dried ochre on the slope.
-        const stress = 0.5 + 0.29 * Math.sin(x * 1.3 + z * 0.41) + 0.21 * Math.cos(z * 0.92 - x * 0.34)
+        const stress = drying(x, z)
         shade.r *= 0.78 + 0.5 * stress
         shade.g *= 1.09 - 0.21 * stress
         group.setMatrixAt(group.count, stem.matrix)
