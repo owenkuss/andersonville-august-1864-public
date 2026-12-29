@@ -70,6 +70,13 @@ The introduction gives September 12 on p. 83 and September 17 on p. 84. [Shatzel
 
 ## Checking witness details
 
+Three additional witnesses remain outside the walk. The [park witness index](https://www.nps.gov/ande/learn/historyculture/wirztestimonies.htm) supplies the unit for Brown and the printed page ranges. The links below open the scans.
+
+- [Thomas C. Alcoke, pp. 66–69](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=104) gives inconsistent estimates of confinement and escape. Preserve his place of capture as testimony and leave the dates blank.
+- [Samuel D. Brown, pp. 77–78](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=115) distinguishes arrival at Andersonville on May 4 from admission inside the next morning. July recollections and a December return home do not establish his location on August 17.
+- [Joseph Adler, pp. 181–182](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=219) places the end of hospital service roughly three to four weeks before September 8. That range straddles August 17. His approximate arrival stays in prose.
+
+
 The [National Park Service account of Black prisoners](https://www.nps.gov/ande/learn/african_americans.htm) supplies the ranks of Frank Maddox and William Henry Jennings. Maddox’s testimony on printed page 176 gives the shorter unit designation. The park expands it and records the variant Mardix. The Jennings heading on printed page 187 supplies the name used here. The park also gives a parenthetical C. Neither variant creates another profile. Both men described forced labor. Their exact locations on August 17 remain unresolved.
 
 For Samuel J. Gibson the [Library of Congress biography](https://www.loc.gov/exhibits/civil-war-in-america/biographies/samuel-j-gibson.html) gives 1832, while its [diary essay](https://blogs.loc.gov/loc/2017/05/civil-war-diary-this-hell-upon-earth-of-a-prison/) gives 1833. We leave age and birth blank. The essay places Gibson in Florence by October 30 and describes embarkation at Charleston on December 16. We have no exact date for his departure from Andersonville.
@@ -127,7 +134,7 @@ Input SHA-256 at import was `1F6F562972ABE3102C98BB0869C2C12BF88C70D3B4604A01203
 
 ## Adding evidence
 
-See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 77 reviewed profile records, 40 have insufficient date evidence and five are excluded by dates. The ten profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
+See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 80 reviewed profile records, 42 have insufficient date evidence and five are excluded by dates. The eleven profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
 
 [Park guidance](https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm) identifies the museum-only database, the Atwater list, incomplete files and possible transcription errors. [NARA RG 249](https://www.archives.gov/research/guide-fed-records/groups/249.html) describes registers, rolls and federal prisoner material. These are research leads. No NPS museum database was copied.
 

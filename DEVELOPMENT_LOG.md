@@ -632,3 +632,7 @@ Recover the observer’s position, viewing direction and animation time after a 
 ## Preview 0.152.0
 
 Preserve short trousers, shirt sleeves and bare feet across the valley. Keep the original 192 projected views and add four filtered material weights that follow each person’s existing clothing selection.
+
+## Preview 0.153.0
+
+Review the testimony of Thomas C. Alcoke, Samuel D. Brown and Joseph Adler against the printed pages and the park index. Add six scan links and preserve uncertain dates. None of these three records changes the population in the walk.

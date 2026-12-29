@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.152.0
+# Test results · Windows preview 0.153.0
+
+178 Node tests passed. SQLite integrity and the production build passed. Checked printed trial pages 66–69, 77–78 and 181–182 against the park index, validated the three evidence categories and page links, and ran the offline search for Joseph Adler. There are 80 biographies and 22 assignments.
+
+## Earlier baseline · Windows preview 0.152.0
 
 177 Node tests passed. SQLite integrity and the production build passed. Validated all 192 atlas views and their per-pixel weights, all 22 inspection approaches at each preset, and the moving Chrome route. Balanced and High both averaged 60 fps at 1280 × 720 on this Intel GPU.
 

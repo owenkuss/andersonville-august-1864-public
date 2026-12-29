@@ -405,13 +405,28 @@ test('a continuous stay qualifies Smith while an undated return leaves Blair unr
     assert.ok(sources['WT' + page][1].endsWith('#page=' + page))
   }
 })
+test('the trial distinguishes arrival, return home and approximate hospital timing', () => {
+  for (const [id, basis, arrival, departure, first, second] of [
+    ['alcoke-tc', 'unknown', null, null, 104, 106],
+    ['brown-sd', 'unknown', '1864-05-04', null, 115, 116],
+    ['adler-j', 'detail', null, '1864-09-08', 219, 220],
+  ]) {
+    const p = people.find((q) => q.id === id)
+    assert.deepEqual([p.basis, p.arrival, p.departure], [basis, arrival, departure])
+    assert.equal(present.includes(p), false)
+    for (const page of [first, second]) {
+      assert.ok(p.sources.includes('WT' + page))
+      assert.ok(sources['WT' + page][1].endsWith('#page=' + page))
+    }
+  }
+})
 test('August evidence groups partition all records without adding work details to the walk', () => {
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
     interval: 19,
-    detail: 10,
-    unknown: 40,
+    detail: 11,
+    unknown: 42,
     excluded: 5,
   })) {
     const group = profileGroup(basis)

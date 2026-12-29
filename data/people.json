@@ -1585,5 +1585,71 @@
     "sources": [
       "CBCM"
     ]
+  },
+  {
+    "id": "alcoke-tc",
+    "name": "Thomas C. Alcoke",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "72nd Ohio Infantry",
+    "company": null,
+    "state": "Ohio",
+    "capture": null,
+    "location": "Tupelo, Mississippi, on Wolf River (as testified)",
+    "arrival": null,
+    "departure": null,
+    "outcome": "Reported escaping and returning to his regiment by way of St. Louis and Memphis.",
+    "basis": "unknown",
+    "note": "Alcoke placed his arrival in summer 1864. His statements about months, time in confinement and escape do not give a consistent sequence. They cannot establish his location on August 17.",
+    "sources": [
+      "WT104",
+      "WT106",
+      "NWT"
+    ]
+  },
+  {
+    "id": "brown-sd",
+    "name": "Samuel D. Brown",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "101st Pennsylvania Infantry",
+    "company": null,
+    "state": "Pennsylvania",
+    "capture": null,
+    "location": "Plymouth, North Carolina",
+    "arrival": "1864-05-04",
+    "departure": null,
+    "outcome": "Testified that he came home on December 26, 1864.",
+    "basis": "unknown",
+    "note": "Brown dated his arrival at Andersonville to May 4 and described spending the night outside before entering the stockade. He recalled a hospital stay in May and events in early July. His testimony gives no departure date. Unit from the park index.",
+    "sources": [
+      "WT115",
+      "WT116",
+      "NWT"
+    ]
+  },
+  {
+    "id": "adler-j",
+    "name": "Joseph Adler",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "2nd Massachusetts Cavalry",
+    "company": "A",
+    "state": "Massachusetts",
+    "capture": null,
+    "location": null,
+    "arrival": null,
+    "departure": "1864-09-08",
+    "outcome": "Left Andersonville on September 8, 1864. Survived to testify at the trial.",
+    "basis": "detail",
+    "note": "Adler recalled arriving around mid-March and serving as a hospital nurse from June. He put the end of that duty about three or four weeks before his September 8 departure. That estimate leaves his location on August 17 uncertain. The printed hearing year differs from adjacent testimony.",
+    "sources": [
+      "WT219",
+      "WT220",
+      "NWT"
+    ]
   }
 ]
