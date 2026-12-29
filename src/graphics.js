@@ -8,6 +8,8 @@ export class Quality {
   select(setting) {
     this.auto = setting === AUTO
     this.level = this.auto ? 1 : setting
+    this.retryAfter = [7, 7]
+    this.probing = 0
     this.restart()
   }
   restart() {
@@ -31,9 +33,19 @@ export class Quality {
     this.fast = rate >= 45 ? this.fast + 1 : 0
     this.slow = rate < 24 ? this.slow + 1 : 0
     this.ms = this.frames = 0
-    if (this.slow >= 2 && this.level > -1) this.level--
-    else if (this.fast >= 7 && this.level < 1) this.level++
-    else return false
+    // At the edge of a GPU's capacity the cheaper preset can run
+    // quickly while the next one stalls. Back off only that transition
+    // after an early reversal. Let a stable upgrade clear its penalty.
+    if (this.slow >= 2 && this.level > -1) {
+      if (this.probing) this.retryAfter[this.level] = Math.min(42, 2 * this.retryAfter[this.level])
+      this.probing = 0
+      this.level--
+    } else {
+      if (this.probing && --this.probing === 0) this.retryAfter[this.level] = 7
+      if (this.level >= 1 || this.fast < this.retryAfter[this.level + 1]) return false
+      this.level++
+      this.probing = 5
+    }
     this.restart()
     return true
   }

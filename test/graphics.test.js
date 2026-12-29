@@ -23,6 +23,54 @@ test('adaptive graphics reduce sustained load and recover gradually', () => {
   assert.equal(feed(q, 1200, 16), 1)
   assert.equal(q.level, 1)
 })
+test('failed automatic upgrades wait longer without delaying a necessary downgrade', () => {
+  const q = new Quality(AUTO)
+  const slow = () => assert.equal(feed(q, 30, 100), 1)
+  const fast = (seconds) => feed(q, 50 * seconds, 20)
+  slow()
+  assert.equal(fast(8), 1)
+  slow()
+  assert.equal(fast(8), 0)
+  assert.equal(q.level, 0)
+  assert.equal(fast(7), 1)
+  slow()
+  slow()
+  assert.equal(q.level, -1)
+  // Reduced can recover into Low at the original speed.
+  assert.equal(fast(8), 1)
+  assert.equal(fast(27), 0)
+  assert.equal(fast(2), 1)
+  assert.equal(q.level, 1)
+  // A sustained recovery clears the earlier penalty.
+  fast(7)
+  slow()
+  assert.equal(fast(8), 1)
+})
+test('manual selection clears retry history and cannot switch itself', () => {
+  const q = new Quality(AUTO)
+  feed(q, 30, 100)
+  feed(q, 400, 20)
+  feed(q, 30, 100)
+  q.select(2)
+  assert.equal(feed(q, 200, 100), 0)
+  assert.equal(q.level, 2)
+  q.select(AUTO)
+  feed(q, 30, 100)
+  assert.equal(feed(q, 400, 20), 1)
+})
+test('two minutes with a slow Balanced preset does not keep cycling every ten seconds', () => {
+  const q = new Quality(AUTO)
+  let elapsed = 0,
+    changes = 0
+  while (elapsed < 120000) {
+    const ms = q.level === 1 ? 56 : 17
+    elapsed += ms
+    if (q.sample(ms)) changes++
+  }
+  assert.ok(changes <= 9)
+  assert.ok(changes >= 7)
+  assert.equal(q.level, 0)
+})
 test('small high-density views gain detail without raising fallback or desktop budgets', () => {
   for (const [w, h] of [
     [390, 844],

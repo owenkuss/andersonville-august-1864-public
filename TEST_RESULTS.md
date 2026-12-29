@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.163.0
+# Test results · Windows preview 0.164.0
+
+187 Node tests passed. SQLite integrity and the production build passed. The same two-minute synthetic trace at 56 ms on Balanced and 17 ms on Low switched 9 times, down from 22. Recovery, manual override and quick downgrade cases passed. Chrome emulated touch walking, simultaneous look, inspection, rotation and pause successfully. Also checked the updated gallery on the public site.
+
+## Earlier baseline · Windows preview 0.163.0
 
 184 Node tests passed. SQLite integrity and the production build passed. Chrome verified 29 trial references with biographies, the 13 linked figures available to inspect, the empty result for Case in the walk and restoration of the filtered list after a reload. The production walk and recovery checks passed.
 

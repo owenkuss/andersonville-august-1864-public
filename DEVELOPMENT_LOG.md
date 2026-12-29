@@ -676,3 +676,7 @@ Refreshed nine documentation captures from the v0.161.0 walk. Linked every galle
 ## Preview 0.163.0
 
 Added shareable filters for trial references linked to a biography and the narrower set linked to a figure in the walk. Only explicitly reviewed row matches qualify. Name, unit and page queries search within the selected group.
+
+## Preview 0.164.0
+
+Auto keeps the two-second response to poor performance. If a newly restored preset is too slow within five sampling windows, the next retry requires a longer fast period for that preset only. The wait doubles from seven seconds to a maximum of 42. A stable recovery or a manual choice clears the penalty.
