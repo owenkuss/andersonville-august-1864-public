@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.153.0
+# Test results · Windows preview 0.154.0
+
+179 Node tests passed. SQLite integrity and the production build passed. Verified each link against a source page and the corresponding park row. Chrome followed the Charles E. Smith links in both directions and displayed the Williams unit discrepancy.
+
+## Earlier baseline · Windows preview 0.153.0
 
 178 Node tests passed. SQLite integrity and the production build passed. Checked printed trial pages 66–69, 77–78 and 181–182 against the park index, validated the three evidence categories and page links, and ran the offline search for Joseph Adler. There are 80 biographies and 22 assignments.
 

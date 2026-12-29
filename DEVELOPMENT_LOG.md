@@ -636,3 +636,7 @@ Preserve short trousers, shirt sleeves and bare feet across the valley. Keep the
 ## Preview 0.153.0
 
 Review the testimony of Thomas C. Alcoke, Samuel D. Brown and Joseph Adler against the printed pages and the park index. Add six scan links and preserve uncertain dates. None of these three records changes the population in the walk.
+
+## Preview 0.154.0
+
+Link 26 reviewed biographies to their specific entries in the National Park Service witness index. Show the name difference for Brown and unit discrepancy for Williams alongside the original transcription. Check each link against the printed testimony range.

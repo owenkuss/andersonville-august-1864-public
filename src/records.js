@@ -6,8 +6,11 @@ import ransomURL from '../data/register.tsv?url'
 import atwaterURL from '../data/atwater.tsv?url'
 
 import trialText from '../data/trial.tsv?raw'
-import { trialIndex, searchTrial } from './trial.js'
+import { trialIndex, searchTrial, reviewedWitnesses } from './trial.js'
 const trialRows = trialIndex(trialText)
+const testimonyByProfile = new Map(
+  trialRows.filter((r) => reviewedWitnesses.has(r.row)).map((r) => [reviewedWitnesses.get(r.row), r]),
+)
 const $ = (id) => document.getElementById(id)
 const scope = $('scope'),
   unit = $('unit'),
@@ -76,6 +79,12 @@ function profile(p, match) {
     group.href = '#' + new URLSearchParams({ scope: 'units', unit: p.regiment })
     group.className = 'unitGroup'
   }
+  const testimony = testimonyByProfile.get(p.id)
+  if (testimony) {
+    const ref = el('a', 'Witness index · ' + testimony.name + ' · row ' + testimony.row, d)
+    ref.className = 'witnessLink'
+    ref.href = '#' + new URLSearchParams({ scope: 'trial', q: testimony.name })
+  }
   if (present.includes(p)) {
     const entry = el('a', 'Start a walk near this figure', d)
     entry.href = './?near=' + encodeURIComponent(p.id)
@@ -97,6 +106,14 @@ function trialRow(li, r) {
     el('span', 'The park lists ' + r.pages + '. Links follow the printed heading.', li)
   for (const page of r.ranges)
     link(li, (page.first === page.last ? 'Page ' : 'Pages ') + page.label + ' ↗', page.source)
+  const witness = people.find((p) => p.id === reviewedWitnesses.get(r.row))
+  if (witness) {
+    const ref = el('a', 'Biography · ' + witness.name, li)
+    ref.className = 'trialProfile'
+    ref.href = '#profile=' + encodeURIComponent(witness.id)
+    if (r.row === 56) el('small', 'The index gives New York. The testimony gives New Jersey.', li)
+    if (r.row === 9) el('small', 'The index shortens the name. Check the printed heading.', li)
+  }
 }
 function trialList(rows) {
   if (!rows.length) return

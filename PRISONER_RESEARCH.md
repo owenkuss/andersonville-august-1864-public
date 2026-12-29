@@ -44,6 +44,8 @@ Try **Mardix**, **Archibald Boyle** or **William C. Jennings** to find a reviewe
 
 On the records page choose **Wirz trial index**. Search a name, a unit as printed, or a printed page without #. Try **233** to compare overlapping references. Choose a page range to open the scan in a new tab. A search by name under **All records** includes trial matches in a separate section. A numerical page search requires the trial filter. You can bookmark a search from the address bar.
 
+For 26 witnesses a **Biography** link opens the reviewed profile. The profile’s **Witness index** link returns to the park spelling and page range. Compare the original scan whenever the sources disagree. For example, the park index lists a New York unit for Charles T. Williams, while the testimony identifies a New Jersey unit.
+
 Use `node scripts/trial.js "Robert Kellogg"` to find repeated appearances, `node scripts/trial.js "12th USCT"` for a unit or `node scripts/trial.js 233` for a printed page. Open the resulting links to review the Library of Congress scan. P and D identify prosecution and defense. U and C refer to Union and Confederate affiliations. A blank or dash carries no assignment. The [park index](https://www.nps.gov/ande/learn/historyculture/wirztestimonies.htm) also includes guards, officials, civilians and material at the end of the proceedings. Check the witness heading, then read the testimony for actual dates and places.
 
 ## Look up one person

@@ -1,10 +1,40 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { extractTrial, readTrial } from '../scripts/trial.js'
-import { pageRanges, searchTrial, trialHeader, trialIndex } from '../src/trial.js'
+import { people, sources } from '../src/identity.js'
+import {
+  reviewedWitnesses,
+  trialPdf,
+  pageRanges,
+  searchTrial,
+  trialHeader,
+  trialIndex,
+} from '../src/trial.js'
 import { readFileSync } from 'node:fs'
 
 const index = readTrial()
+test('each linked witness cites a scan inside the correct testimony and can be found by the index name', () => {
+  assert.equal(reviewedWitnesses.size, 26)
+  assert.equal(new Set(reviewedWitnesses.values()).size, reviewedWitnesses.size)
+  for (const [row, id] of reviewedWitnesses) {
+    const p = people.find((p) => p.id === id)
+    const r = index[row - 1]
+    assert.equal(r.row, row)
+    assert.ok(p.name.endsWith(r.name.split(',')[0]), id)
+    assert.ok(searchTrial(index, r.name).includes(r))
+    const matches = p.sources.some((key) => {
+      const url = sources[key][1]
+      if (!url.startsWith(trialPdf + '#page=')) return false
+      const page = Number(url.split('=')[1]) - 38
+      return r.ranges.some(({ first, last }) => first <= page && page <= last)
+    })
+    assert.ok(matches, id)
+  }
+  assert.equal(reviewedWitnesses.get(8), 'brown-sd')
+  assert.equal(reviewedWitnesses.get(9), 'brown-jd')
+  assert.equal(reviewedWitnesses.get(56), 'williams-ct')
+  assert.equal(reviewedWitnesses.has(23), false)
+})
 const raw = readFileSync(new URL('../data/trial.tsv', import.meta.url), 'utf8')
 test('trial index preserves repeat listings, units and non-witness material', () => {
   assert.equal(index.length, 158)

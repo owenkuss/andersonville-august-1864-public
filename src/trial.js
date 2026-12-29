@@ -8,6 +8,36 @@ const headings = new Map([
   [88, ['Blair, A.G.', '323-345', '343-345']],
   [97, ['Smith, Charles E.', '36-371', '369-371']],
 ])
+// Explicit matches to the testimony on the cited pages. An index entry
+// is a pointer into a source, not a correction of the witness's account.
+export const reviewedWitnesses = new Map([
+  [6, 'alcoke-tc'],
+  [8, 'brown-sd'],
+  [9, 'brown-jd'],
+  [24, 'belcher-os'],
+  [29, 'hall-t'],
+  [31, 'clancy-j'],
+  [32, 'fairbanks-ob'],
+  [34, 'halley-pv'],
+  [35, 'kellogg-es'],
+  [36, 'achuff-jr'],
+  [38, 'terrell-hb'],
+  [40, 'maddox-f'],
+  [41, 'adler-j'],
+  [42, 'jennings-wh'],
+  [44, 'stearns-dh'],
+  [45, 'kennell-a'],
+  [46, 'scott-ww'],
+  [48, 'mundy-r'],
+  [49, 'kellogg-aa'],
+  [56, 'williams-ct'],
+  [69, 'fisher-j'],
+  [70, 'lull-hc'],
+  [83, 'bogle-a'],
+  [88, 'blair-ag'],
+  [97, 'smith-ce'],
+  [112, 'dyer-l'],
+])
 export const trialPdf =
   'https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf'
 export function pageRanges(pages) {
