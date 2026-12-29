@@ -46,7 +46,7 @@ export function distantSlots(geo, people) {
 export function distantCrowd(scene, people, palette, tones) {
   const geo = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1))
   const update = distantSlots(geo, people)
-  const { bodies, details } = filteredViews()
+  const { bodies, details, limbs } = filteredViews()
   const cutoff = { value: 0 }
   const mat = new T.ShaderMaterial({
     uniforms: {
@@ -55,6 +55,7 @@ export function distantCrowd(scene, people, palette, tones) {
       palette: { value: palette },
       bodies: { value: bodies },
       details: { value: details },
+      limbs: { value: limbs },
     },
     alphaToCoverage: true,
     vertexShader: `
@@ -67,6 +68,7 @@ export function distantCrowd(scene, people, palette, tones) {
     varying vec3 tileUV;
     varying mat3 cloth;
     varying vec3 hair,hatTint;
+    varying vec4 exposed;
     vec3 fabric(float id){
       return texture2D(palette,vec2((id+.5)/11.,(style.x+.5)/34.)).rgb;
     }
@@ -85,6 +87,8 @@ export function distantCrowd(scene, people, palette, tones) {
       vec2 local=vec2(position.x*(seated?2.32:1.04),uv.y*(seated?1.18:1.86));
       vec2 uvLocal=local/float(${span})+vec2(.5,1./float(${size}));
       tileUV=vec3(uvLocal,(posture*3.+hat)*float(${views})+side);
+      float cut=fract(style.z*19.431+.35);
+      exposed=vec4(float(cut<.215),float(cut<=.73),float(fract(style.z*8.03)>.829),float(fract(style.z*17.481)<.265));
       float tone=.57+.33*fract(style.z*7.);
       cloth=mat3(fabric(1.),fabric(2.),tones[faceIndex(style.x,style.z)])*tone;
       hair=fabric(4.)*tone;
@@ -94,17 +98,23 @@ export function distantCrowd(scene, people, palette, tones) {
       gl_Position=projectionMatrix*viewMatrix*vec4(base,1.);
     }`,
     fragmentShader: `
-    uniform highp sampler2DArray bodies,details;
+    uniform highp sampler2DArray bodies,details,limbs;
     varying vec3 tileUV;
     varying mat3 cloth;
     varying vec3 hair,hatTint;
+    varying vec4 exposed;
     void main(){
       // Clamp the filter footprint for the most distant heads on the slope.
       vec2 dx=dFdx(tileUV.xy),dy=dFdy(tileUV.xy);
       float lod=clamp(.5*log2(max(1.,max(dot(dx,dx),dot(dy,dy))*float(${size * size}))),0.,2.6);
       vec4 body=textureLod(bodies,tileUV,lod);
-      vec4 trim=textureLod(details,tileUV,lod);
       if(body.a<.115)discard;
+      vec4 trim=textureLod(details,tileUV,lod);
+      vec4 limb=textureLod(limbs,tileUV,lod);
+      vec4 skin=exposed*limb;
+      vec4 covered=limb-skin;
+      body.rgb+=vec3(covered.r+covered.g,covered.b,dot(skin,vec4(1.)));
+      trim.a+=covered.a;
       vec3 lit=cloth*body.rgb+hair*trim.r+hatTint*trim.g;
       lit+=vec3(.026,.039,.065)*trim.b+vec3(.039,.026,.019)*trim.a;
       gl_FragColor=vec4(lit/body.a,smoothstep(.12,.72,body.a));

@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.151.0
+# Test results · Windows preview 0.152.0
+
+177 Node tests passed. SQLite integrity and the production build passed. Validated all 192 atlas views and their per-pixel weights, all 22 inspection approaches at each preset, and the moving Chrome route. Balanced and High both averaged 60 fps at 1280 × 720 on this Intel GPU.
+
+## Earlier baseline · Windows preview 0.151.0
 
 177 Node tests passed. SQLite integrity and the production build passed. Chrome lost and recovered its WebGL context while reading and moving. A separate loss followed by Reload page and Resume walk restored the same map position and heading and consumed the saved state.
 

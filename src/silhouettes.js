@@ -50,11 +50,14 @@ export function silhouetteSheet() {
             id === 18
           )
             continue
-          if (id === 11 || id === 13 || id === 25) id = 1
-          if (id === 12) id = 3
-          if (id === 19) id = 0
-          if (id === 22) id = 2
-          if (id >= 14) id = 6
+          // Four separately filtered weights preserve clothing cuts at the
+          // transition to the last 3D ring. A turned cuff follows the upper arm.
+          if (id === 11 || id === 13) id = 11
+          else if (id === 22) id = 13
+          else if (id === 26) id = 14
+          else if (id === 25) id = 1
+          else if (id === 19) id = 0
+          else if (id >= 14) id = 6
           const x = xs[i],
             y = ys[i],
             ax = xs[j] - x,
@@ -95,7 +98,7 @@ export function silhouetteSheet() {
   return new T.DataTexture(data, cols, rows, T.RGFormat)
 }
 
-// Palette IDs cannot be interpolated. Instead store seven independently
+// Palette IDs cannot be interpolated. Instead store eleven independently
 // filtered material weights and coverage, one isolated layer per view.
 // All figure variants reuse these layers, even at the smallest mip level.
 export function filteredViews(sheet = silhouetteSheet()) {
@@ -110,9 +113,11 @@ export function filteredViews(sheet = silhouetteSheet()) {
     return array
   }
   const bodies = texture(),
-    details = texture()
+    details = texture(),
+    limbs = texture()
   const base = bodies.image.data,
-    trim = details.image.data
+    trim = details.image.data,
+    cuts = limbs.image.data
   for (let tile = 0; tile < count; tile++) {
     const origin = (tile % views) * size + Math.floor(tile / views) * size * width
     for (let y = 0; y < size; y++)
@@ -124,9 +129,10 @@ export function filteredViews(sheet = silhouetteSheet()) {
           target = ((tile * size + y) * size + x) * 4
         base[target + 3] = 255
         if (id >= 1 && id <= 3) base[target + id - 1] = shade
+        else if (id >= 11) cuts[target + id - 11] = shade
         else trim[target + (id === 4 || id === 9 ? 0 : id === 5 ? 1 : id === 0 ? 2 : 3)] = shade
       }
   }
   sheet.dispose()
-  return { bodies, details }
+  return { bodies, details, limbs }
 }

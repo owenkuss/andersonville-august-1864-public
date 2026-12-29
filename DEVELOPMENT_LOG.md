@@ -628,3 +628,7 @@ Offer the regular north slope entrance from a linked biography. Time the control
 ## Preview 0.151.0
 
 Recover the observer’s position, viewing direction and animation time after a manual reload from the graphics interruption dialog. Discard invalid coordinates and positions that are now obstructed. Clear the saved view after successful entry.
+
+## Preview 0.152.0
+
+Preserve short trousers, shirt sleeves and bare feet across the valley. Keep the original 192 projected views and add four filtered material weights that follow each person’s existing clothing selection.

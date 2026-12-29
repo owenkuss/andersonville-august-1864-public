@@ -267,7 +267,7 @@ test('distant body projections retain clothing, hats, limbs and posture for ever
             parts.add(data[index] - 1)
             peak = Math.max(peak, y)
             base = Math.min(base, y)
-            assert.ok(data[index] <= 11 && data[index + 1] > 0)
+            assert.ok(data[index] <= 15 && data[index + 1] > 0)
           }
         }
       assert.ok(base <= 3 && peak > (row < 9 ? 31 : 16) && peak < (row < 9 ? 39 : 25))
@@ -344,9 +344,11 @@ test('toe inclination reverses on turning around and stays scale independent', (
 test('filtered silhouettes preserve occupancy and lighting without interpolating wardrobe IDs', () => {
   const sheet = silhouetteSheet(),
     { data, width } = sheet.image
-  const { bodies, details } = filteredViews(sheet)
+  const { bodies, details, limbs } = filteredViews(sheet)
   assert.equal(bodies.image.depth, stances.length * 3 * views)
-  assert.ok(bodies.generateMipmaps && details.generateMipmaps)
+  assert.ok(bodies.generateMipmaps && details.generateMipmaps && limbs.generateMipmaps)
+  const c = limbs.image.data
+  const totals = [0, 0, 0, 0]
   const a = bodies.image.data,
     b = details.image.data
   for (let i = 0; i < a.length; i += 4) {
@@ -356,8 +358,26 @@ test('filtered silhouettes preserve occupancy and lighting without interpolating
     const y = Math.floor(tile / views) * size + (Math.floor(pixel / size) % size)
     const source = (y * width + x) * 2
     assert.equal(a[i + 3], data[source] ? 255 : 0)
-    assert.equal(a[i] + a[i + 1] + a[i + 2] + b[i] + b[i + 1] + b[i + 2] + b[i + 3], data[source + 1])
+    for (let k = 0; k < 4; k++) {
+      if (c[i + k]) assert.equal(data[source], k + 12)
+      totals[k] += c[i + k]
+    }
+    assert.equal(
+      a[i] +
+        a[i + 1] +
+        a[i + 2] +
+        b[i] +
+        b[i + 1] +
+        b[i + 2] +
+        b[i + 3] +
+        c[i] +
+        c[i + 1] +
+        c[i + 2] +
+        c[i + 3],
+      data[source + 1],
+    )
   }
+  assert.ok(totals.every((v) => v > 0))
 })
 test('close hair has tapered locks bound to each head and a limited triangle budget', () => {
   for (let i = 0; i < stances.length; i++) {
