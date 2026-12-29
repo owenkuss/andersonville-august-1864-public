@@ -2,7 +2,7 @@ import { rollPlacement, boardStack } from './bedding.js'
 import { utensilPlacement } from './utensils.js'
 import { soilContact } from './shadows.js'
 import { blanketShader } from './shelters.js'
-import { paling, railBoard, railStake, boardSpans } from './palisade.js'
+import { paling, finishPaling, railBoard, railStake, boardSpans } from './palisade.js'
 import { trackTexture, tileMetres } from './tracks.js'
 import { addDriftwood } from './driftwood.js'
 import { createStream } from './stream.js'
@@ -287,7 +287,10 @@ export function landscape(scene, world, m, b, time, sky) {
   const rail = railBoard(),
     stake = railStake()
   const pine = m.wood.clone()
-  pine.onBeforeCompile = m.wood.onBeforeCompile
+  pine.onBeforeCompile = (shader) => {
+    m.wood.onBeforeCompile(shader)
+    finishPaling(shader)
+  }
   pine.vertexColors = true
   // Sample inside one of the nine weathered boards. An arbitrary horizontal
   // offset would project the gaps in the photograph onto a solid rail.
@@ -308,7 +311,9 @@ export function landscape(scene, world, m, b, time, sky) {
     const point = (u, inset) => (alongZ ? [sign * (edge - inset), u] : [u, sign * (edge - inset)])
     const cell = (u, inset, y, w, h, d, color, geo, tilt = 0) => {
       const [x, z] = point(u, inset)
-      add(timbers.includes(geo) ? pine : m.wood, geo, x, y, z, w, h, d, color, angle, tilt)
+      const log = timbers.includes(geo)
+      if (log) shadow(x, z, w * 1.42, 0.82, angle, 0.49)
+      add(log ? pine : m.wood, geo, x, y, z, w, h, d, color, angle, tilt)
     }
     const level = (u, r) => height(...point(u, r))
     const gate = (u) => side === 0 && GATES.some((g) => Math.abs(u - g) < 2.25)

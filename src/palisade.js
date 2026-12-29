@@ -40,25 +40,25 @@ export function paling(variant) {
     uv.push(u, v)
     colors.push(tone, tone * 0.99, tone * 0.95)
   }
-  // Hard edges on the hewn corners. Continue the grain across faces.
-  let run = 0
+  // Continue one strip of grain around the exposed face. The colour
+  // and normal maps show nine boards with two nail heads per board.
+  // Stay within 17 texels of a board's centre, clear of the nails and
+  // gaps. Let the grain follow the taper to the top of the timber.
   for (let i = 0; i < 8; i++) {
     const j = (i + 1) % 8,
       k = pos.length / 3
-    const width = Math.hypot(foot[i][0] - foot[j][0], foot[i][1] - foot[j][1])
     const seat = i === 0 || i === 4
     for (const n of [i, j]) {
       const [x, z] = foot[n],
-        u = run + (n === i ? 0 : width)
+        u = (seat ? z : x) * 0.15
       const tint = seat ? 0.57 : Math.abs(x) === 0.5 ? 0.82 : 1.24
       emit([x, -0.5, z], u, 0, tint * 0.58)
       emit(tip[n], u, 1, tint * 1.35)
     }
-    run += width
     index.push(k, k + 1, k + 2, k + 2, k + 1, k + 3)
   }
   const top = pos.length / 3
-  for (const v of tip) emit(v, v[0] + 0.5, (v[2] + 0.5) * 0.16, 1.53)
+  for (const v of tip) emit(v, v[0] * 0.15, (v[2] + 0.5) * 0.16, 1.53)
   for (let i = 1; i < 7; i++) index.push(top, top + i + 1, top + i)
   geo.setIndex(index)
   for (const [name, values, size] of [
@@ -69,6 +69,36 @@ export function paling(variant) {
     geo.setAttribute(name, new T.Float32BufferAttribute(values, size))
   geo.computeVertexNormals()
   return geo
+}
+
+// The foot extends 70 cm below the hillside. Vary the damp boundary
+// per tree and keep its height in metres even when timber lengths differ.
+export function finishPaling(shader) {
+  const header = 'varying float timberHeight;\n'
+  shader.vertexShader =
+    header +
+    shader.vertexShader.replace(
+      'vMapUv+=offset;',
+      `
+      float tree=fract(offset.x*31. + offset.y*7.);
+      // Roughly 20:1 grain aspect for a 30 cm trunk.
+      float grain=.33 + .16*tree;
+      vMapUv.y*=grain;
+      vNormalMapUv.y*=grain;
+      timberHeight=(position.y+.5)*length(instanceMatrix[1].xyz)-.70+.18*(tree-.5);
+      // Skip the three strips with large, pale paint remnants.
+      float strip=floor(offset.x*6.)+1.;
+      offset.x=(strip+step(6.,strip))/9.+.004;
+      vMapUv+=offset;`,
+    )
+  shader.fragmentShader =
+    header +
+    shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+     float dry=smoothstep(-.03,.48,timberHeight+1.4*(diffuseColor.r-.08));
+     diffuseColor.rgb*=mix(vec3(.38,.32,.26),vec3(1.),dry);`,
+    )
 }
 
 // Long grain follows the rail. Units are normalized before scaling to each

@@ -656,3 +656,7 @@ Increase rendering resolution on narrow, high-density screens at Balanced and Hi
 ## Preview 0.158.0
 
 Added William Crouse from his trial account and linked the park index. His reported stay spans August 17. The biography distinguishes that interval from his trips outside the gate and a precise position. Reused an existing anonymous seat on the walking lane.
+
+## Preview 0.159.0
+
+Kept stockade grain between the photographed plank seams and nail heads, with matched normal detail and varied repeat lengths. Added darker soil contact and uneven staining at the base of each timber. The rail retains its own finish. No change to geometry or external assets.

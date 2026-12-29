@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.158.0
+# Test results · Windows preview 0.159.0
+
+183 Node tests passed. SQLite integrity and the production build passed. Compared the view across the rail twice and corrected stretched knots and pale marks in the first pass. Balanced at the entrance retained 97 calls and 996,606 triangles. The Chrome route verified all 23 named inspections in all three presets.
+
+## Earlier baseline · Windows preview 0.158.0
 
 182 Node tests passed. SQLite integrity and the production build passed. The browser verified 23 named inspection views on the walking lane in the three graphics presets, including Crouse. His May to September interval, trips beyond the gate, scan pages and witness index link were checked separately.
 

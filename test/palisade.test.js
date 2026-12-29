@@ -30,6 +30,16 @@ test('hewn faces meet on both sides and the cut top closes the stockade', () => 
     assert.ok(geo.index.count / 3 <= 22)
   }
 })
+test('the stockade samples grain inside one board and carries it across both hewn corners', () => {
+  for (const variant of [0, 1]) {
+    const uv = paling(variant).attributes.uv
+    for (let i = 0; i < uv.count; i++) assert.ok(Math.abs(uv.getX(i) * 0.22 * 1024) < 17)
+    for (const face of [1, 2, 5, 6]) {
+      for (const rise of [0, 1]) assert.equal(uv.getX(4 * face + 2 + rise), uv.getX(4 * face + 4 + rise))
+    }
+    for (const i of [8, 24]) assert.ok(Math.abs(uv.getX(i + 2) - uv.getX(i)) > 0.07)
+  }
+})
 test('thin horizontal boards meet the stake tops with long grain and closed ends', () => {
   const rail = railBoard(),
     stake = railStake()
