@@ -78,6 +78,9 @@ try {
 function volume() {
   audio.gain(running && !muted ? +$('volume').value / 100 : 0)
   const off = muted || +$('volume').value === 0
+  const level = $('volume').value + '%'
+  $('volumeValue').textContent = off ? (level === '0%' ? 'Off' : 'Muted · ' + level) : level
+  $('volume').setAttribute('aria-valuetext', off ? 'Muted, set to ' + level : level)
   const btn = document.querySelector('.mute')
   btn.title = off ? 'Enable audio' : 'Mute audio'
   btn.setAttribute('aria-label', btn.title)
@@ -85,6 +88,7 @@ function volume() {
 }
 function save() {
   volume()
+  $('sensitivityValue').textContent = $('sensitivity').value
   $('turnValue').textContent = $('turn').value + '°/s'
   $('turn').setAttribute('aria-valuetext', $('turn').value + ' degrees per second')
   $('stats').hidden = !$('metrics').checked

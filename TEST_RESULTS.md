@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.159.0
+# Test results · Windows preview 0.160.0
+
+183 Node tests passed. SQLite integrity and the production build passed. Edge ran the production browser checks, including muting, changing a zero level and restoring audio, plus the accessible names and values of the three sliders. Frame times over 201 samples were 16.7 ms median and 17 ms at the 95th percentile on one Windows PC.
+
+## Earlier baseline · Windows preview 0.159.0
 
 183 Node tests passed. SQLite integrity and the production build passed. Compared the view across the rail twice and corrected stretched knots and pale marks in the first pass. Balanced at the entrance retained 97 calls and 996,606 triangles. The Chrome route verified all 23 named inspections in all three presets.
 

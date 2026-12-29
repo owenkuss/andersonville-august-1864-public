@@ -660,3 +660,7 @@ Added William Crouse from his trial account and linked the park index. His repor
 ## Preview 0.159.0
 
 Kept stockade grain between the photographed plank seams and nail heads, with matched normal detail and varied repeat lengths. Added darker soil contact and uneven staining at the base of each timber. The rail retains its own finish. No change to geometry or external assets.
+
+## Preview 0.160.0
+
+Settings now shows saved look sensitivity and ambient volume. The same control governs touch and mouse rotation. Muting preserves the saved percentage, with a separate indication for zero volume and a spoken status for the volume slider.
