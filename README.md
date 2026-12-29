@@ -12,7 +12,7 @@ The real-time walk is procedural and still short of photorealism. The title imag
 
 ![In the simulation, a bare lane leads downhill past improvised shelters toward the crowded opposite slope.](docs/stockade-view.jpg)
 
-*Opening view and [eight captioned stills](https://owenkuss.github.io/andersonville-august-1864-public/views.html) captured in the v0.143.0 walk at 1280 × 720 on Balanced quality.*
+*Opening view and [eight captioned stills](https://owenkuss.github.io/andersonville-august-1864-public/views.html) captured in the v0.161.0 walk at 1280 × 720 on Balanced quality. Each gallery caption links to a source for comparison.*
 
 [Stockade Branch](docs/stockade-branch.jpg) · [Wet ground](docs/stockade-marsh.jpg) · [Vegetation by the deadline](docs/stockade-rail.jpg) · [Clothing close-up](docs/stockade-clothing.jpg) · [Stitched knee repair](docs/stockade-repair.jpg) · [Stockade plan](docs/stockade-plan.jpg)
 
@@ -24,7 +24,7 @@ Compare the [covered well](docs/stockade-well-covered.jpg), [open shaft](docs/st
 
 ## Start on Windows
 
-Current preview 0.161.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.162.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 

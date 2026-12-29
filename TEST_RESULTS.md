@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.161.0
+# Test results · Windows preview 0.162.0
+
+184 Node tests passed. SQLite integrity and the production build passed. After extending the caption check to require a descriptive caption and source, Chrome verified eight images at 1280 pixels wide, eight distinct links and navigation at narrow and wide sizes. Both the no-JavaScript gallery and WebGL fallback passed.
+
+## Earlier baseline · Windows preview 0.161.0
 
 184 Node tests passed. SQLite integrity and the production build passed. Confirmed Pond’s entry position in the browser. All 24 named figures could be inspected in all three quality modes. The record tests distinguish an approximate fall departure from an arrival too close to August 17 to resolve.
 

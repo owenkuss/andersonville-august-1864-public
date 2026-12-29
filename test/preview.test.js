@@ -35,7 +35,10 @@ test('the lightweight page is independent of scripts and uses eight captioned ca
   for (const block of figures) {
     const src = block.match(/src="(.\/docs\/stockade-[a-z-]+\.jpg)"/)[1]
     assert.match(block, /alt="[^"]+"/)
-    assert.match(block, /<figcaption>[^<]+<\/figcaption>/)
+    assert.match(
+      block,
+      /<figcaption>[^<]+<a class="source" href="https:\/\/[^"]+">[^<]+<\/a><\/figcaption>/,
+    )
     assert.ok(readFileSync(src).length > 0)
     files.add(src)
   }

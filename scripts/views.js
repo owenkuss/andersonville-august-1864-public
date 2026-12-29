@@ -34,6 +34,14 @@ try {
   for (const tab of [page, plain]) {
     const imgs = tab.locator('figure img')
     assert.equal(await imgs.count(), 8)
+    const sources = await tab
+      .locator('figure figcaption .source')
+      .evaluateAll((links) => links.map((a) => a.href))
+    assert.equal(new Set(sources).size, 8)
+    assert.ok(sources.every((href) => href.startsWith('https://')))
+    assert.ok(sources[1].endsWith('#Page_31') && sources[3].endsWith('#p288'))
+    assert.equal(await tab.locator('figure:has(img):has(figcaption .source)').count(), 8)
+    assert.ok(!requests.some((url) => sources.includes(url)))
     for (const img of await imgs.all()) {
       await img.scrollIntoViewIfNeeded()
       await img.evaluate((n) => n.decode())

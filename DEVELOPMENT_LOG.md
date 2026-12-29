@@ -668,3 +668,7 @@ Settings now shows saved look sensitivity and ambient volume. The same control g
 ## Preview 0.161.0
 
 Added trial profiles for L. S. Pond and John W. Case with links to the corresponding park rows. Pond’s June arrival and fall departure support an interval assignment in an existing seat. Case’s estimated arrival stays unresolved. Kept estimated dates out of exact fields and corrected the anonymous figure count.
+
+## Preview 0.162.0
+
+Refreshed nine documentation captures from the v0.161.0 walk. Linked every gallery caption to a source, including Maile on the rail, McElroy on sewing supplies and Riddle’s photograph of the south end. No external downloads are required until visitors choose a source.

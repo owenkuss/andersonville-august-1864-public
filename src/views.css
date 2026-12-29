@@ -90,6 +90,16 @@ img {
   display: block;
   background: #221e19;
 }
+.source {
+  display: block;
+  width: fit-content;
+  font-size: 0.94rem;
+  text-decoration-color: #e9c79680;
+}
+.source:focus-visible {
+  outline: 2px solid #e9c796;
+  outline-offset: 3px;
+}
 figcaption {
   max-width: 70ch;
   margin: 0.7rem 0 0;
