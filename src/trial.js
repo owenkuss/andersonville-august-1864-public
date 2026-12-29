@@ -31,6 +31,7 @@ export const reviewedWitnesses = new Map([
   [48, 'mundy-r'],
   [49, 'kellogg-aa'],
   [56, 'williams-ct'],
+  [58, 'crouse-w'],
   [69, 'fisher-j'],
   [70, 'lull-hc'],
   [83, 'bogle-a'],

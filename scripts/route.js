@@ -178,6 +178,7 @@ try {
     'shatzel-ah',
     'chapin-cb',
     'goss-wl',
+    'crouse-w',
   ]) {
     const result = await page.evaluate(async (id) => {
       const { entryView } = await import('/src/entry-view.js')

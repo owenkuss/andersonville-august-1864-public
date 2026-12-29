@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs'
 
 const index = readTrial()
 test('each linked witness cites a scan inside the correct testimony and can be found by the index name', () => {
-  assert.equal(reviewedWitnesses.size, 26)
+  assert.equal(reviewedWitnesses.size, 27)
   assert.equal(new Set(reviewedWitnesses.values()).size, reviewedWitnesses.size)
   for (const [row, id] of reviewedWitnesses) {
     const p = people.find((p) => p.id === id)

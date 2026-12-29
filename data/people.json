@@ -1651,5 +1651,28 @@
       "WT220",
       "NWT"
     ]
+  },
+  {
+    "id": "crouse-w",
+    "name": "William Crouse",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "7th Pennsylvania Reserves",
+    "company": null,
+    "state": "Pennsylvania",
+    "capture": "1864-05-05",
+    "location": null,
+    "arrival": "1864-05-20",
+    "departure": "1864-09-15",
+    "outcome": "Left Andersonville on September 15, 1864. Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Crouse recalled spending two weeks at Lynchburg before reaching Andersonville. He described a trip under guard for wood and frequent visits just beyond the gate for medicine. His stay spans August 17, but he gave no location for that day.",
+    "sources": [
+      "WT255",
+      "WT256",
+      "WT257",
+      "NWT"
+    ]
   }
 ]

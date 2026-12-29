@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.157.0
+# Test results · Windows preview 0.158.0
+
+182 Node tests passed. SQLite integrity and the production build passed. The browser verified 23 named inspection views on the walking lane in the three graphics presets, including Crouse. His May to September interval, trips beyond the gate, scan pages and witness index link were checked separately.
+
+## Earlier baseline · Windows preview 0.157.0
 
 181 Node tests passed. SQLite integrity and the production build passed. Verified portrait and landscape drawing buffers on Chrome at emulated 2.5x density. Walk, look, pause, rotation and the Goss entrance passed. Physical devices remain untested.
 

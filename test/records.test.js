@@ -32,8 +32,19 @@ test('Shatzel has direct date evidence and the transfer precedes parole', () => 
     ['#page=45', '#page=4', '#page=13', '#page=50', '#page=14'],
   )
 })
+test('Crouse dates his stay, with trips beyond the gate and no exact August 17 location', () => {
+  const p = present.find((p) => p.id === 'crouse-w')
+  assert.equal(p.basis, 'interval')
+  assert.deepEqual([p.capture, p.arrival, p.departure], ['1864-05-05', '1864-05-20', '1864-09-15'])
+  assert.deepEqual(
+    p.sources.slice(0, 3).map((k) => new URL(sources[k][1]).hash),
+    ['#page=255', '#page=256', '#page=257'],
+  )
+  assert.match(p.note, /medicine/)
+  assert.equal(p.location, null)
+})
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 22)
+  assert.equal(present.length, 23)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -424,7 +435,7 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 19,
+    interval: 20,
     detail: 11,
     unknown: 42,
     excluded: 5,
