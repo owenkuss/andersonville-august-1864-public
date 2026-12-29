@@ -664,3 +664,7 @@ Kept stockade grain between the photographed plank seams and nail heads, with ma
 ## Preview 0.160.0
 
 Settings now shows saved look sensitivity and ambient volume. The same control governs touch and mouse rotation. Muting preserves the saved percentage, with a separate indication for zero volume and a spoken status for the volume slider.
+
+## Preview 0.161.0
+
+Added trial profiles for L. S. Pond and John W. Case with links to the corresponding park rows. Pond’s June arrival and fall departure support an interval assignment in an existing seat. Case’s estimated arrival stays unresolved. Kept estimated dates out of exact fields and corrected the anonymous figure count.

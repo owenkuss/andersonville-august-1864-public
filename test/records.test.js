@@ -32,6 +32,20 @@ test('Shatzel has direct date evidence and the transfer precedes parole', () => 
     ['#page=45', '#page=4', '#page=13', '#page=50', '#page=14'],
   )
 })
+test('an estimated endpoint can bracket August 17 without being a verified date', () => {
+  const pond = people.find((p) => p.id === 'pond-ls'),
+    witness = people.find((p) => p.id === 'case-jw')
+  assert.ok(present.includes(pond))
+  assert.equal(pond.basis, 'interval')
+  assert.equal(pond.arrival, '1864-06-28')
+  assert.equal(pond.departure, null)
+  assert.equal(pond.rank, null)
+  assert.ok(!present.includes(witness))
+  assert.equal(witness.basis, 'unknown')
+  assert.equal(witness.arrival, null)
+  assert.equal(witness.departure, '1864-09-17')
+  assert.match(witness.note, /around August 20/)
+})
 test('Crouse dates his stay, with trips beyond the gate and no exact August 17 location', () => {
   const p = present.find((p) => p.id === 'crouse-w')
   assert.equal(p.basis, 'interval')
@@ -44,7 +58,7 @@ test('Crouse dates his stay, with trips beyond the gate and no exact August 17 l
   assert.equal(p.location, null)
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 23)
+  assert.equal(present.length, 24)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -435,9 +449,9 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 20,
+    interval: 21,
     detail: 11,
-    unknown: 42,
+    unknown: 43,
     excluded: 5,
   })) {
     const group = profileGroup(basis)

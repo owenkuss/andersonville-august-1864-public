@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.160.0
+# Test results · Windows preview 0.161.0
+
+184 Node tests passed. SQLite integrity and the production build passed. Confirmed Pond’s entry position in the browser. All 24 named figures could be inspected in all three quality modes. The record tests distinguish an approximate fall departure from an arrival too close to August 17 to resolve.
+
+## Earlier baseline · Windows preview 0.160.0
 
 183 Node tests passed. SQLite integrity and the production build passed. Edge ran the production browser checks, including muting, changing a zero level and restoring audio, plus the accessible names and values of the three sliders. Frame times over 201 samples were 16.7 ms median and 17 ms at the 95th percentile on one Windows PC.
 

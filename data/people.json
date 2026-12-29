@@ -1674,5 +1674,49 @@
       "WT257",
       "NWT"
     ]
+  },
+  {
+    "id": "pond-ls",
+    "name": "L. S. Pond",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "2nd New York Heavy Artillery",
+    "company": null,
+    "state": "New York",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-06-28",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Pond dated his stay from June 28 and recalled leaving the stockade in late September or early October. He described distributing rations and serving as sergeant of a group of ninety. His formal rank, full given names and exact departure date remain unverified.",
+    "sources": [
+      "WT233",
+      "WT234",
+      "NWT"
+    ]
+  },
+  {
+    "id": "case-jw",
+    "name": "John W. Case",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "47th New York",
+    "company": null,
+    "state": "New York",
+    "capture": null,
+    "location": null,
+    "arrival": null,
+    "departure": "1864-09-17",
+    "outcome": "Left the stockade on September 17, 1864. Survived to testify at the trial.",
+    "basis": "unknown",
+    "note": "The park index lists John Case. The trial heading includes his middle initial. He placed his arrival around August 20 and described using crutches after a wound to his left foot and ankle. His estimate suggests he came after August 17 but does not fix the day.",
+    "sources": [
+      "WT243",
+      "WT244",
+      "NWT"
+    ]
   }
 ]
