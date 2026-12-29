@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.155.0
+# Test results · Windows preview 0.156.0
+
+180 Node tests passed. SQLite integrity and the production build passed. Checked the marsh view and measured 24,410 changed colour samples between two times above the creek. Repeating the same time produced no differences. Lighting, canopy motion and all linked views passed.
+
+## Earlier baseline · Windows preview 0.155.0
 
 180 Node tests passed. SQLite integrity and the production build passed. Checked the six faces at each ankle on all eight postures. The initial model exceeded the budget. Closing the crown and skull with triangle fans brought it to 198 triangles. All named views and lighting checks passed.
 

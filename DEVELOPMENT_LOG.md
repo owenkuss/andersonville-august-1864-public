@@ -644,3 +644,7 @@ Link 26 reviewed biographies to their specific entries in the National Park Serv
 ## Preview 0.155.0
 
 Close the visible ankle gap in the last ring of 3D people before the crowd switches to projected figures. Add six triangles per foot, carry the existing stride through to the toes and retain the person’s shoe or skin colour.
+
+## Preview 0.156.0
+
+Let the creek bed show through shallow water at the banks and vary the depth effect with the viewing angle. Add shorter ripples along the main current and filter them with distance. Check moving and repeated water samples with a fixed camera.

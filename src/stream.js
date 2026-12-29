@@ -63,18 +63,27 @@ export function createStream(ground, soil, time, sky) {
       vec2 small=texture2D(grainNormal,crossFlow*vec2(.57,.41)).rg-.5;
       vec2 big=texture2D(grainNormal,current*vec2(.25,.33)).rg-.5;
       float sediment=texture2D(silt,bed*.45).r;
-      float depth=smoothstep(.006,.12,streamPoint.z+(sediment-.23)*.13);
+      // The waterline follows the bed. Small wind ripples lose energy
+      // in the shallows. Keep the bank grain fixed as water moves past.
+      float roughBed=texture2D(silt,bed*1.83).r;
+      float column=streamPoint.z+.092*(sediment-.23)+.044*(roughBed-.23);
+      float depth=smoothstep(.004,.128,column);
       vec2 eddy=vec2(current.x*9.7+1.8*sin(current.y*4.3+elapsed*.43)+big.x*9.,
                       crossFlow.y*13.+sin(crossFlow.x*7.1)+big.y*9.);
       // Filter the two wave trains independently at grazing angles.
       vec2 wave=sin(eddy)*(1.-smoothstep(vec2(.64),vec2(2.8),fwidth(eddy)));
       float streak=texture2D(silt,current*vec2(.081,.78)+big*.24).r;
       float film=smoothstep(.16,.42,streak+.085*(1.-depth));
-      vec2 slope=(.23*small+.36*big+.021*wave)*(.29+.71*depth)*(1.-.43*film);
+      // Crossed capillary ripples are shorter than the channel mesh.
+      // Fade unresolved ripples to avoid glitter on the opposite bank.
+      vec2 phase=vec2(dot(current,vec2(33.,-14.)),dot(crossFlow,vec2(27.,31.)))
+        +3.5*wave+big*5.;
+      vec2 ripple=sin(phase)*(1.-smoothstep(vec2(.65),vec2(2.7),fwidth(phase)));
+      vec2 slope=(.26*small+.43*big+.032*wave+.031*ripple)*(.18+.82*depth)*(1.-.44*film);
       vec2 axis=normalize(vec2(1.,flowCoord.z));
       slope=mat2(axis.x,axis.y,-axis.y,axis.x)*slope;
       normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,slope.y));
-      roughnessFactor=mix(.27,.51,film);
+      roughnessFactor=mix(.212,.47,film)+.07*(1.-depth);
    `,
         )
         .replace(
@@ -88,8 +97,12 @@ export function createStream(ground, soil, time, sky) {
       vec3 above=min(sampleSky(ray),vec3(2.3));
       float horizon=smoothstep(.04,.255,ray.y);
       vec3 reflected=mix(vec3(.053,.041,.027),above*vec3(.54,.51,.46),horizon);
-      diffuseColor.a=.16+.84*smoothstep(-.012,.051,streamPoint.z+(sediment-.22)*.12);
-      outgoingLight*=mix(.63,.58,depth)*(.63+1.37*sediment);
+      // The optical path is longer when looking along the creek than
+      // when standing directly over the wet margin.
+      float path=max(column+.003*wave.x,0.)/max(.4,incidence);
+      diffuseColor.a=1.-exp(-path*(21.+9.*film));
+      outgoingLight*=mix(.47,.55,depth)*(.54+1.28*sediment);
+      outgoingLight*=1.+.55*(streak-.24)+.13*ripple.x*depth;
       outgoingLight+=vec3(.032,.022,.009)*film*(.44+sediment);
       outgoingLight=mix(outgoingLight,reflected,fresnel*(.18+.82*depth)*(1.-.4*film));
       #include <opaque_fragment>

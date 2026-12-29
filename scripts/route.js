@@ -96,6 +96,28 @@ try {
     }
   })
   console.log('Ground after preset changes', lighting)
+  // Look almost straight down over the channel centre to isolate water
+  // from moving figures. The same clock sample should be reproducible.
+  const water = await page.evaluate(async () => {
+    const { branch } = await import('/src/world.js')
+    const gl = document.querySelector('canvas').getContext('webgl2')
+    const view = { x: 16, z: branch(16), yaw: 0, pitch: -1.53 }
+    function read(t) {
+      window.sim.draw(view, t, 0)
+      const bytes = new Uint8Array(164 * 96 * 4)
+      gl.readPixels(556, 312, 164, 96, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
+      return bytes
+    }
+    const a = read(2.56),
+      b = read(3.78),
+      c = read(2.56)
+    return {
+      moving: a.filter((v, i) => Math.abs(v - b[i]) > 2).length,
+      repeat: a.filter((v, i) => v !== c[i]).length,
+    }
+  })
+  console.log('Channel color samples', water)
+  assert.ok(water.moving > 250 && water.repeat === 0, JSON.stringify(water))
   // Above the eastern stockade, only the tops of the trees move.
   const crowns = await page.evaluate(() => {
     const sim = window.sim,
