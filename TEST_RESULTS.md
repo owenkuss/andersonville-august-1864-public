@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.156.0
+# Test results · Windows preview 0.157.0
+
+181 Node tests passed. SQLite integrity and the production build passed. Verified portrait and landscape drawing buffers on Chrome at emulated 2.5x density. Walk, look, pause, rotation and the Goss entrance passed. Physical devices remain untested.
+
+## Earlier baseline · Windows preview 0.156.0
 
 180 Node tests passed. SQLite integrity and the production build passed. Checked the marsh view and measured 24,410 changed colour samples between two times above the creek. Repeating the same time produced no differences. Lighting, canopy motion and all linked views passed.
 

@@ -648,3 +648,7 @@ Close the visible ankle gap in the last ring of 3D people before the crowd switc
 ## Preview 0.156.0
 
 Let the creek bed show through shallow water at the banks and vary the depth effect with the viewing angle. Add shorter ripples along the main current and filter them with distance. Check moving and repeated water samples with a fixed camera.
+
+## Preview 0.157.0
+
+Increase rendering resolution on narrow, high-density screens at Balanced and High. Preserve the desktop and fallback limits. Exercise rotation, graphics changes and entry from a biography with emulated touch at 2.5 device pixels per CSS pixel.

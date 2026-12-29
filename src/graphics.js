@@ -46,11 +46,10 @@ export class Quality {
   }
   ratio(dpr, w, h) {
     const cap = [540, 720, 1080, 1536][this.level + 1]
-    return Math.min(
-      dpr,
-      [0.57, 0.75, 1, 1.5][this.level + 1],
-      cap / h,
-      cap * Math.sqrt(16 / (9 * w * h)),
-    )
+    // A narrow high-density phone otherwise enlarges one scene pixel
+    // across several display pixels. Keep Low and Reduced as fallbacks.
+    const compact = Math.min(1, Math.max(0, (600 - Math.min(w, h)) / 180))
+    const ceiling = [0.57, 0.75, 1 + 0.25 * compact, 1.5 + 0.5 * compact][this.level + 1]
+    return Math.min(dpr, ceiling, cap / h, cap * Math.sqrt(16 / (9 * w * h)))
   }
 }

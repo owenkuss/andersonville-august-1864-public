@@ -23,6 +23,27 @@ test('adaptive graphics reduce sustained load and recover gradually', () => {
   assert.equal(feed(q, 1200, 16), 1)
   assert.equal(q.level, 1)
 })
+test('small high-density views gain detail without raising fallback or desktop budgets', () => {
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+    [320, 568],
+    [412, 915],
+  ]) {
+    const q = new Quality(AUTO)
+    const balanced = q.ratio(3, w, h)
+    assert.ok(balanced > 1.1 && balanced <= 1.25)
+    assert.equal(q.ratio(1, w, h), 1)
+    assert.equal(q.ratio(3, 1280, 720), 1)
+    feed(q, 40, 100)
+    assert.equal(q.ratio(3, w, h), Math.min(0.75, 720 / h))
+    feed(q, 40, 100)
+    assert.equal(q.ratio(3, w, h), Math.min(0.57, 540 / h))
+    q.select(2)
+    assert.ok(q.ratio(3, w, h) > 1.5 && q.ratio(3, w, h) <= 2)
+    assert.equal(q.ratio(2, 1280, 720), 1.5)
+  }
+})
 test('manual options stay fixed and large displays respect the pixel budget', () => {
   for (const level of [0, 1, 2]) {
     const q = new Quality(level)

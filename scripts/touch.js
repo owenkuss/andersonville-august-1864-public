@@ -10,6 +10,7 @@ try {
   const page = await browser.newPage({
     isMobile: true,
     hasTouch: true,
+    deviceScaleFactor: 2.5,
     viewport: { width: 390, height: 844 },
   })
   page.setDefaultTimeout(45000)
@@ -25,6 +26,8 @@ try {
   )
   await tap('#enter')
   await page.waitForSelector('#pad')
+  const drawingBuffer = () => page.locator('#scene').evaluate((el) => [el.width, el.height])
+  assert.deepEqual(await drawingBuffer(), [487, 1055])
   assert.equal(await page.evaluate(() => !!document.pointerLockElement), false)
   await gesture('touchStart', finger(180, 360))
   await gesture('touchMove', finger(204, 373))
@@ -65,6 +68,16 @@ try {
   await page.setViewportSize({ width: 844, height: 390 })
   await page.waitForTimeout(430)
   await capture('landscape')
+  await tap('#pauseTouch')
+  await tap('#paused [data-show=settings]')
+  await page.selectOption('#quality', 'High')
+  assert.deepEqual(await drawingBuffer(), [1688, 780])
+  await page.selectOption('#quality', 'Low')
+  assert.deepEqual(await drawingBuffer(), [633, 292])
+  await page.selectOption('#quality', 'Auto')
+  assert.deepEqual(await drawingBuffer(), [1055, 487])
+  await tap('#done')
+  await tap('#done')
   assert.deepEqual(await plan(), after)
   const site = new URL('./', page.url()).href
   await page.setViewportSize({ width: 390, height: 844 })
