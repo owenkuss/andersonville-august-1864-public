@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.162.0
+# Test results · Windows preview 0.163.0
+
+184 Node tests passed. SQLite integrity and the production build passed. Chrome verified 29 trial references with biographies, the 13 linked figures available to inspect, the empty result for Case in the walk and restoration of the filtered list after a reload. The production walk and recovery checks passed.
+
+## Earlier baseline · Windows preview 0.162.0
 
 184 Node tests passed. SQLite integrity and the production build passed. After extending the caption check to require a descriptive caption and source, Chrome verified eight images at 1280 pixels wide, eight distinct links and navigation at narrow and wide sizes. Both the no-JavaScript gallery and WebGL fallback passed.
 

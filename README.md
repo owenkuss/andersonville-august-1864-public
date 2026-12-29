@@ -24,7 +24,7 @@ Compare the [covered well](docs/stockade-well-covered.jpg), [open shaft](docs/st
 
 ## Start on Windows
 
-Current preview 0.162.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.163.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 
@@ -47,7 +47,7 @@ At entry the first man a little right of center is assigned Ransom Augustus Chad
 
 [Find prisoner records and request data from the National Park Service](PRISONER_RESEARCH.md).
 
-In **Prisoner records**, choose **Wirz trial index** to browse 158 National Park Service references by name, unit or printed page. For example, [a search for page 233](docs/trial-index.jpg) returns two witnesses. A listing alone does not establish imprisonment. The [lookup guide](PRISONER_RESEARCH.md#search-the-wirz-trial) explains how to check each scan.
+In **Prisoner records**, choose **Wirz trial index** to browse 158 National Park Service references by name, unit or printed page. Choose [With a biography](https://owenkuss.github.io/andersonville-august-1864-public/records.html#scope=trial&witness=reviewed) or [In the walk](https://owenkuss.github.io/andersonville-august-1864-public/records.html#scope=trial&witness=walk) to narrow the index. For example, [a search for page 233](docs/trial-index.jpg) returns two witnesses. A listing alone does not establish imprisonment. The [lookup guide](PRISONER_RESEARCH.md#search-the-wirz-trial) explains how to check each scan.
 
 ### Rebuild or troubleshoot
 

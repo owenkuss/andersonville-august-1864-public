@@ -672,3 +672,7 @@ Added trial profiles for L. S. Pond and John W. Case with links to the correspon
 ## Preview 0.162.0
 
 Refreshed nine documentation captures from the v0.161.0 walk. Linked every gallery caption to a source, including Maile on the rail, McElroy on sewing supplies and Riddle’s photograph of the south end. No external downloads are required until visitors choose a source.
+
+## Preview 0.163.0
+
+Added shareable filters for trial references linked to a biography and the narrower set linked to a figure in the walk. Only explicitly reviewed row matches qualify. Name, unit and page queries search within the selected group.

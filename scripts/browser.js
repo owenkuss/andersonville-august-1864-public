@@ -1,4 +1,5 @@
 import { people, present } from '../src/identity.js'
+import { reviewedWitnesses } from '../src/trial.js'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
@@ -316,6 +317,35 @@ try {
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('10,707'))
   assert.equal(await page.locator('#profiles summary').count(), people.length)
   await page.selectOption('#scope', 'trial')
+  await page.selectOption('#witness', 'reviewed')
+  assert.ok(
+    (await page.innerText('#status')).includes(
+      'of ' + reviewedWitnesses.size + ' trial references with biographies',
+    ),
+  )
+  await page.fill('#query', 'Case')
+  await page.press('#query', 'Enter')
+  assert.equal(await page.locator('a.trialProfile[href="#profile=case-jw"]').count(), 1)
+  await page.selectOption('#witness', 'walk')
+  assert.equal(await page.locator('#trial li').count(), 0)
+  assert.match(await page.innerText('#status'), /Try All references/)
+  await page.fill('#query', '')
+  await page.press('#query', 'Enter')
+  await page.reload()
+  await page.waitForSelector('#trial li')
+  assert.equal(await page.inputValue('#witness'), 'walk')
+  const linked = new Set(reviewedWitnesses.values())
+  const expected = present
+    .filter((p) => linked.has(p.id))
+    .map((p) => '#profile=' + p.id)
+    .sort()
+  assert.deepEqual(
+    (await page.locator('.trialProfile').evaluateAll((nodes) => nodes.map((a) => a.hash))).sort(),
+    expected,
+  )
+  assert.ok(expected.includes('#profile=pond-ls'))
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.selectOption('#witness', '')
   assert.equal(await page.locator('#trial li').count(), 25)
   await page.getByRole('button', { name: /Show 25 more from Wirz trial/ }).press('Enter')
   assert.equal(await page.locator('#trial li').count(), 50)

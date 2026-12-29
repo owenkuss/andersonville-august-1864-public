@@ -8,11 +8,18 @@ import atwaterURL from '../data/atwater.tsv?url'
 import trialText from '../data/trial.tsv?raw'
 import { trialIndex, searchTrial, reviewedWitnesses } from './trial.js'
 const trialRows = trialIndex(trialText)
+const witnessesInWalk = new Set(present.map((p) => p.id))
+const trialGroups = new Map([
+  ['', trialRows],
+  ['reviewed', trialRows.filter((row) => reviewedWitnesses.has(row.row))],
+  ['walk', trialRows.filter((row) => witnessesInWalk.has(reviewedWitnesses.get(row.row)))],
+])
 const testimonyByProfile = new Map(
   trialRows.filter((r) => reviewedWitnesses.has(r.row)).map((r) => [reviewedWitnesses.get(r.row), r]),
 )
 const $ = (id) => document.getElementById(id)
 const scope = $('scope'),
+  witness = $('witness'),
   unit = $('unit'),
   day = $('day'),
   section = $('section'),
@@ -307,17 +314,28 @@ function search(value, refocus = false, preserveProfiles = false) {
   $('sectionPicker').hidden = scope.value !== 'sections'
   $('dayPicker').hidden = scope.value !== 'august'
   $('unitPicker').hidden = scope.value !== 'units'
+  $('trialPicker').hidden = scope.value !== 'trial'
   for (const id of preserveProfiles ? ['ransom', 'atwater'] : ['profiles', 'trial', 'ransom', 'atwater'])
     $(id).replaceChildren()
   const name = value.trim()
   if (scope.value === 'trial') {
-    const results = searchTrial(trialRows, name)
+    const pool = trialGroups.get(witness.value)
+    const results = searchTrial(pool, name)
     $('status').textContent =
       results.length +
       ' of ' +
-      trialRows.length +
+      pool.length +
       ' trial references' +
-      (!results.length ? ' · Try a name, unit or printed page such as 233.' : '')
+      (witness.value === 'walk'
+        ? ' linked to figures in the walk'
+        : witness.value === 'reviewed'
+          ? ' with biographies'
+          : '') +
+      (!results.length
+        ? witness.value
+          ? ' · Try All references or a different spelling.'
+          : ' · Try a name, unit or printed page such as 233.'
+        : '')
     trialList(results)
     return
   }
@@ -407,6 +425,7 @@ function visit(value, refocus = false) {
   if (scope.value !== 'all') params.set('scope', scope.value)
   if (scope.value === 'sections' && section.value) params.set('section', section.value)
   if (scope.value === 'august') params.set('day', day.value)
+  if (scope.value === 'trial' && witness.value) params.set('witness', witness.value)
   if (scope.value === 'units' && unit.value) params.set('unit', unit.value)
   if (value.trim()) params.set('q', value.trim())
   const hash = params.size ? '#' + params.toString() : ''
@@ -481,6 +500,8 @@ function restore() {
       ? filter
       : 'all'
   day.value = filter === 'august' ? (params.get('day') ?? '17') : '17'
+  const selectedGroup = params.get('witness')
+  witness.value = filter === 'trial' && trialGroups.has(selectedGroup) ? selectedGroup : ''
   const requestedUnit = params.get('unit') || ''
   unit.value = filter === 'units' ? requestedUnit : ''
   const key = params.get('section')
@@ -507,6 +528,7 @@ form.onsubmit = (e) => {
   visit(field.value)
 }
 day.onchange =
+  witness.onchange =
   unit.onchange =
   section.onchange =
   scope.onchange =
