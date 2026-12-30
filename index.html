@@ -136,7 +136,13 @@
         /></label>
         <label><span>Keyboard turn <span class="settingValue" id="turnValue" aria-hidden="true"></span></span><input type="range" id="turn" min="20" max="140" value="74" /></label>
         <label><span>Ambient volume <span class="settingValue" id="volumeValue" aria-hidden="true"></span></span><input type="range" id="volume" min="0" max="100" value="45" /></label>
-        <label>Reduce motion<input type="checkbox" id="reduce" /></label>
+        <label>Head bob
+          <select id="bob">
+            <option value="device">Device</option>
+            <option value="off">Off</option>
+            <option value="on">On</option>
+          </select>
+        </label>
         <label>Show performance<input type="checkbox" id="metrics" /></label>
       </div>
       <div id="help" hidden>

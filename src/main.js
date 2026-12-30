@@ -70,26 +70,40 @@ let last = 0,
   lockSeen = false,
   muted = false,
   view = ''
-const fields = ['quality', 'sensitivity', 'turn', 'volume', 'reduce', 'metrics']
+const fields = ['quality', 'sensitivity', 'turn', 'volume', 'bob', 'metrics']
 let touch = false
 const clearTouch = touchControls(
   $('pad'),
   canvas,
   () => touch && running,
-  (x, z) => walking.steer(x, z, performance.now(), pos, sim.world, audio, $('reduce').checked),
+  (x, z) => walking.steer(x, z, performance.now(), pos, sim.world, audio, reducedMotion()),
   rotate,
 )
 tapAction($('pauseTouch'), () => {
   if (running) show('paused')
 })
-$('reduce').checked = matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+const bob = $('bob')
+function reducedMotion() {
+  return bob.value === 'off' || (bob.value === 'device' && motionPreference.matches)
+}
+function refreshMotion() {
+  bob.options[0].textContent = motionPreference.matches ? 'Device · Off' : 'Device · On'
+  if (reducedMotion()) walking.bob = 0
+}
+motionPreference.addEventListener('change', refreshMotion)
 try {
   const prefs = JSON.parse(localStorage.getItem('camp-settings')) || {}
   for (const key of fields)
     if (key in prefs) $(key)[$(key).type === 'checkbox' ? 'checked' : 'value'] = prefs[key]
   if ($('quality').selectedIndex < 0) $('quality').value = 'Auto'
+  // Older previews saved the initial checkbox even without user input.
+  // Keep a previously saved request for a steady camera.
+  if (!Object.hasOwn(prefs, 'bob') && prefs.reduce === true) bob.value = 'off'
+  if (bob.selectedIndex < 0) bob.value = 'device'
   muted = !!prefs.muted
 } catch {}
+refreshMotion()
 function volume() {
   audio.gain(running && !muted ? +$('volume').value / 100 : 0)
   const off = muted || +$('volume').value === 0
@@ -123,6 +137,7 @@ function mute() {
 for (const key of fields)
   $(key).oninput = () => {
     if (key === 'volume') muted = false
+    if (key === 'bob') refreshMotion()
     if (key === 'quality' && sim) {
       sim.setQuality($('quality').selectedIndex)
       if (active && !running) sim.draw(pos, elapsed, walking.bob)
@@ -461,12 +476,11 @@ window.onkeydown = (e) => {
     e.preventDefault()
     return
   }
-  if (walking.change(e.code, true, performance.now(), pos, sim.world, audio, $('reduce').checked))
+  if (walking.change(e.code, true, performance.now(), pos, sim.world, audio, reducedMotion()))
     e.preventDefault()
 }
 window.onkeyup = (e) => {
-  if (running)
-    walking.change(e.code, false, performance.now(), pos, sim.world, audio, $('reduce').checked)
+  if (running) walking.change(e.code, false, performance.now(), pos, sim.world, audio, reducedMotion())
   if (running) keyboard.change(e.code, false, pos, performance.now(), +$('turn').value)
 }
 function frame(now) {
@@ -476,7 +490,7 @@ function frame(now) {
   last = now
   elapsed += dt
   keyboard.advance(pos, performance.now(), +$('turn').value)
-  walking.advance(performance.now(), pos, sim.world, audio, $('reduce').checked)
+  walking.advance(performance.now(), pos, sim.world, audio, reducedMotion())
   sim.draw(pos, elapsed, walking.bob)
   if (elapsed >= lookAt) {
     identify(sim.focus())

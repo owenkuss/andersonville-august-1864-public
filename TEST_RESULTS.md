@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.188.0
+# Test results · Windows preview 0.189.0
+
+206 Node tests passed. SQLite integrity and the production build passed. Chrome verified live device preference changes, explicit override persistence, legacy settings and a full walk. Touch emulation passed after widening the control to show the selected device setting at 320 px.
+
+## Earlier baseline · Windows preview 0.188.0
 
 206 Node tests passed. SQLite integrity and the production build passed. Verified eastward travel, slower motion across wide water, clearance above the bed, exact clock replay and a budget under 3,000 added triangles. Chrome completed all 29 named inspections and a new close view of the channel.
 

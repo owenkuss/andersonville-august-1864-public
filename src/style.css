@@ -716,6 +716,9 @@ dialog:has(#plan:not([hidden])) {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 8px;
   }
+  #settings label:has(#bob) {
+    grid-template-columns: minmax(0, 1fr) minmax(136px, auto);
+  }
   .settingValue {
     display: block;
   }

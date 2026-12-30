@@ -778,3 +778,7 @@ Refreshed all eight gallery views from the verified v0.186.0 route and added two
 ## Preview 0.188.0
 
 Added small pieces of floating wood to Stockade Branch. They follow the water level, travel downstream with the existing surface flow and slow in wider water. The simulation computes positions from scene time so pauses and shared views remain repeatable.
+
+## Preview 0.189.0
+
+Replaced the saved Reduce motion checkbox with a Head bob setting that follows device changes by default. Explicit On and Off choices persist across visits. Older saved reductions keep the camera steady, and the menu shows the effective device setting.

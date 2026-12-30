@@ -280,7 +280,18 @@ try {
     'Auto',
   )
   await page.selectOption('#quality', 'Low')
-  await page.check('#reduce')
+  assert.equal(await page.inputValue('#bob'), 'device')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(
+    () => document.querySelector('#bob').selectedOptions[0].textContent === 'Device · Off',
+  )
+  await page.selectOption('#bob', 'off')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForFunction(
+    () => document.querySelector('#bob').options[0].textContent === 'Device · On',
+  )
+  assert.equal(await page.inputValue('#bob'), 'off')
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('camp-settings')).bob), 'off')
   await page.click('#done')
   await page.waitForSelector('#paused')
   await page.click('#done')
@@ -655,6 +666,7 @@ try {
   await page.click('.entryView')
   await page.waitForSelector('#cover')
   assert.match(await page.innerText('.lead'), /Shatzel.*Dated entry/)
+  assert.equal(await page.inputValue('#bob'), 'off')
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.click('#enter')
   await page.waitForSelector('#identity')

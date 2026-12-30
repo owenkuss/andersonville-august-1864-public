@@ -24,6 +24,34 @@ try {
   await page.goto(
     live ? 'https://owenkuss.github.io/andersonville-august-1864-public/' : server.resolvedUrls.local[0],
   )
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await tap('#cover [data-show=settings]')
+  await page.waitForFunction(
+    () => document.querySelector('#bob').selectedOptions[0].textContent === 'Device · Off',
+  )
+  await capture('settings')
+  assert.ok(
+    await page.locator('#bob').evaluate((select) => {
+      const text = document.createElement('span')
+      const style = getComputedStyle(select)
+      text.style.font = style.font
+      text.style.position = 'absolute'
+      text.style.whiteSpace = 'nowrap'
+      text.textContent = select.selectedOptions[0].textContent
+      document.body.append(text)
+      const needed =
+        text.getBoundingClientRect().width +
+        parseFloat(style.paddingLeft) +
+        parseFloat(style.paddingRight) +
+        20
+      text.remove()
+      return needed <= select.clientWidth && select.getBoundingClientRect().right <= innerWidth
+    }),
+  )
+  await tap('#done')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 390, height: 844 })
   await tap('#enter')
   await page.waitForSelector('#pad')
   const drawingBuffer = () => page.locator('#scene').evaluate((el) => [el.width, el.height])
