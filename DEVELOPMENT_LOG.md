@@ -738,3 +738,7 @@ Made the title follow viewpoint links pasted into the same tab and browser Back.
 ## Preview 0.178.0
 
 Linked Patrick Bradley, George Conway, Charles E. Tibbles and John H. Goldsmith to the NPS witness index and the trial scans. Bradley and Conway have interval evidence. Burial duty and a later arrival keep Tibbles and Goldsmith out of the walk. Reused two existing seats and kept the total at 32,500.
+
+## Preview 0.179.0
+
+Added the reviewed witness links to the offline SQLite database. The build now compares each printed name, page range, navigation range and profile link with the source index. A query shows how to keep two similar names separate.

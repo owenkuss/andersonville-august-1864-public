@@ -1,5 +1,23 @@
 import assert from 'node:assert/strict'
 
+// A matching surname alone is never sufficient to create a link.
+export function verifyWitnessLinks(db, trial, reviewed) {
+  const result = db
+    .prepare(
+      `
+ SELECT t.row_number,t.printed_name,t.printed_pages,t.navigation,l.profile
+ FROM trial_index t LEFT JOIN trial_profile l USING(row_number)
+ ORDER BY t.row_number`,
+    )
+    .all()
+  assert.deepEqual(
+    result.map((r) => [r.row_number, r.printed_name, r.printed_pages, r.navigation, r.profile]),
+    trial.map((r) => [r.row, r.name, r.pages, r.navigation, reviewed.get(r.row) ?? null]),
+    'Witness index or biography link mismatch',
+  )
+  assert.equal(db.prepare('SELECT count(*) AS n FROM trial_profile').get().n, reviewed.size)
+}
+
 // Foreign keys and counts alone cannot catch swapped citations.
 export function verifyEvidence(db, people, sources) {
   const rows = db.prepare(`

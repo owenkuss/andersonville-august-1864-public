@@ -1,4 +1,5 @@
-import { verifyEvidence } from './evidence.js'
+import { verifyEvidence, verifyWitnessLinks } from './evidence.js'
+import { reviewedWitnesses } from '../src/trial.js'
 import { readTrial } from './trial.js'
 import { variants } from '../src/profile-names.js'
 import './data.js'
@@ -43,6 +44,11 @@ db.exec(`
     row_number INTEGER PRIMARY KEY, source_id TEXT NOT NULL REFERENCES source(id),
     printed_name TEXT NOT NULL, party TEXT, unit TEXT, affiliation TEXT, printed_pages TEXT NOT NULL, navigation TEXT NOT NULL
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS trial_profile(
+    row_number INTEGER PRIMARY KEY REFERENCES trial_index(row_number),
+    profile TEXT NOT NULL REFERENCES person(id)
+  ) STRICT;
+  DELETE FROM trial_profile;
   DELETE FROM trial_index;
   CREATE TABLE IF NOT EXISTS name_variant(
     profile TEXT NOT NULL, name TEXT NOT NULL, citation TEXT NOT NULL,
@@ -105,6 +111,8 @@ for (const r of trial)
     r.pages,
     r.navigation,
   )
+const linkWitness = db.prepare('INSERT INTO trial_profile(row_number,profile) VALUES(?,?)')
+for (const [row, profile] of reviewedWitnesses) linkWitness.run(row, profile)
 for (const [n, ...values] of rows) {
   record.run('JR-list', Number(n), ...values.map((s) => s || null))
 }
@@ -120,6 +128,7 @@ try {
   assert.deepEqual(ids('SELECT id FROM eligible'), present.map((p) => p.id).sort())
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM trial_index').get().n, trial.length)
   verifyEvidence(db, people, sources)
+  verifyWitnessLinks(db, trial, reviewedWitnesses)
   const aliases = db.prepare('SELECT profile,name,citation FROM name_variant ORDER BY rowid').all()
   assert.deepEqual(
     aliases.map((v) => [v.profile, v.name, v.citation]),
@@ -145,6 +154,7 @@ for (const table of [
   'atwater_ocr',
   'shared_grave_readings',
   'trial_index',
+  'trial_profile',
 ])
   console.log(table, db.prepare('SELECT COUNT(*) AS n FROM ' + table).get().n)
 db.close()

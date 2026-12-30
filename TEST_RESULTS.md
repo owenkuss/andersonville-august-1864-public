@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.178.0
+# Test results · Windows preview 0.179.0
+
+199 Node tests passed. SQLite integrity and the production build passed. The documented SQL returned rows 50 and 93 with a profile only on 50. All 37 reviewed links are present and 17 join to eligible. Tests rejected a shifted row, changed navigation and an extra unreviewed link.
+
+## Earlier baseline · Windows preview 0.178.0
 
 198 Node tests passed. SQLite integrity and the production build passed. Checked uncertain dates, burial duty and the October arrival. All 37 links point to testimony in the indexed page spans. Chrome verified all 28 named inspections and completed the three graphics presets.
 
