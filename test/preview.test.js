@@ -1,10 +1,39 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { nextPreview } from '../scripts/next-preview.js'
+
+test('preview bumps leave a dependency at the old app version intact', () => {
+  const version = '0.163.0'
+  const pkg = { name: 'walk', version, dependencies: { library: version } }
+  const dep = { version, resolved: 'https://example.org/library-0.163.0.tgz', integrity: 'unchanged' }
+  const lock = { name: 'walk', version, packages: { '': pkg, 'node_modules/library': dep } }
+  const readme = 'Current preview 0.163.0. Earlier captures used 0.163.0.'
+  const next = nextPreview(pkg, lock, readme, 'v0.164.0')
+  const bumped = { ...pkg, version: '0.164.0' }
+  assert.deepEqual(next['package.json'], bumped)
+  assert.deepEqual(next['package-lock.json'], {
+    ...lock,
+    version: bumped.version,
+    packages: { '': bumped, 'node_modules/library': dep },
+  })
+  assert.equal(next['README.md'], 'Current preview 0.164.0. Earlier captures used 0.163.0.')
+  assert.equal(dep.version, version)
+  for (const invalid of ['v0.163.0', 'v0.165.0', 'v0.164.1', undefined])
+    assert.throws(() => nextPreview(pkg, lock, readme, invalid))
+  assert.throws(() => nextPreview(pkg, { ...lock, version: '0.162.0' }, readme, 'v0.164.0'))
+  assert.throws(() => nextPreview(pkg, lock, readme.repeat(2), 'v0.164.0'))
+})
 
 test('the public preview version and local screenshot links resolve in a fresh checkout', () => {
   const readme = readFileSync('README.md', 'utf8')
-  const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+  const { version } = pkg
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'))
+  const root = lock.packages['']
+  assert.equal(lock.version, version)
+  for (const key of ['name', 'version', 'dependencies', 'devDependencies'])
+    assert.deepEqual(root[key], pkg[key])
   assert.ok(readme.includes('Current preview ' + version + '.'))
   const references = new Set(Array.from(readme.matchAll(/\]\((docs\/[^)]+\.jpg)\)/g), (m) => m[1]))
   assert.ok(references.has('docs/stockade-view.jpg'))

@@ -706,3 +706,7 @@ Linked four more witnesses to reviewed biographies. Sidney Smith and Thomas H. H
 ## Preview 0.170.0
 
 Added wind-driven high clouds sampled on a horizontal plane in world space. The same density, clock and sky evaluation drive reflections in Stockade Branch. The horizon, sun direction and terrain contrast remain unchanged. No fog or external download.
+
+## Preview 0.171.0
+
+Added a release command that validates the next tag and changes the two package roots and README marker. Tests cover the v0.164.0 dependency collision and reject stale or skipped releases. Updated the Windows release instructions.

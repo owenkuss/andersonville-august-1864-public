@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.170.0
+# Test results · Windows preview 0.171.0
+
+192 Node tests passed. SQLite integrity and the production build passed. Ran the new command for this release. A clean npm ci in an isolated directory installed 21 packages. Only two root version lines changed in the lockfile. A regression exercise keeps a matching package pin and its tarball URL intact.
+
+## Earlier baseline · Windows preview 0.170.0
 
 191 Node tests passed. SQLite integrity and the production build passed. Chrome observed 164,137 changed sky channel samples over 40 seconds of scene time and no difference after replaying the original time. Water and tree motion, opening budgets and 26 named inspections passed. Reviewed the opening view for horizon clarity.
 
