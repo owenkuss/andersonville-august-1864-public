@@ -730,3 +730,7 @@ Updated the surface normals on faces, hair and headwear when figures turn or bow
 ## Preview 0.176.0
 
 Added a dented half-canteen dish based on Ransom’s May account, using a surviving Army canteen as a scale reference. Replaced a subset of cups in roomy shelters and matched the contact mark to the wider base. Added a route view for visual review.
+
+## Preview 0.177.0
+
+Made the title follow viewpoint links pasted into the same tab and browser Back. Changing the address during a walk changes only the next entrance, never the observer’s current position. Added a browser regression covering an invalid fragment, Back, and a return to title.

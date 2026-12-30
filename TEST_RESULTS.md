@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.176.0
+# Test results · Windows preview 0.177.0
+
+197 Node tests passed. SQLite integrity and the production build passed. Chrome completed the production walkthrough, including a shared view, invalid same-tab address, browser Back, preserved plan marker, title reset and graphics recovery.
+
+## Earlier baseline · Windows preview 0.176.0
 
 197 Node tests passed. SQLite integrity and the production build passed. Checked the rim, bowl depth, and placement choices. Chrome rendered the dish view and all 26 named inspections on three quality presets.
 

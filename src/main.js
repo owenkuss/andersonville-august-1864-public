@@ -16,9 +16,18 @@ const canvas = $('scene'),
   audio = new Soundscape()
 const requested = new URLSearchParams(location.search).get('near')
 const person = present.find((p) => p.id === requested)
-const viewpoint = person ? null : readViewpoint(location.hash)
-if (person || viewpoint) {
-  document.querySelector('.lead').textContent = viewpoint
+const lead = document.querySelector('.lead')
+const ordinaryLead = lead.textContent
+let viewpoint
+// A link pasted into this tab can change the fragment without reloading.
+// Update the next entrance only. Never move an observer mid-walk.
+function syncEntrance() {
+  viewpoint = person ? null : readViewpoint(location.hash)
+  if (!person && !viewpoint) {
+    lead.textContent = ordinaryLead
+    return
+  }
+  lead.textContent = viewpoint
     ? 'Begin at a shared viewpoint in the reconstruction. Positions and appearances are approximate.'
     : 'Begin near ' +
       person.name +
@@ -29,11 +38,13 @@ if (person || viewpoint) {
   usual.textContent = 'Use the north slope entrance'
   usual.href = './'
   usual.id = 'standardEntry'
-  document.querySelector('.lead').append(' ', usual)
+  lead.append(' ', usual)
   if (person)
     document.querySelector('.recordsLink').href =
       './records.html#profile=' + encodeURIComponent(person.id)
 }
+syncEntrance()
+if (!person) window.addEventListener('hashchange', syncEntrance)
 const enterLabel = $('enter').querySelector('span')
 const defaultLabel = enterLabel.textContent
 let saved = history.state?.walkRecovery

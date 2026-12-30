@@ -662,9 +662,26 @@ try {
   await page.goto(shared)
   await page.waitForSelector('#standardEntry')
   assert.match(await page.innerText('.lead'), /shared viewpoint/)
+  await page.evaluate(() => {
+    location.hash = '#view=1,invalid'
+  })
+  await page.waitForSelector('#standardEntry', { state: 'detached' })
+  assert.match(await page.innerText('.lead'), /historical reconstruction/)
+  await page.goBack()
+  await page.waitForSelector('#standardEntry')
+  assert.match(await page.innerText('.lead'), /shared viewpoint/)
   await page.click('#enter')
   await page.waitForSelector('#walk')
   assert.equal(await recoveryMarker(), beforeLoss)
+  await page.evaluate(() => {
+    location.hash = ''
+  })
+  await page.waitForSelector('#standardEntry', { state: 'detached' })
+  assert.equal(await page.getAttribute('[data-marker]', 'transform'), beforeLoss)
+  await page.click('#done')
+  await page.click('#leave')
+  await page.waitForSelector('#cover')
+  assert.match(await page.innerText('.lead'), /historical reconstruction/)
   assert.deepEqual(failures, [])
 } catch (error) {
   console.error(
