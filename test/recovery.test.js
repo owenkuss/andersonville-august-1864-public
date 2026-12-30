@@ -26,20 +26,20 @@ test('a viewpoint round trips without settings, near-zero angles or edge positio
   ])
     assert.equal(readViewpoint('#view=' + s), null)
 })
-test('all eight gallery links land in distinct unobstructed positions', () => {
+test('all ten gallery links land in distinct unobstructed positions', () => {
   const world = makeWorld()
   const params = Array.from(
     readFileSync('views.html', 'utf8').matchAll(/href="\.\/(#view=[^"]+)"/g),
     (m) => m[1],
   )
-  assert.equal(params.length, 8)
+  assert.equal(params.length, 10)
   const points = new Set()
   for (const hash of params) {
     const saved = readViewpoint(hash)
     assert.ok(recoveryView(saved, world), hash)
     points.add([saved.x, saved.z].join(','))
   }
-  assert.equal(points.size, 8)
+  assert.equal(points.size, 10)
 })
 test('restoring graphics copies just the camera and elapsed time', () => {
   const next = recoveryView(

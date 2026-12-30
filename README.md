@@ -1,6 +1,6 @@
 # Andersonville · August 17, 1864
 
-**[Open the walk](https://owenkuss.github.io/andersonville-august-1864-public/)** · [See eight views without WebGL](https://owenkuss.github.io/andersonville-august-1864-public/views.html) · [Search prisoner records](https://owenkuss.github.io/andersonville-august-1864-public/records.html)
+**[Open the walk](https://owenkuss.github.io/andersonville-august-1864-public/)** · [See ten views without WebGL](https://owenkuss.github.io/andersonville-august-1864-public/views.html) · [Search prisoner records](https://owenkuss.github.io/andersonville-august-1864-public/records.html)
 
 Use a browser with WebGL 2. Choose **Enter the stockade**, move with **W A S D** and look around with the mouse or arrow keys. Press **P** to pause.
 
@@ -12,7 +12,7 @@ The real-time walk is procedural and still short of photorealism. The title imag
 
 ![In the simulation, a bare lane leads downhill past improvised shelters toward the crowded opposite slope.](docs/stockade-view.jpg)
 
-*Opening view and [eight captioned stills](https://owenkuss.github.io/andersonville-august-1864-public/views.html) captured in the v0.170.0 walk at 1280 × 720 on Balanced quality. Each gallery caption links to a source for comparison. Select **Start the walk here** to enter the scene from that camera position. The animation continues when you enter.*
+*Opening view and [ten captioned stills](https://owenkuss.github.io/andersonville-august-1864-public/views.html) captured in the v0.186.0 walk at 1280 × 720 on Balanced quality. Each gallery caption links to a source for comparison. Select **Start the walk here** to enter the scene from that camera position. The animation continues when you enter.*
 
 [Stockade Branch](docs/stockade-branch.jpg) · [Wet ground](docs/stockade-marsh.jpg) · [Vegetation by the deadline](docs/stockade-rail.jpg) · [Clothing close-up](docs/stockade-clothing.jpg) · [Stitched knee repair](docs/stockade-repair.jpg) · [Stockade plan](docs/stockade-plan.jpg)
 
@@ -24,7 +24,7 @@ Compare the [covered well](docs/stockade-well-covered.jpg), [open shaft](docs/st
 
 ## Start on Windows
 
-Current preview 0.186.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
+Current preview 0.187.0. See the [development log](DEVELOPMENT_LOG.md) for changes.
 
 Double-click **Start Walk.cmd** in the project folder. Keep its window open. If the browser does not open, copy the Local URL printed in that window into Chrome or Edge. Select **Enter the stockade** and allow a few seconds for the first scene. Stop the server with Ctrl+C in that window. Use HTTP to load the modules. Opening index.html directly from Explorer will fail.
 

@@ -770,3 +770,7 @@ Gave the webbing on existing suspenders a worn edge, woven ribs and local contac
 ## Preview 0.186.0
 
 Reviewed four more NPS index entries against printed trial testimony. Kept Robert Tate and Samuel J. M. Andrews in work or hospital records and William B. Francis outside the August 17 population. Assigned George W. Gray to one existing seat by interval inference and left his disputed departure date blank.
+
+## Preview 0.187.0
+
+Refreshed all eight gallery views from the verified v0.186.0 route and added two close-ups with historical comparisons. The half-canteen dish and suspenders open at their exact viewpoints in the walk. The text and all ten images remain accessible without JavaScript or WebGL.

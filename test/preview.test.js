@@ -55,11 +55,11 @@ test('the Pages links and bundled third-party notices are available to all entry
   }
 })
 
-test('the lightweight page is independent of scripts and uses eight captioned captures', () => {
+test('the lightweight page is independent of scripts and uses ten captioned captures', () => {
   const html = readFileSync('views.html', 'utf8')
   assert.doesNotMatch(html, /<script\b|<canvas\b/i)
   const figures = Array.from(html.matchAll(/<figure id="[a-z-]+">([\s\S]+?)<\/figure>/g), (m) => m[1])
-  assert.equal(figures.length, 8)
+  assert.equal(figures.length, 10)
   const files = new Set()
   for (const block of figures) {
     const src = block.match(/src="(.\/docs\/stockade-[a-z-]+\.jpg)"/)[1]
@@ -71,5 +71,5 @@ test('the lightweight page is independent of scripts and uses eight captioned ca
     assert.ok(readFileSync(src).length > 0)
     files.add(src)
   }
-  assert.equal(files.size, 8)
+  assert.equal(files.size, 10)
 })
