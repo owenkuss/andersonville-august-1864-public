@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.168.0
+# Test results · Windows preview 0.169.0
+
+190 Node tests passed. SQLite integrity and the production build passed. Checked the government trial scans on printed pages 199 to 202, 315 and 319. All 26 assigned profiles were inspectable at all three graphics levels. Confirmed the two work details remain outside the walk and tested both unresolved departure dates.
+
+## Earlier baseline · Windows preview 0.168.0
 
 189 Node tests passed. SQLite integrity and the production build passed. Checked closed rims, attachment bounds and both geometry budgets. The Chrome route retained the floor shadow and all 24 named inspections across three presets. Reviewed the close shelter view.
 

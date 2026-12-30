@@ -1718,5 +1718,92 @@
       "WT244",
       "NWT"
     ]
+  },
+  {
+    "id": "smith-s",
+    "name": "Sidney Smith",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "14th Connecticut",
+    "company": null,
+    "state": "Connecticut",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-05-23",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Smith placed his stay between May 23 and the end of September. He remembered a tent close to the deadline and an incident at the gate in August. He did not specify the day. The park also lists a different witness, Sidney B. Smith of Alabama.",
+    "sources": [
+      "WT237",
+      "WT238",
+      "NWT"
+    ]
+  },
+  {
+    "id": "horne-th",
+    "name": "Thomas H. Horne",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "102nd New York Volunteers",
+    "company": null,
+    "state": "New York",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-07-29",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Horne recalled searching for a place to lie down when he entered. He described conditions inside in August, September and October. He gave no exact departure date. The park index omits his middle initial.",
+    "sources": [
+      "WT239",
+      "WT240",
+      "NWT"
+    ]
+  },
+  {
+    "id": "younker-jl",
+    "name": "John L. Younker",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "12th United States Infantry",
+    "company": null,
+    "state": null,
+    "capture": null,
+    "location": null,
+    "arrival": "1864-06-16",
+    "departure": "1864-09-12",
+    "outcome": "Survived to testify at the trial.",
+    "basis": "detail",
+    "note": "Younker said he spent one month inside. He began cemetery duty on July 16 and continued there for the rest of his stay. His service in a regular army unit does not establish a state of service.",
+    "sources": [
+      "WT353",
+      "WT357",
+      "NWT"
+    ]
+  },
+  {
+    "id": "stone-jp",
+    "name": "James P. Stone",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "2nd Vermont Volunteers",
+    "company": null,
+    "state": "Vermont",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-02-29",
+    "departure": "1864-09-19",
+    "outcome": "Survived to testify at the trial.",
+    "basis": "detail",
+    "note": "Stone recalled two months inside the stockade, followed by work tending fires in the bakery. He returned to the enclosure on September 1. His prison dates span August 17 but his bakery assignment keeps him out of the walk.",
+    "sources": [
+      "WT357",
+      "NWT"
+    ]
   }
 ]

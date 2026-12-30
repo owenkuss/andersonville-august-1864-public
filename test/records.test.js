@@ -46,6 +46,23 @@ test('an estimated endpoint can bracket August 17 without being a verified date'
   assert.equal(witness.departure, '1864-09-17')
   assert.match(witness.note, /around August 20/)
 })
+test('testimony separates prisoners on outside details from two stays inside the stockade', () => {
+  for (const [id, arrival, end, inside] of [
+    ['smith-s', '1864-05-23', null, true],
+    ['horne-th', '1864-07-29', null, true],
+    ['younker-jl', '1864-06-16', '1864-09-12', false],
+    ['stone-jp', '1864-02-29', '1864-09-19', false],
+  ]) {
+    const person = people.find((p) => p.id === id)
+    assert.equal(present.includes(person), inside)
+    assert.deepEqual(
+      [person.arrival, person.departure, person.basis],
+      [arrival, end, inside ? 'interval' : 'detail'],
+    )
+  }
+  assert.equal(lookup('Smith Sidney').reviewed[0].regiment, '14th Connecticut')
+  assert.equal(lookup('Younker').reviewed[0].state, null)
+})
 test('Crouse dates his stay, with trips beyond the gate and no exact August 17 location', () => {
   const p = present.find((p) => p.id === 'crouse-w')
   assert.equal(p.basis, 'interval')
@@ -58,7 +75,7 @@ test('Crouse dates his stay, with trips beyond the gate and no exact August 17 l
   assert.equal(p.location, null)
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 24)
+  assert.equal(present.length, 26)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -449,8 +466,8 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 21,
-    detail: 11,
+    interval: 23,
+    detail: 13,
     unknown: 43,
     excluded: 5,
   })) {

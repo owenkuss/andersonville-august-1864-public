@@ -698,3 +698,7 @@ Added uneven darkening and reduced roughness where shirts gather moisture around
 ## Preview 0.168.0
 
 Shaped the uprights and crosspieces of blanket shelters with a bowed shaft, a knot, coarse cuts and brighter exposed ends. Limited each stick to one strip of wood grain. The far version retains six triangles. Geometry is illustrative.
+
+## Preview 0.169.0
+
+Linked four more witnesses to reviewed biographies. Sidney Smith and Thomas H. Horne have interval evidence for the walk. John L. Younker and James P. Stone remain in the research records because of cemetery and bakery work. The printed page shared by the two accounts has one source key.

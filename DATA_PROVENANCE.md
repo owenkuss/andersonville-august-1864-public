@@ -43,10 +43,14 @@ The [register page index](data/register-pages.json) stores the first transcripti
 | Charles T. Williams | March 12 arrival. Inside until August 30. No prison departure inferred from the end of his hospital stay. | [Trial PDF p. 246](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=246). |
 | L. S. Pond | June 28 until late September or early October. Sergeant of ninety describes a prison role. The date of departure and formal rank are left open. | [Arrival, p. 195](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=233) and [account of rations, p. 196](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=234). |
 | John W. Case | Arrival around August 20 is too imprecise to assign a day. In the stockade until September 17. The park index omits the middle initial. | [Stay and mobility, pp. 205–206](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=243). |
+| Sidney Smith | May 23 to the end of September. Do not merge with the Alabama witness Sidney B. Smith. | [Stay, p. 199](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=237) and [August recollection, p. 200](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=238). |
+| Thomas H. Horne | July 29 entry. Recalled August through October inside the stockade. Departure unknown. | [Entry, p. 201](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=239) and [conditions, p. 202](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=240). |
+| John L. Younker | June 16 to September 12. Worked outside at the cemetery from July 16. | [Service and stay, p. 315](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=353) and [cemetery duty, p. 319](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=357). |
+| James P. Stone | February 29 to September 19. Returned from bakery duty to the enclosure on September 1. | [Bakery and stockade, p. 319](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=357). |
 | William Crouse | May 5 capture, May 20 arrival and September 15 departure. He described trips beyond the gate for wood and medicine. His position on August 17 is unknown. | [Stay, p. 217](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=255) and [cross-examination, pp. 218–219](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=256). |
 | Patrick Shea | Excluded. Death in March. | [NPS film commentary](https://www.nps.gov/articles/000/using-the-film-andersonville-in-the-classroom.htm). |
 
-Three dated accounts and twenty-one interval inferences support the twenty-four assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
+Three dated accounts and twenty-three interval inferences support the twenty-six assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
 
 ## May 23 ration group
 
@@ -137,7 +141,7 @@ Input SHA-256 at import was `1F6F562972ABE3102C98BB0869C2C12BF88C70D3B4604A01203
 
 ## Adding evidence
 
-See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 83 reviewed profile records, 43 have insufficient date evidence and five are excluded by dates. The eleven profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
+See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 87 reviewed profile records, 43 have insufficient date evidence and five are excluded by dates. The thirteen profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
 
 [Park guidance](https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm) identifies the museum-only database, the Atwater list, incomplete files and possible transcription errors. [NARA RG 249](https://www.archives.gov/research/guide-fed-records/groups/249.html) describes registers, rolls and federal prisoner material. These are research leads. No NPS museum database was copied.
 
