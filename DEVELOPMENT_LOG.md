@@ -718,3 +718,7 @@ Added shareable viewpoints on the paused stockade plan. A versioned URL fragment
 ## Preview 0.173.0
 
 The eight gallery captions now have a link to begin the walk at the corresponding position. Tested all coordinates against the world and refreshed the images from the v0.170.0 route. The gallery remains readable without JavaScript and suppresses these links when scripting is disabled.
+
+## Preview 0.174.0
+
+Added resting periods and independent glances for seated figures in both 3D ranges. A bowed head moves less against the supporting hand. Men holding a dish look lower. Left handwork, walking, posture placement and foot contacts unchanged.

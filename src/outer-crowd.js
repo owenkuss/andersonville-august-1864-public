@@ -52,6 +52,16 @@ export function outerMaterial(palette, time, tones) {
       p.y+=hat>=.44 && hat<.8?.03*smoothstep(1.66,1.73,ht):0.;
       if(hat>=.8)p.z+=brim*max(0.,position.z-offset.y)*.72;
     }
+    if(sitting && bone==2. && persona.w!=7.){
+      float lean=bodyLeans[int(persona.w)];
+      vec3 neck=vec3(0.,1.43-.745,.018+.54*lean);
+      p-=neck;
+      p.z-=p.y*lean;
+      vec2 c=cos(stride.zw),s=sin(stride.zw);
+      p.xz=mat2(c.x,s.x,-s.x,c.x)*p.xz;
+      p.yz=mat2(c.y,s.y,-s.y,c.y)*p.yz;
+      p+=neck;
+    }
     if(bone!=2.)p.x*=guard?.98:.795+.195*fract(phase*8.63);
     if(persona.z==2.||persona.z==4.){
       vec2 foot=part.y<0.?stride.xy:stride.zw;

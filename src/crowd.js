@@ -20,7 +20,7 @@ import { poseAt } from './world.js'
 import { distantCrowd } from './distance.js'
 import { figure } from './figure.js'
 import { fabrics, animateMaterial } from './figure-material.js'
-import { restAt, watchAt } from './rest.js'
+import { restAt, watchAt, seatedLook } from './rest.js'
 
 export class Crowd {
   constructor(scene, world, guards, time, weather, faces, ground, sight) {
@@ -121,6 +121,10 @@ export class Crowd {
         ? restAt(p, this.seconds, this.balance)
         : watchAt(phase, this.seconds, this.balance)
       motion.setXYZW(i, balance[0], balance[1], balance[2], balance[3])
+    } else if (pose === 1 && stance !== 7) {
+      // The foot solver still receives a stationary pair of soles.
+      const gaze = seatedLook(phase, this.seconds, stance, this.balance)
+      motion.setXYZW(i, 0, 0, gaze[2], gaze[3])
     } else motion.setXYZW(i, step[0], step[1], step[2], step[3])
     let left = 0,
       right = 0,

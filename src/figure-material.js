@@ -486,12 +486,15 @@ varying float coverage;
           // Head angle is relative to the post, shoulders already follow below.
           turn=stride.x-stride.z;
           nod=stride.y;
+        }else if(sitting){
+          turn=stride.z;
+          nod=stride.w+.009*breath;
         }else if(persona.z==0.){
           turn=stride.z+.018*sin(.43*wave);
           nod=.057+.13*wear+stride.w+.016*breath+bodyLean*.54;
         }
         if(style==7.){
-          turn*=.21;
+          turn=(.29*sin(wave*.267)+.22*(seed-.5))*.21;
           nod=.93+.044*sin(wave*.82);
         }
         local.xz=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*local.xz;

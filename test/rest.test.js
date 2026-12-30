@@ -1,7 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { restAt, watchAt } from '../src/rest.js'
+import { restAt, watchAt, seatedLook } from '../src/rest.js'
 
+test('seated glances pause, respect supported postures and replay independently of frame rate', () => {
+  for (const stance of [3, 4, 5, 6]) {
+    for (const phase of [0.008, 1.017, 2.4, 5.92]) {
+      let previous = seatedLook(phase, 0, stance, []),
+        still = 0,
+        changes = 0
+      const start = seatedLook(phase, 2.56, stance, [])
+      for (let i = 1; i <= 900; i++) {
+        const sample = seatedLook(phase, i / 30, stance, [])
+        assert.ok(Math.abs(sample[2]) <= (stance === 5 ? 0.055 : 0.37))
+        assert.ok(sample[3] >= 0.05 && sample[3] <= 0.73)
+        if (stance === 5) assert.ok(sample[3] >= 0.39 && sample[3] <= 0.464)
+        assert.ok(Math.abs(sample[2] - previous[2]) < 0.032 && Math.abs(sample[3] - previous[3]) < 0.011)
+        if (sample[2] === previous[2]) still++
+        else changes++
+        previous = sample
+      }
+      assert.ok(still > 450 && changes > 50)
+      assert.deepEqual(seatedLook(phase, 2.56, stance, []), start)
+    }
+  }
+})
 test('sentries look into the yard, pause and turn their shoulders after the head', () => {
   for (let i = 0; i < 54; i++) {
     const phase = i * 0.111

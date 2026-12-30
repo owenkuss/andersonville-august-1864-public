@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.173.0
+# Test results · Windows preview 0.174.0
+
+195 Node tests passed. SQLite integrity and the production build passed. Over 30 simulated seconds per case, the sampled stances paused between glances, respected angular limits and replayed the same pose. The Chrome route passed on all three quality settings, including inspection of all 26 named figures.
+
+## Earlier baseline · Windows preview 0.173.0
 
 194 Node tests passed. SQLite integrity and the production build passed. Validated the eight distinct camera positions against obstacle and occupancy checks. Chrome followed the Stockade Branch link to the shared entrance. All eight images, sources, enlargements, mobile width and no-script access passed.
 

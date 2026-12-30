@@ -29,6 +29,26 @@ export function restAt(person, seconds, out) {
   return out
 }
 
+// Keep a supported head close to the hand, and give someone holding
+// a dish a lower line of sight. Idle glances pause for different spans
+// and do not depend on the observer or the number of frames rendered.
+export function seatedLook(phase, seconds, stance, out) {
+  const t = seconds + phase * 43
+  const turn = hold(phase + 4, t, 5 + 5 * sample(phase, 141), 1.48) - 0.5
+  const drop = hold(phase + 5, t + 1.73, 6 + 7 * sample(phase, 143), 2.32)
+  out[0] = out[1] = 0
+  out[2] = turn * (stance === 5 ? 0.109 : stance === 6 ? 0.33 : 0.74)
+  out[3] =
+    stance === 5
+      ? 0.39 + 0.073 * drop
+      : stance === 6
+        ? 0.37 + 0.35 * drop
+        : stance === 4
+          ? 0.054 + 0.29 * drop
+          : 0.21 + 0.28 * drop
+  return out
+}
+
 // Head turns lead the shoulders. Dwell between glances instead of
 // sweeping continuously through the rail. All angles are in radians.
 export function watchAt(phase, seconds, out) {
