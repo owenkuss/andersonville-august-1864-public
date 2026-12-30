@@ -48,6 +48,11 @@ try {
   const plan = async () => {
     await tap('#pauseTouch')
     await tap('#paused [data-show=plan]')
+    assert.match(
+      await page.innerText('#distance'),
+      /Straight ahead|Directly behind you|° to your (right|left)/,
+    )
+    assert.ok(await page.locator('#distance').evaluate((el) => el.scrollWidth <= el.clientWidth))
     const pos = await page.getAttribute('[data-marker]', 'transform')
     await tap('#done')
     await tap('#done')

@@ -82,6 +82,14 @@ export function locate(place, pos) {
   return { target, metres, degrees, direction }
 }
 
+// Compare the two displayed compass bearings. Positive offsets run clockwise,
+// including when the shortest turn crosses north.
+export function relativeBearing(yaw, degrees) {
+  const turn = ((degrees - heading(yaw) + 540) % 360) - 180
+  if (turn === 0) return 'Straight ahead'
+  if (turn === -180) return 'Directly behind you'
+  return Math.abs(turn) + '° to your ' + (turn > 0 ? 'right' : 'left')
+}
 export function wellLandmarks(wells) {
   return wells.map(([x, z], index) => ({
     name: index === 0 ? 'Covered well' : 'Open well',
@@ -121,7 +129,13 @@ export function updateLandmark(panel, pos, wells = []) {
     panel.querySelector('#distance').textContent =
       metres < 0.5
         ? 'At your position'
-        : Math.round(metres) + ' m ' + direction + ' · ' + degrees + '° from north'
+        : Math.round(metres) +
+          ' m ' +
+          direction +
+          ' · ' +
+          degrees +
+          '° from north · ' +
+          relativeBearing(pos.yaw, degrees)
     panel.querySelector('#account').textContent = place.evidence
     panel.querySelector('#estimate').textContent = place.estimate
     const link = panel.querySelector('#landmarkSource')

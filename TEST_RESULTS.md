@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.181.0
+# Test results · Windows preview 0.182.0
+
+202 Node tests passed. SQLite integrity and the production build passed. Verified bearings across north and straight behind. Chrome checked the creek straight ahead and rail to the right. Emulated phone tests passed in portrait and landscape, including plan text width and position after turning.
+
+## Earlier baseline · Windows preview 0.181.0
 
 201 Node tests passed. SQLite integrity and the production build passed. Chrome at 1280 × 720 on the local Intel GPU averaged about 60 fps on each 5.5-second run along the slope and western wall on Low, Balanced and High. All 28 named inspections passed. Visually checked the grass and rail shadows.
 

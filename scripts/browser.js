@@ -233,7 +233,7 @@ try {
   assert.ok(await page.locator('#heading').evaluate((n) => n === document.activeElement))
   assert.match(await page.innerText('#bearing'), /180° from north/)
   await snap('plan')
-  assert.match(await page.innerText('#distance'), /180° from north/)
+  assert.match(await page.innerText('#distance'), /180° from north · Straight ahead/)
   const marker = await page.getAttribute('[data-marker]', 'transform')
   for (const label of [
     'Providence Spring',
@@ -252,6 +252,8 @@ try {
   assert.equal(await page.locator('[data-well]').count(), 2)
   for (const [index, label] of ['Covered well', 'Open well'].entries()) {
     await page.selectOption('#place', { label })
+    if (label === 'Nearest deadline rail')
+      assert.match(await page.innerText('#distance'), /270° from north · 90° to your right/)
     for (const attr of ['cx', 'cy'])
       assert.equal(
         await page.getAttribute('[data-landmark]', attr),

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { landmarks, locate, wellLandmarks } from '../src/landmarks.js'
+import { landmarks, locate, wellLandmarks, relativeBearing } from '../src/landmarks.js'
 import { START, X, Z, LINE, branch, GATES } from '../src/world.js'
 
 test('well landmarks follow the simulated coordinates and distinguish the two sources', () => {
@@ -21,6 +21,16 @@ test('well landmarks follow the simulated coordinates and distinguish the two so
   }
 })
 
+test('relative directions on the paused plan use the shortest turn, including across north', () => {
+  const yaw = (degrees) => (-degrees * Math.PI) / 180
+  assert.equal(relativeBearing(START.yaw, 180), 'Straight ahead')
+  assert.equal(relativeBearing(START.yaw, 270), '90° to your right')
+  assert.equal(relativeBearing(START.yaw, 90), '90° to your left')
+  assert.equal(relativeBearing(yaw(358), 2), '4° to your right')
+  assert.equal(relativeBearing(yaw(722), 358), '4° to your left')
+  assert.equal(relativeBearing(yaw(-45), 135), 'Directly behind you')
+  assert.equal(relativeBearing(yaw(359.8), 0), 'Straight ahead')
+})
 test('the map measures bearings clockwise from north and distances on the horizontal plane', () => {
   const [stream, , north, south, rail, post] = landmarks
   assert.equal(locate(stream, START).degrees, 180)

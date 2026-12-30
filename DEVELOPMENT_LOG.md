@@ -750,3 +750,7 @@ Added soft shadows between neighboring treetops beyond the stockade. Each spray 
 ## Preview 0.181.0
 
 Enabled moving shadows from grasses and broadleaf weeds along the rail. The depth shader uses the same breeze, rooted stems and blade variation as the visible leaves. Added a second moving performance route along the western wall with --rail.
+
+## Preview 0.182.0
+
+Added the selected landmark’s direction relative to the paused observer, while retaining compass bearings and straight-line distance. Shortest turns wrap through north. The walk itself stays free of navigation prompts.
