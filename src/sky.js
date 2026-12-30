@@ -1,11 +1,15 @@
 import { anchorSun, sunlight } from './shadows.js'
 import * as T from 'three'
 import summerSky from './assets/sky.png'
+import { cloudDensity, skyLayer } from './clouds.js'
 
-export async function atmosphere(scene, loader) {
+export async function atmosphere(scene, loader, time) {
+  const vapour = cloudDensity()
   const clouds = await loader.loadAsync(summerSky)
   clouds.wrapS = T.RepeatWrapping
-  const sample = `
+  const sample =
+    skyLayer +
+    `
       uniform sampler2D clouds;
       vec3 sampleSky(vec3 d){
         // The original sun is at (1218,239) in the full 2048 x 1024 image.
@@ -20,7 +24,7 @@ export async function atmosphere(scene, loader) {
         vec3 color=(exp2(packedSky*7.96875)-1.)/12.;
         color*=vec3(1.46,1.27,1.05);
         color+=vec3(.125,.108,.09)*pow(1.-v,7.);
-        return min(color,vec3(14.));
+        return min(highCloud(d,color),vec3(14.));
       }`
   const sky = new T.Mesh(
     new T.SphereGeometry(520, 36, 20),
@@ -29,7 +33,7 @@ export async function atmosphere(scene, loader) {
       depthWrite: false,
       vertexShader: `varying vec3 dir;
       void main(){dir=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}`,
-      uniforms: { clouds: { value: clouds } },
+      uniforms: { clouds: { value: clouds }, vapour: { value: vapour }, skyTime: time },
       fragmentShader: `varying vec3 dir;
       ${sample}
       void main(){
@@ -59,5 +63,5 @@ export async function atmosphere(scene, loader) {
     anchorSun(camera.position, sun.target.position, 50 / shadow.mapSize.x)
     sun.position.copy(sunlight).add(sun.target.position)
   }
-  return { clouds, sample, update, sun }
+  return { clouds, vapour, sample, update, sun }
 }

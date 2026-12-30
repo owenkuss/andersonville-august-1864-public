@@ -118,6 +118,24 @@ try {
   })
   console.log('Channel color samples', water)
   assert.ok(water.moving > 250 && water.repeat === 0, JSON.stringify(water))
+  const skyMotion = await page.evaluate(() => {
+    const gl = document.querySelector('canvas').getContext('webgl2')
+    const read = (t) => {
+      window.sim.draw({ x: -104, z: -4, yaw: 2.8, pitch: 1.14 }, t, 0)
+      const samples = new Uint8Array(512 * 220 * 4)
+      gl.readPixels(384, 250, 512, 220, gl.RGBA, gl.UNSIGNED_BYTE, samples)
+      return samples
+    }
+    const a = read(2.56),
+      b = read(42.56),
+      c = read(2.56)
+    return {
+      moving: a.filter((v, i) => Math.abs(v - b[i]) > 2).length,
+      repeat: a.filter((v, i) => v !== c[i]).length,
+    }
+  })
+  console.log('Sky samples', skyMotion)
+  assert.ok(skyMotion.moving > 500 && skyMotion.repeat === 0, JSON.stringify(skyMotion))
   // Above the eastern stockade, only the tops of the trees move.
   const crowns = await page.evaluate(() => {
     const sim = window.sim,

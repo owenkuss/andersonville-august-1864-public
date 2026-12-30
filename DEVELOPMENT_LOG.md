@@ -702,3 +702,7 @@ Shaped the uprights and crosspieces of blanket shelters with a bowed shaft, a kn
 ## Preview 0.169.0
 
 Linked four more witnesses to reviewed biographies. Sidney Smith and Thomas H. Horne have interval evidence for the walk. John L. Younker and James P. Stone remain in the research records because of cemetery and bakery work. The printed page shared by the two accounts has one source key.
+
+## Preview 0.170.0
+
+Added wind-driven high clouds sampled on a horizontal plane in world space. The same density, clock and sky evaluation drive reflections in Stockade Branch. The horizon, sun direction and terrain contrast remain unchanged. No fog or external download.

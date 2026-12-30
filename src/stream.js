@@ -38,6 +38,8 @@ export function createStream(ground, soil, time, sky) {
     shader.uniforms.silt = { value: soil.map }
     shader.uniforms.grainNormal = { value: soil.normalMap }
     shader.uniforms.clouds = { value: sky.clouds }
+    shader.uniforms.skyTime = time
+    shader.uniforms.vapour = { value: sky.vapour }
     shader.vertexShader =
       'attribute float waterDepth; attribute vec3 channelFlow; varying vec3 streamPoint,flowCoord;\n' +
       shader.vertexShader.replace(

@@ -21,7 +21,7 @@ export async function createRenderer(canvas, quality, progress) {
   const loader = new T.TextureLoader(manager)
   let light, m, world
   try {
-    const loading = Promise.all([atmosphere(scene, loader), materials(renderer, time, loader)])
+    const loading = Promise.all([atmosphere(scene, loader, time), materials(renderer, time, loader)])
     world = makeWorld()
     ;[light, m] = await loading
   } catch (error) {

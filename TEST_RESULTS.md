@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.169.0
+# Test results · Windows preview 0.170.0
+
+191 Node tests passed. SQLite integrity and the production build passed. Chrome observed 164,137 changed sky channel samples over 40 seconds of scene time and no difference after replaying the original time. Water and tree motion, opening budgets and 26 named inspections passed. Reviewed the opening view for horizon clarity.
+
+## Earlier baseline · Windows preview 0.169.0
 
 190 Node tests passed. SQLite integrity and the production build passed. Checked the government trial scans on printed pages 199 to 202, 315 and 319. All 26 assigned profiles were inspectable at all three graphics levels. Confirmed the two work details remain outside the walk and tested both unresolved departure dates.
 
