@@ -50,6 +50,7 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
             '#include <roughnessmap_fragment>',
             `
           #include <roughnessmap_fragment>
+          roughnessFactor=max(.46,roughnessFactor-.19*dampCloth);
           if(layer< -8.5)roughnessFactor=layer< -9.5?.46:.56+.22*wear;
           if(layer< -10.5)roughnessFactor=.33+.29*grain+.12*stain;
         `,
@@ -66,6 +67,7 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
         float grain=texture2D(weather,cloth*1.51).r;
         float stain=texture2D(weather,cloth*.46).r;
         float wear=garment.w;
+        float dampCloth=0.;
         float wrinkle=sin(103.*cloth.y+cos(cloth.x*41.)*2.15+sin(cloth.y*21.)+grain*4.)*.064;
         float value=clamp(.36+grain*.69+stain*.89+wrinkle,.23,1.23);
         diffuseColor.rgb*=mix(.76+grain*.54,value,drapeUV.z);
@@ -131,6 +133,26 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
             // Each shirt has a fixed cut. Fade stitching before it resolves to subpixels.
             vec2 cut=portraitUV.xy;
             float fine=1.-smoothstep(1.,3.6,length(vViewPosition));
+            // Capillary darkening around the collar and under the arms.
+            // Follow the unposed shirt. Let the same grain break up the
+            // edges on the back, shoulders and front of the neckline.
+            float across=abs(p.x);
+            float back=1.-smoothstep(-.06,.035,p.z);
+            float wick=.053*(stain-.31)+.029*(grain-.31);
+            float collarY=1.403-.044*(1.-back)+.014*cut.x;
+            float depth=max(0.,collarY-p.y+wick);
+            float bib=length(vec2(across,depth*(1.05-.51*back)));
+            float mark=1.-smoothstep(.042,.095+.045*cut.y,bib+wick);
+            float hollow=length(vec2(.176-across,(p.y-1.302)*.79));
+            float underarm=1.-smoothstep(.039,.113,hollow+wick);
+            underarm*=1.-smoothstep(.056,.112,abs(p.z));
+            float heat=smoothstep(.17,.89,fract(cut.x*5.9+cut.y*1.63));
+            dampCloth=max(mark,underarm)*(.21+.72*heat);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.54,.45),dampCloth);
+            // Shade the cloth under the chin and collar, including when
+            // the low graphics setting has no shadow map.
+            float neck=smoothstep(1.322,1.457,p.y)*(1.-smoothstep(.04,.124,across));
+            diffuseColor.rgb*=1.-.29*neck;
             float edge=abs(p.x+.005*sin(24.*p.y+cut.x*6.)+.008*(cut.y-.5));
             float start=1.065+.103*cut.x;
             float front=smoothstep(.036,.084,p.z)*smoothstep(start,start+.012,p.y);

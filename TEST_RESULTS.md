@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.166.0
+# Test results · Windows preview 0.167.0
+
+188 Node tests passed. SQLite integrity and the production build passed. Chrome verified 24 linked inspections across Low, Balanced and High and the opening geometry budget. Reviewed the close view of the fatigue cap and shirt. Clothing wear is an interpretation.
+
+## Earlier baseline · Windows preview 0.166.0
 
 188 Node tests passed. SQLite integrity and the production build passed. Five live navigation probes showed three old entries after the fragment changed, then five when the handler ran. The updated Chrome suite passed on the local production build including the direct link, Back and Forward, the focused result status, and the trial picker on both sides of a biography link.
 

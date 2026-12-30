@@ -690,3 +690,7 @@ Fixed the v0.164.0 dependency lock regression. The application and @oxc-project/
 ## Preview 0.166.0
 
 Centralized the record search controls so that opening a biography hides the trial filter too. On the public site, fragment navigation changed the URL before the record list. Wait for the new scope and verify the ration group through browser Back and Forward as well as the direct link.
+
+## Preview 0.167.0
+
+Added uneven darkening and reduced roughness where shirts gather moisture around the collar, back and arms. Stains vary by figure and stay with the cloth through seated and walking poses. Added a soft contact shadow under the chin. No change to identity assignments or geometry.
