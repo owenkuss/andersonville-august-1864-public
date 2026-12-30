@@ -1,5 +1,5 @@
 import { bedroll, blanketMaterial, rollPlacement, boardStack } from './bedding.js'
-import { tinCup, spoon, utensilPlacement } from './utensils.js'
+import { tinCup, spoon, utensilPlacement, canteenDish, hasCanteenDish } from './utensils.js'
 import { clayWall, clayCourses, wallOffset, wallTop } from './clay.js'
 import * as T from 'three'
 import { height } from './world.js'
@@ -222,6 +222,7 @@ export function shelters(world, m, b, ground = height) {
   const ladle = levels(spoon(), null, 32)
   const tin = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.44, roughness: 0.51 })
   const cup = levels(tinCup(), null, 36)
+  const dish = levels(canteenDish(), null, 36)
   for (const hut of world.huts) {
     const { x, y, z, w, d, h, angle: a, c, s, model: k, tint, seed } = hut
     const local = (u, v) => [x + c * u + s * v, z - s * u + c * v]
@@ -305,7 +306,7 @@ export function shelters(world, m, b, ground = height) {
       const mug = utensilPlacement(hut, ground)
       add(
         tin,
-        cup,
+        hasCanteenDish(hut) ? dish : cup,
         mug.x,
         mug.y,
         mug.z,

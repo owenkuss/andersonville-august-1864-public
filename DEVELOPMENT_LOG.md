@@ -726,3 +726,7 @@ Added resting periods and independent glances for seated figures in both 3D rang
 ## Preview 0.175.0
 
 Updated the surface normals on faces, hair and headwear when figures turn or bow. The lighting and shadow bias now follow the rotated head instead of staying in the original pose. Also carried the rotations to seated figures and sentries in the last 3D ring.
+
+## Preview 0.176.0
+
+Added a dented half-canteen dish based on Ransom’s May account, using a surviving Army canteen as a scale reference. Replaced a subset of cups in roomy shelters and matched the contact mark to the wider base. Added a route view for visual review.

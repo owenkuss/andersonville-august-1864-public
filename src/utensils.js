@@ -45,6 +45,49 @@ export function tinCup() {
   return mergeGeometries([body, handle])
 }
 
+// Ransom, May 27. The profile uses roughly half the thickness and
+// the width of a surviving Army canteen. The dents and rim are conjectural.
+export function canteenDish() {
+  const section = [
+    [0, 0, 0.44],
+    [0.026, 0, 0.48],
+    [0.061, 0.009, 0.62],
+    [0.088, 0.024, 0.7],
+    [0.099, 0.036, 0.85],
+    [0.1, 0.039, 1.26],
+    [0.096, 0.039, 1.14],
+    [0.095, 0.035, 0.86],
+    [0.084, 0.025, 0.65],
+    [0.06, 0.013, 0.59],
+    [0.026, 0.004, 0.49],
+    [0, 0.004, 0.45],
+  ]
+  const g = new T.LatheGeometry(
+    section.map(([r, y]) => new T.Vector2(r, y)),
+    16,
+  )
+  const p = g.attributes.position,
+    colors = []
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      z = p.getZ(i),
+      y = p.getY(i),
+      a = Math.atan2(x, z)
+    const dent = y * (0.69 * Math.sin(3 * a) + 0.44 * Math.cos(7 * a))
+    const height = y * (1 + dent + 0.05 * Math.sin(5 * a))
+    p.setXYZ(i, x * (1 + dent), Math.hypot(x, z) > 0.027 ? height : y, z * (1 + dent))
+    const v = section[i % section.length][2] * (1 + 0.074 * Math.sin(104 * x - 45 * z))
+    colors.push(v, v * 0.966, v * 0.894)
+  }
+  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+export function hasCanteenDish(h) {
+  return !h.dug && h.model !== 7 && h.seed >= 0.38 && h.seed < 0.49 && h.w > 1.1
+}
+
 // Transverse sections of a wooden spoon, in metres. Lower the centre
 // of each wide section so the bowl is concave and has a rounded underside.
 export function spoon() {

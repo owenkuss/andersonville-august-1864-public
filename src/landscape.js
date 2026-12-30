@@ -1,5 +1,5 @@
 import { rollPlacement, boardStack } from './bedding.js'
-import { utensilPlacement } from './utensils.js'
+import { utensilPlacement, hasCanteenDish } from './utensils.js'
 import { soilContact } from './shadows.js'
 import { blanketShader } from './shelters.js'
 import { paling, finishPaling, railBoard, railStake, boardSpans } from './palisade.js'
@@ -191,7 +191,8 @@ export function landscape(scene, world, m, b, time, sky) {
       shadow(roll.x, roll.z, roll.length * 0.71, 0.195, h.angle, 0.89)
     } else if (!h.dug && h.seed < 0.64) {
       const cup = utensilPlacement(h, ground)
-      shadow(cup.x, cup.z, 0.128, 0.128, cup.yaw, 0.87)
+      const print = hasCanteenDish(h) ? 0.156 : 0.128
+      shadow(cup.x, cup.z, print, print, cup.yaw, 0.87)
       if (h.seed > 0.54) {
         const spoon = utensilPlacement(h, ground, true)
         shadow(spoon.x, spoon.z, 0.17, 0.065, spoon.yaw, 0.78)

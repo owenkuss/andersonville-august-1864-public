@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.175.0
+# Test results · Windows preview 0.176.0
+
+197 Node tests passed. SQLite integrity and the production build passed. Checked the rim, bowl depth, and placement choices. Chrome rendered the dish view and all 26 named inspections on three quality presets.
+
+## Earlier baseline · Windows preview 0.175.0
 
 196 Node tests passed. SQLite integrity and the production build passed. Verified the head rotations in both lit and depth shader assembly. The browser compiled and rendered all three presets with 26 named views and repeatable sky and channel samples. Reviewed facial shading in the cap scene.
 

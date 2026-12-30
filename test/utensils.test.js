@@ -1,8 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { spoon, tinCup, utensilPlacement } from '../src/utensils.js'
+import { spoon, tinCup, utensilPlacement, canteenDish, hasCanteenDish } from '../src/utensils.js'
 
+test('a split canteen sits flat and opens upwards on a clear part of the shelter floor', () => {
+  const geo = canteenDish()
+  geo.computeBoundingBox()
+  const size = geo.boundingBox.getSize(new T.Vector3())
+  assert.ok(size.x > 0.19 && size.x < 0.21 && size.y > 0.036 && size.y < 0.044)
+  assert.ok(geo.index.count / 3 <= 360)
+  const mesh = new T.Mesh(geo)
+  const floor = (x) =>
+    new T.Raycaster(new T.Vector3(x, 0.2, 0.002), new T.Vector3(0, -1, 0)).intersectObject(mesh)[0].point
+      .y
+  assert.ok(floor(0.01) < 0.005 && floor(0.01) > 0.003)
+  assert.ok(floor(0.075) > floor(0.01) + 0.012)
+  const hut = { model: 4, seed: 0.41, w: 1.2 }
+  assert.ok(hasCanteenDish(hut))
+  for (const change of [{ dug: true }, { model: 7 }, { w: 0.92 }, { seed: 0.51 }, { seed: 0.33 }])
+    assert.ok(!hasCanteenDish({ ...hut, ...change }))
+})
 test('the cup has a darkened inset floor, a rolled rim and a handle facing out', () => {
   const cup = tinCup(),
     { position: p, color } = cup.attributes
