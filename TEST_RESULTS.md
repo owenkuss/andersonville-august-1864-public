@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.182.0
+# Test results · Windows preview 0.183.0
+
+203 Node tests passed. SQLite integrity and the production build passed. Verified the context window for all 158 index rows, both ends and repeated appearances. Chrome tested exact biography return, adjacent references, Back, reload, a similarly named unlinked entry and malformed row input.
+
+## Earlier baseline · Windows preview 0.182.0
 
 202 Node tests passed. SQLite integrity and the production build passed. Verified bearings across north and straight behind. Chrome checked the creek straight ahead and rail to the right. Emulated phone tests passed in portrait and landscape, including plan text width and position after turning.
 

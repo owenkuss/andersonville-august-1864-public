@@ -61,6 +61,13 @@ export function pageRanges(pages) {
   })
 }
 
+// These positions refer to the saved NPS table. Repeated appearances
+// and similar names must stay separate, including at the ends of the index.
+export function nearbyWitnesses(rows, key) {
+  const index = rows.findIndex((row) => String(row.row) === key)
+  return index === -1 ? [] : rows.slice(Math.max(0, index - 2), index + 3)
+}
+
 export function trialIndex(text) {
   if (text.split(/\r?\n/, 1)[0] !== trialHeader) throw Error('Unexpected witness index columns')
   const rows = table(text)

@@ -754,3 +754,7 @@ Enabled moving shadows from grasses and broadleaf weeds along the rail. The dept
 ## Preview 0.182.0
 
 Added the selected landmark’s direction relative to the paused observer, while retaining compass bearings and straight-line distance. Shortest turns wrap through north. The walk itself stays free of navigation prompts.
+
+## Preview 0.183.0
+
+Made the 158 NPS witness index entries directly addressable by row. Biographies now open the exact entry in context, with up to two neighbors on either side, a focused selection and the original name ready for comparison. Invalid row numbers produce a clear message.

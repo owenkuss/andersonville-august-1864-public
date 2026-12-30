@@ -233,7 +233,7 @@ li button {
 li a {
   margin-right: 12px;
 }
-:is(#ransom, #atwater) li[aria-current] {
+:is(#ransom, #atwater, #trial) li[aria-current] {
   border-left: 3px solid #77532d;
   background: #eee4d1;
   padding-inline: 12px;

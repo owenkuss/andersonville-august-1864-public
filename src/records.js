@@ -6,7 +6,7 @@ import ransomURL from '../data/register.tsv?url'
 import atwaterURL from '../data/atwater.tsv?url'
 
 import trialText from '../data/trial.tsv?raw'
-import { trialIndex, searchTrial, reviewedWitnesses } from './trial.js'
+import { trialIndex, searchTrial, reviewedWitnesses, nearbyWitnesses } from './trial.js'
 const trialRows = trialIndex(trialText)
 const witnessesInWalk = new Set(present.map((p) => p.id))
 const trialGroups = new Map([
@@ -90,7 +90,7 @@ function profile(p, match) {
   if (testimony) {
     const ref = el('a', 'Witness index · ' + testimony.name + ' · row ' + testimony.row, d)
     ref.className = 'witnessLink'
-    ref.href = '#' + new URLSearchParams({ scope: 'trial', q: testimony.name })
+    ref.href = '#trialRow=' + testimony.row
   }
   if (present.includes(p)) {
     const entry = el('a', 'Start a walk near this figure', d)
@@ -146,6 +146,14 @@ function list(id, rows, title, sub, selected) {
       rendered++
       if (id === 'trial') {
         trialRow(li, r)
+        if (selected === r.row) {
+          li.setAttribute('aria-current', 'true')
+          li.tabIndex = -1
+          el('b', 'Selected row', li)
+        } else {
+          const ref = el('a', 'View row ' + r.row + ' in context', li)
+          ref.href = '#trialRow=' + r.row
+        }
         continue
       }
       if (r.grave) {
@@ -466,10 +474,37 @@ function openRow(key, id = 'ransom') {
     current.scrollIntoView({ block: 'center' })
   }
 }
+function openTrialRow(key) {
+  scope.value = 'trial'
+  witness.value = ''
+  updateSearchControls()
+  for (const section of ['sources', 'profiles', 'trial', 'ransom', 'atwater'])
+    $(section).replaceChildren()
+  const rows = nearbyWitnesses(trialRows, key)
+  const current = rows.find((r) => String(r.row) === key)
+  field.value = current?.name ?? ''
+  if (!current) {
+    $('status').textContent = 'This link does not match an NPS witness index row.'
+    return
+  }
+  $('status').textContent = 'NPS witness index · Row ' + current.row + ' of ' + trialRows.length
+  list(
+    'trial',
+    rows,
+    'Nearby trial references',
+    'Rows follow the park index in order. It includes officials and civilians as well as prisoners. Search the selected name to compare other appearances.',
+    current.row,
+  )
+  link($('trial'), 'View the National Park Service index ↗', sources.NWT[1])
+  const selected = $('trial').querySelector('[aria-current]')
+  selected.focus({ preventScroll: true })
+  selected.scrollIntoView({ block: 'center' })
+}
 function restore() {
   const params = new URLSearchParams(location.hash.slice(1))
   if (params.has('row')) return openRow(params.get('row'))
   if (params.has('ocr')) return openRow(params.get('ocr'), 'atwater')
+  if (params.has('trialRow')) return openTrialRow(params.get('trialRow'))
   const id = params.get('profile')
   if (id !== null) {
     const p = people.find((p) => p.id === id)

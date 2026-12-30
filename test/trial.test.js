@@ -7,6 +7,7 @@ import {
   trialPdf,
   pageRanges,
   searchTrial,
+  nearbyWitnesses,
   trialHeader,
   trialIndex,
 } from '../src/trial.js'
@@ -51,6 +52,15 @@ test('trial index preserves repeat listings, units and non-witness material', ()
   assert.equal(index.at(-1).party, '')
   assert.deepEqual(searchTrial(index, '#3664'), [])
   assert.deepEqual(searchTrial(index, '?'), [])
+})
+test('witness links preserve the NPS row order and distinguish repeated appearances', () => {
+  const ids = (key) => nearbyWitnesses(index, key).map((row) => row.row)
+  assert.deepEqual(ids('1'), [1, 2, 3])
+  assert.deepEqual(ids('158'), [156, 157, 158])
+  assert.deepEqual(ids('5'), [3, 4, 5, 6, 7])
+  assert.deepEqual(ids('145'), [143, 144, 145, 146, 147])
+  for (const key of ['', '050', '-2', '159', '5.0', 'Smith']) assert.deepEqual(ids(key), [])
+  for (const r of index) assert.ok(nearbyWitnesses(index, String(r.row)).includes(r))
 })
 test('separate page ranges link to the first scan and keep gaps out of results', () => {
   const row = index[25]
