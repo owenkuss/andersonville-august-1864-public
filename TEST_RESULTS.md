@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.183.0
+# Test results · Windows preview 0.184.0
+
+204 Node tests passed. SQLite integrity and the production build passed. Checked finger lengths and curvature on both hands, all eight poses under the unchanged 8,000-triangle limit, the dedicated grips and bracing hand, and 28 named inspections in Chrome.
+
+## Earlier baseline · Windows preview 0.183.0
 
 203 Node tests passed. SQLite integrity and the production build passed. Verified the context window for all 158 index rows, both ends and repeated appearances. Chrome tested exact biography return, adjacent references, Back, reload, a similarly named unlinked entry and malformed row input.
 

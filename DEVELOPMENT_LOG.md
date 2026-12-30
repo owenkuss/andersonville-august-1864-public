@@ -758,3 +758,7 @@ Added the selected landmark’s direction relative to the paused observer, while
 ## Preview 0.183.0
 
 Made the 158 NPS witness index entries directly addressable by row. Biographies now open the exact entry in context, with up to two neighbors on either side, a focused selection and the original name ready for comparison. Invalid row numbers produce a clear message.
+
+## Preview 0.184.0
+
+Replaced cylindrical palms and straight fingers on nearby figures with a flatter palm, shaped thumb and continuous bends at the finger joints. Kept the load-bearing palm and the grip around the pail handle separate. Reused the wrist frames for both sides.

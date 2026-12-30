@@ -543,6 +543,38 @@ test('only anonymous seated figures mend cloth and their hands meet the upper fo
     }
   }
 })
+test('relaxed hands spread across the palm and curl toward it on both sides', () => {
+  const { part, position } = figure(0, 2).attributes
+  for (const s of [-1, 1]) {
+    const { wrist, hand } = joints(0, s)
+    const along = new Vector3(...hand).normalize(),
+      width = new Vector3().crossVectors(along, new Vector3(1, 0, 0)).normalize()
+    const curl = new Vector3().crossVectors(along, width).multiplyScalar(s)
+    const points = []
+    for (let k = 0; k < part.count; k++)
+      if (part.getX(k) === 3 && part.getY(k) === 3 * s) {
+        const v = new Vector3().fromBufferAttribute(position, k).sub(new Vector3(...wrist))
+        points.push({ length: v.dot(along), across: v.dot(width), inward: v.dot(curl) })
+      }
+    const palm = points.filter((p) => Math.abs(p.length - 0.061) < 1e-5)
+    assert.equal(palm.length, 8)
+    assert.ok(Math.max(...palm.map((p) => p.across)) > 0.036)
+    assert.ok(Math.max(...palm.map((p) => p.inward)) < 0.02)
+    const tips = [-1.5, -0.5, 0.5, 1.5].map(
+      (j) =>
+        points
+          .filter((p) => Math.abs(p.across - j * 0.017) < 0.007)
+          .sort((a, b) => b.length - a.length)[0],
+    )
+    assert.ok(
+      tips[0].length < tips[1].length &&
+        tips[1].length < tips[2].length &&
+        tips[3].length < tips[2].length,
+    )
+    assert.ok(tips[0].inward > tips[3].inward && tips[3].inward > 0.019)
+    assert.ok(points.some((p) => p.across > 0.04 && p.inward > 0.02))
+  }
+})
 test('the wool crown follows the head and has a raised uneven top seam', () => {
   for (let stance = 0; stance < stances.length; stance++) {
     const { position, part, normal } = figure(stance, 2).attributes

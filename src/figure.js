@@ -521,25 +521,84 @@ export function figure(stance, detail, carrying = false) {
           segment(3, arm, [0.29, 0.025, -0.324], [0.252, 0.015, -0.371], 0.016, 0.01, 0.9, 6)
         } else segment(3, arm, palm, [0.346, 0.019, -0.433], 0.025, 0.015)
       } else {
-        // Taper through the palm with the fingers together in a loose curl.
-        segment(3, arm, point(-0.012), point(0.076), 0.029, 0.033, 0.94)
         if (detail === 2) {
+          // In the wrist frame +Y runs toward the knuckles, +Z curls
+          // inward. Reverse the local X axis on one side to keep winding.
+          const base = pos.length
+          profile(
+            3,
+            arm,
+            [
+              [-0.014, 0.023, 0.019, 0, 0, 0.78],
+              [0.004, 0.029, 0.021, 0, 0, 0.89],
+              [0.032, 0.034, 0.021, 0.002, -s * 0.002, 0.97],
+              [0.061, 0.037, 0.016, 0.002, 0, 1],
+              [0.079, 0.031, 0.008, 0.003, 0, 0.85],
+            ],
+            8,
+          )
+          // Little finger through index. The outer fingers curl more.
           for (let j = 0; j < 4; j++) {
-            const w = (j - 1.5) * 0.016
-            const tip = 0.145 - 0.011 * Math.abs(j - 1)
-            segment(
+            const spread = -s * (j - 1.5) * 0.017
+            const length = [0.052, 0.068, 0.075, 0.068][j]
+            const curl = [0.032, 0.029, 0.024, 0.018][j]
+            const width = [0.008, 0.009, 0.0095, 0.009][j]
+            profile(
               3,
               arm,
-              point(0.059, w),
-              point(tip, w * 0.93, 0.028 - 0.004 * j),
-              0.01,
-              0.008,
-              0.92,
+              [
+                [0.068, width, width, 0.002, spread * 0.94, 0.82],
+                [0.077, width * 1.04, width, 0.002, spread, 1],
+                [
+                  0.077 + length * 0.48,
+                  width * 0.91,
+                  width * 0.93,
+                  0.004 + curl * 0.18,
+                  spread * 1.05,
+                  0.96,
+                ],
+                [
+                  0.077 + length * 0.78,
+                  width * 0.81,
+                  width * 0.86,
+                  0.004 + curl * 0.58,
+                  spread * 1.04,
+                  0.87,
+                ],
+                [0.077 + length * 0.94, width * 0.61, width * 0.72, 0.003 + curl * 0.88, spread, 0.95],
+                [0.077 + length, 0, 0, 0.003 + curl, spread * 0.97, 0.92],
+              ],
               5,
             )
           }
-          segment(3, arm, point(0.016, 0.019), point(0.087, 0.038, 0.025), 0.016, 0.011, 0.9, 6)
-        } else segment(3, arm, point(0.068), point(0.139, 0, 0.016), 0.033, 0.019)
+          // The thumb branches at the heel of the palm and turns toward the index.
+          profile(
+            3,
+            arm,
+            [
+              [0.013, 0.014, 0.013, 0.004, -s * 0.018, 0.84],
+              [0.036, 0.016, 0.015, 0.009, -s * 0.025, 0.97],
+              [0.056, 0.012, 0.011, 0.016, -s * 0.036, 1],
+              [0.075, 0.01, 0.01, 0.024, -s * 0.039, 0.92],
+              [0.089, 0.009, 0.008, 0.031, -s * 0.034, 0.94],
+              [0.096, 0, 0, 0.034, -s * 0.03, 0.85],
+            ],
+            5,
+          )
+          const rotate = (a, i) =>
+            new T.Vector3()
+              .addScaledVector(lateral, -s * a[i])
+              .addScaledVector(reach, a[i + 1])
+              .addScaledVector(inward, a[i + 2])
+          const origin = new T.Vector3(...wrist)
+          for (let i = base; i < pos.length; i += 3) {
+            rotate(pos, i).add(origin).toArray(pos, i)
+            rotate(radial, i).toArray(radial, i)
+          }
+        } else {
+          segment(3, arm, point(-0.012), point(0.076), 0.029, 0.033, 0.94)
+          segment(3, arm, point(0.068), point(0.139, 0, 0.016), 0.033, 0.019)
+        }
       }
     }
     segment(2, leg, hip, knee, 0.094, 0.074)
