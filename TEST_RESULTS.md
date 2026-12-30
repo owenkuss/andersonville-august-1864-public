@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.172.0
+# Test results · Windows preview 0.173.0
+
+194 Node tests passed. SQLite integrity and the production build passed. Validated the eight distinct camera positions against obstacle and occupancy checks. Chrome followed the Stockade Branch link to the shared entrance. All eight images, sources, enlargements, mobile width and no-script access passed.
+
+## Earlier baseline · Windows preview 0.172.0
 
 193 Node tests passed. SQLite integrity and the production build passed. Chrome turned away from a biography entrance, saved a viewpoint, recovered from a WebGL loss and independently opened the viewpoint. Both returned the same plan marker. Checked malformed coordinates, excessive times and blocked positions in Node.
 

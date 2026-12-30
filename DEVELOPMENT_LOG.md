@@ -714,3 +714,7 @@ Added a release command that validates the next tag and changes the two package 
 ## Preview 0.172.0
 
 Added shareable viewpoints on the paused stockade plan. A versioned URL fragment holds the camera and time with no profile, audio or personal settings. Entry validates bounds and tests collisions against the current world. A blocked position returns to the standard entrance. Interrupted-session recovery takes precedence.
+
+## Preview 0.173.0
+
+The eight gallery captions now have a link to begin the walk at the corresponding position. Tested all coordinates against the world and refreshed the images from the v0.170.0 route. The gallery remains readable without JavaScript and suppresses these links when scripting is disabled.

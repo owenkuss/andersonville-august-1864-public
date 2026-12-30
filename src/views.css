@@ -69,6 +69,26 @@ figure {
 .return {
   display: none;
 }
+.walkHere {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.52rem 0.82rem;
+  border: 1px solid #e9c79680;
+  border-radius: 0.22rem;
+  text-decoration: none;
+  margin: 0.35rem 1rem 0 0;
+}
+.walkHere:hover,
+.walkHere:focus-visible {
+  background: #e9c796;
+  color: #171411;
+}
+@media (scripting: none) {
+  .walkHere {
+    display: none;
+  }
+}
 @media (min-width: 781px) {
   figure:target {
     grid-column: 1 / -1;

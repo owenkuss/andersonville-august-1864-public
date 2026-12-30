@@ -63,6 +63,13 @@ try {
   }
   await page.evaluate(() => scrollTo(0, 0))
   await page.screenshot({ path: '.cache/views-gallery.jpg', quality: 90, fullPage: true })
+  assert.equal(await plain.locator('.walkHere:visible').count(), 0)
+  assert.equal(await page.locator('.walkHere:visible').count(), 8)
+  await page.click('#branch .walkHere')
+  await page.waitForSelector('#standardEntry')
+  assert.match(await page.innerText('.lead'), /shared viewpoint/)
+  assert.ok(page.url().endsWith('#view=1,-104,69,-2.09,-0.18,2.56'))
+  await page.goBack()
   await page.click('nav a[href="./records.html"]')
   await page.waitForURL('**/records.html')
   assert.deepEqual(errors, [])
