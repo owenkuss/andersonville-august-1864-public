@@ -722,3 +722,7 @@ The eight gallery captions now have a link to begin the walk at the correspondin
 ## Preview 0.174.0
 
 Added resting periods and independent glances for seated figures in both 3D ranges. A bowed head moves less against the supporting hand. Men holding a dish look lower. Left handwork, walking, posture placement and foot contacts unchanged.
+
+## Preview 0.175.0
+
+Updated the surface normals on faces, hair and headwear when figures turn or bow. The lighting and shadow bias now follow the rotated head instead of staying in the original pose. Also carried the rotations to seated figures and sentries in the last 3D ring.

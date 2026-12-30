@@ -477,7 +477,8 @@ varying float coverage;
           }
         }
         float chin=1.-smoothstep(.055,.139,local.y);
-        local.x*=1.+chin*(.24*build-.134);
+        float jaw=1.+chin*(.24*build-.134);
+        local.x*=jaw;
         local.y+=.115*lengthBias*(local.y-.052);
         local.z+=smoothstep(.113,.14,local.z)*.021*lengthBias;
         float turn=(style==5.?.065:.29)*sin(wave*.267)+.22*(seed-.5);
@@ -497,10 +498,28 @@ varying float coverage;
           turn=(.29*sin(wave*.267)+.22*(seed-.5))*.21;
           nod=.93+.044*sin(wave*.82);
         }
-        local.xz=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*local.xz;
-        local.yz=mat2(cos(nod),sin(nod),-sin(nod),cos(nod))*local.yz;
+        mat2 swivel=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
+        mat2 bow=mat2(cos(nod),sin(nod),-sin(nod),cos(nod));
+        float headWidth=.924+.159*fract(phase*4.397);
+        local.xz=swivel*local.xz;
+        local.yz=bow*local.yz;
         transformed=neck+local;
-        transformed.x*=.924+.159*fract(phase*4.397);
+        transformed.x*=headWidth;
+        #ifdef STANDARD
+          // The source normals include the torso's forward shear. Undo
+          // it in normal space, then follow the skull and the hat together.
+          vec3 facing=normal;
+          facing.y+=bodyLean*facing.z;
+          facing.xy/=vec2(jaw,1.+.115*lengthBias);
+          facing.xz=swivel*facing.xz;
+          facing.yz=bow*facing.yz;
+          facing.x/=headWidth;
+          if(guard)facing=watchPost(facing,position.y,stride.x);
+          // Each instance has uniform scale. Keep Three's shadow offset
+          // in step with its diffuse and specular lighting.
+          transformedNormal=normalize(normalMatrix*mat3(instanceMatrix)*facing);
+          vNormal=transformedNormal;
+        #endif
         transformed.y+=.0035*breath;
       }else{
         float width=guard?.98:.795+seed*.195;

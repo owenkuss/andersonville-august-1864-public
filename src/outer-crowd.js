@@ -37,6 +37,7 @@ export function outerMaterial(palette, time, tones) {
     float cut=guard?.95:fract(phase*19.431+.35);
     float hat=guard?.58:fract(phase*5.79);
     vec3 p=position;
+    vec3 facing=normal;
     if(item==11.)item=cut<.215?3.:1.;
     else if(item==12.)item=cut>.73?1.:3.;
     else if(item==22.)item=!guard&&fract(phase*8.03)>.829?3.:2.;
@@ -58,8 +59,13 @@ export function outerMaterial(palette, time, tones) {
       p-=neck;
       p.z-=p.y*lean;
       vec2 c=cos(stride.zw),s=sin(stride.zw);
-      p.xz=mat2(c.x,s.x,-s.x,c.x)*p.xz;
-      p.yz=mat2(c.y,s.y,-s.y,c.y)*p.yz;
+      mat2 swivel=mat2(c.x,s.x,-s.x,c.x);
+      mat2 bow=mat2(c.y,s.y,-s.y,c.y);
+      p.xz=swivel*p.xz;
+      p.yz=bow*p.yz;
+      facing.y+=lean*facing.z;
+      facing.xz=swivel*facing.xz;
+      facing.yz=bow*facing.yz;
       p+=neck;
     }
     if(bone!=2.)p.x*=guard?.98:.795+.195*fract(phase*8.63);
@@ -72,12 +78,15 @@ export function outerMaterial(palette, time, tones) {
     if(!guard&&persona.z==0.)p=atRest(p,position.y,stride);
     if(guard){
       p=watchPost(p,position.y,stride.x);
+      facing=watchPost(facing,position.y,stride.x);
       if(bone==2.){
         float angle=stride.z-stride.x;
-        p.xz=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p.xz;
+        mat2 glance=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
+        p.xz=glance*p.xz;
+        facing.xz=glance*facing.xz;
       }
     }
-    vec3 n=normalize(mat3(instanceMatrix)*normal);
+    vec3 n=normalize(mat3(instanceMatrix)*facing);
     float sun=max(0.,dot(n,vec3(-.552,.743,.376)));
     float shade=(.36+.12*n.y+.62*sun)*(.58+.42*smoothstep(.018,.66,p.y));
     vec3 tone=item==3.?tones[faceIndex(persona.x,phase)]:texture2D(palette,vec2((item+.5)/11.,(persona.x+.5)/34.)).rgb;

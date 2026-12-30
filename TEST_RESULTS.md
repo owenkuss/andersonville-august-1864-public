@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.174.0
+# Test results · Windows preview 0.175.0
+
+196 Node tests passed. SQLite integrity and the production build passed. Verified the head rotations in both lit and depth shader assembly. The browser compiled and rendered all three presets with 26 named views and repeatable sky and channel samples. Reviewed facial shading in the cap scene.
+
+## Earlier baseline · Windows preview 0.174.0
 
 195 Node tests passed. SQLite integrity and the production build passed. Over 30 simulated seconds per case, the sampled stances paused between glances, respected angular limits and replayed the same pose. The Chrome route passed on all three quality settings, including inspection of all 26 named figures.
 

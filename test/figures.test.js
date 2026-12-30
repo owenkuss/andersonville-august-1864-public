@@ -1,12 +1,30 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3 } from 'three'
+import { animateMaterial } from '../src/figure-material.js'
+import { ShaderLib, Vector3 } from 'three'
 import { figure } from '../src/figure.js'
 import { makeGround } from '../src/ground.js'
 import { stanceFor, stances, contactsAt, FIRST_SEATED, gaitAt, joints } from '../src/postures.js'
 import { makeWorld } from '../src/world.js'
 import { kneeFrame } from '../src/trousers.js'
 
+test('lit heads use the pose rotations before the shadow offset while depth shares the motion', () => {
+  for (const kind of ['standard', 'depth']) {
+    const lit = kind === 'standard'
+    const shader = { ...ShaderLib[kind], uniforms: {} }
+    animateMaterial({}, { value: 1 }, {}, lit ? {} : null, {}, {}).onBeforeCompile(shader)
+    const source = shader.vertexShader
+    assert.ok(source.includes('local.xz=swivel*local.xz'))
+    assert.ok(source.includes('local.yz=bow*local.yz'))
+    if (lit) {
+      const base = source.indexOf('#include <normal_vertex>')
+      const head = source.indexOf('vNormal=transformedNormal;')
+      assert.ok(base >= 0 && head > base && head < source.indexOf('#include <shadowmap_vertex>'))
+      assert.ok(source.includes('facing.xz=swivel*facing.xz'))
+      assert.ok(source.includes('facing.yz=bow*facing.yz'))
+    }
+  }
+})
 test('both knee panels follow the bend and face away from the back of the leg in every pose', () => {
   for (let i = 0; i < stances.length; i++)
     for (const s of [-1, 1]) {
