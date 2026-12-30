@@ -47,6 +47,10 @@ export const reviewedWitnesses = new Map([
   [83, 'bogle-a'],
   [88, 'blair-ag'],
   [97, 'smith-ce'],
+  [107, 'tate-r'],
+  [108, 'andrews-sjm'],
+  [109, 'francis-wb'],
+  [111, 'gray-gw'],
   [112, 'dyer-l'],
 ])
 export const trialPdf =

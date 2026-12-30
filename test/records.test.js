@@ -76,6 +76,20 @@ test('a length of stay, dated testimony, burial duty and October arrival have di
   assert.equal(goldsmith.arrival, '1864-10-11')
   assert.ok(!present.includes(goldsmith) && !present.includes(tibbles))
 })
+test('the cookhouse, hospital and later August arrival remain separate from Gray’s inferred stay', () => {
+  for (const [id, basis, arrival] of [
+    ['tate-r', 'detail', '1864-02-27'],
+    ['andrews-sjm', 'detail', '1864-04-27'],
+    ['francis-wb', 'excluded', '1864-08-20'],
+    ['gray-gw', 'interval', '1864-06-10'],
+  ]) {
+    const p = profileGroup(basis).find((r) => r.id === id)
+    assert.equal(p.arrival, arrival)
+    assert.equal(p.departure, id === 'francis-wb' ? '1864-09-17' : null)
+    assert.equal(present.includes(p), id === 'gray-gw')
+  }
+  assert.match(present.find((p) => p.id === 'gray-gw').note, /October or November/)
+})
 test('Crouse dates his stay, with trips beyond the gate and no exact August 17 location', () => {
   const p = present.find((p) => p.id === 'crouse-w')
   assert.equal(p.basis, 'interval')
@@ -88,7 +102,7 @@ test('Crouse dates his stay, with trips beyond the gate and no exact August 17 l
   assert.equal(p.location, null)
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 28)
+  assert.equal(present.length, 29)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -479,10 +493,10 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 25,
-    detail: 14,
+    interval: 26,
+    detail: 16,
     unknown: 43,
-    excluded: 6,
+    excluded: 7,
   })) {
     const group = profileGroup(basis)
     assert.ok(reasons[basis])

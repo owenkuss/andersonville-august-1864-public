@@ -267,6 +267,7 @@ export function makeWorld(count = TOTAL) {
     ['horne-th', 1575],
     ['bradley-p', 12088],
     ['conway-g', 13330],
+    ['gray-gw', 9995],
   ])
   for (const p of present) {
     if (anchors.has(p.id)) continue

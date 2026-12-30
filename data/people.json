@@ -1890,5 +1890,92 @@
       "WT336",
       "NWT"
     ]
+  },
+  {
+    "id": "tate-r",
+    "name": "Robert Tate",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "52nd Pennsylvania Volunteers",
+    "company": null,
+    "state": "Pennsylvania",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-02-27",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "detail",
+    "note": "Tate dated his departure to late December. He described a work detail in the cookhouse outside the stockade without specifying when he served there. His dates at the prison leave his location on August 17 uncertain.",
+    "sources": [
+      "WT426",
+      "WT428",
+      "NWT"
+    ]
+  },
+  {
+    "id": "andrews-sjm",
+    "name": "Samuel J. M. Andrews",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "17th Illinois Infantry",
+    "company": null,
+    "state": "Illinois",
+    "capture": null,
+    "location": "Meridian, Mississippi",
+    "arrival": "1864-04-27",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "detail",
+    "note": "Andrews said he went directly to the hospital and was there about five months. He recalled the hospital moving outside the stockade and described helping nurse other prisoners. He placed his departure in September without naming a day.",
+    "sources": [
+      "WT428",
+      "WT429",
+      "NWT"
+    ]
+  },
+  {
+    "id": "francis-wb",
+    "name": "William B. Francis",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "75th Ohio",
+    "company": "B",
+    "state": "Ohio",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-08-20",
+    "departure": "1864-09-17",
+    "outcome": "Survived to testify at the trial.",
+    "basis": "excluded",
+    "note": "Francis dated his arrival to August 20, three days after the reconstructed day. He recalled waiting in the sun after reaching the prison.",
+    "sources": [
+      "WT429",
+      "NWT"
+    ]
+  },
+  {
+    "id": "gray-gw",
+    "name": "George W. Gray",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "7th Indiana Cavalry",
+    "company": "B",
+    "state": "Indiana",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-06-10",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Gray described an escape attempt and recapture around the end of August. He later expressed uncertainty about the month he left, estimating October or November. His testimony supports a stay spanning August 17 without placing him at an exact spot.",
+    "sources": [
+      "WT435",
+      "WT442",
+      "NWT"
+    ]
   }
 ]

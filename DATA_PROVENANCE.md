@@ -49,10 +49,11 @@ The [register page index](data/register-pages.json) stores the first transcripti
 | James P. Stone | February 29 to September 19. Returned from bakery duty to the enclosure on September 1. | [Bakery and stockade, p. 319](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=357). |
 | Patrick Bradley | April capture and arrival followed by a stay of five to seven months. Neither endpoint of the stay has an exact date. | [p. 278](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=316). |
 | George Conway | He dated his stay from March 17 to September 7. | [p. 323](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=361). |
+| George W. Gray | June 10 arrival and attempted escape around the end of August. He later gave October or November as possible departure months. | [p. 397](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=435) and [p. 404](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=442). |
 | William Crouse | May 5 capture, May 20 arrival and September 15 departure. He described trips beyond the gate for wood and medicine. His position on August 17 is unknown. | [Stay, p. 217](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=255) and [cross-examination, pp. 218–219](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=256). |
 | Patrick Shea | Excluded. Death in March. | [NPS film commentary](https://www.nps.gov/articles/000/using-the-film-andersonville-in-the-classroom.htm). |
 
-Three dated accounts and twenty-five interval inferences support the twenty-eight assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
+Three dated accounts and twenty-six interval inferences support the twenty-nine assignments. Evidence of presence at the prison cannot place anyone at a particular point inside it. These individuals are grouped along the initial lane so a visitor can find and inspect them. This staging implies no encounter. Every other slot is anonymous. A separate population count is never added to the historical count.
 
 ## May 23 ration group
 
@@ -114,6 +115,8 @@ The SQLite table `trial_index` preserves the source range in `printed_pages` and
 
 Charles E. Tibbles reported arriving on March 28 and escaping September 7 or 8 ([p. 294](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=332)). He described burial duty from June 23 until that escape and a return to the stockade ([p. 298](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=336)). John H. Goldsmith, whose testimony begins on that same page, arrived on October 11. Neither account supports an assignment inside the stockade on August 17.
 
+Robert Tate gave his prison dates on [p. 388](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=426) and described an outside cookhouse detail on [p. 390](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=428). Samuel J. M. Andrews described the hospital move and his stay there on [p. 390](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=428) and [p. 391](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=429). Neither account settles a location inside on August 17. William B. Francis dated his arrival to August 20 on [p. 391](https://tile.loc.gov/storage-services/service/ll/llmlp/Wirz-trial/Wirz-trial.pdf#page=429).
+
 ## Escape records
 
 The 32 profiles citing NE are keyed to the table in [Successful Escapes From Andersonville](https://www.nps.gov/ande/learn/historyculture/escapefromandersonville.htm), published by the National Park Service, last updated November 29, 2022. NPS cites National Archives Record Group 249, M1878. These are transcribed facts from the NPS table. We have not checked the original returns. Row numbers start at James Benson and exclude the column heading.
@@ -147,7 +150,7 @@ Input SHA-256 at import was `1F6F562972ABE3102C98BB0869C2C12BF88C70D3B4604A01203
 
 ## Adding evidence
 
-See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 91 reviewed profile records, 43 have insufficient date evidence and six are excluded by dates. The fourteen profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
+See the [lookup instructions and draft request](PRISONER_RESEARCH.md) for the museum and public index. Of 95 reviewed profile records, 43 have insufficient date evidence and seven are excluded by dates. The sixteen profiles marked `detail` describe hospital or work assignments that make a position inside on August 17 uncertain.
 
 [Park guidance](https://www.nps.gov/ande/learn/historyculture/documenting_union_pows.htm) identifies the museum-only database, the Atwater list, incomplete files and possible transcription errors. [NARA RG 249](https://www.archives.gov/research/guide-fed-records/groups/249.html) describes registers, rolls and federal prisoner material. These are research leads. No NPS museum database was copied.
 

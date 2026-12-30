@@ -766,3 +766,7 @@ Replaced cylindrical palms and straight fingers on nearby figures with a flatter
 ## Preview 0.185.0
 
 Gave the webbing on existing suspenders a worn edge, woven ribs and local contact shade. Blended the front and back strap paths at the shoulder. Added small adjustment frames to some pairs using a separate 1865 NPS archaeology report as a period comparison. The form and distribution are interpretive.
+
+## Preview 0.186.0
+
+Reviewed four more NPS index entries against printed trial testimony. Kept Robert Tate and Samuel J. M. Andrews in work or hospital records and William B. Francis outside the August 17 population. Assigned George W. Gray to one existing seat by interval inference and left his disputed departure date blank.

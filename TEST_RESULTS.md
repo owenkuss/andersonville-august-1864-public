@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.185.0
+# Test results · Windows preview 0.186.0
+
+205 Node tests passed. SQLite integrity and the production build passed. Checked 41 reviewed witness links, exact and approximate dates and all five evidence categories across 95 profiles. Chrome verified all 29 named inspection views, including Gray.
+
+## Earlier baseline · Windows preview 0.185.0
 
 204 Node tests passed. SQLite integrity and the production build passed. Chrome completed the graphics route and all 28 named inspections. Checked the new close view of the webbing, shoulder transitions and hardware on the opening figure.
 
