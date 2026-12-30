@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.187.0
+# Test results · Windows preview 0.188.0
+
+206 Node tests passed. SQLite integrity and the production build passed. Verified eastward travel, slower motion across wide water, clearance above the bed, exact clock replay and a budget under 3,000 added triangles. Chrome completed all 29 named inspections and a new close view of the channel.
+
+## Earlier baseline · Windows preview 0.187.0
 
 205 Node tests passed. SQLite integrity and the production build passed. All ten saved positions passed collision checks. Chrome decoded every 1280 × 720 still at 320 px, checked source links, enlargement, return, the dish and creek links, disabled WebGL and a separate session with JavaScript off.
 

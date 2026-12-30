@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { X, branch, streamLevel, bankMargin, clamp } from './world.js'
+import { X, branch, streamLevel, bankMargin, clamp, random } from './world.js'
 
 // Extend each margin under the bank, including the shallower mud pockets.
 export function channel(ground) {
@@ -29,6 +29,70 @@ export function channel(ground) {
   mesh.setAttribute('waterDepth', new T.BufferAttribute(depths, 1))
   mesh.setAttribute('channelFlow', flow)
   return mesh
+}
+
+// Invert the same integrated travel coordinate used for surface streaks.
+// A small fragment takes longer to cross the wide middle stretch. Sampling
+// at an absolute time keeps pauses and viewpoint links reproducible.
+export function floatingWood(channelMesh) {
+  const { position, channelFlow } = channelMesh.attributes
+  const last = channelMesh.parameters.widthSegments
+  const cycle = channelFlow.getX(last)
+  const rand = random(186417)
+  const chips = Array.from({ length: 132 }, () => ({
+    start: rand() * cycle,
+    side: (rand() - 0.5) * 0.66,
+    phase: rand() * Math.PI * 2,
+    length: 0.038 + 0.11 * rand(),
+    width: 0.009 + 0.021 * rand(),
+    shade: rand(),
+  }))
+  const geo = new T.IcosahedronGeometry(0.5, 0)
+  const mat = new T.MeshLambertMaterial({ flatShading: true })
+  const mesh = new T.InstancedMesh(geo, mat, chips.length)
+  const frame = new T.Object3D()
+  const shade = new T.Color()
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  mesh.receiveShadow = true
+  // Use a fixed envelope for the whole journey, even on a time jump.
+  channelMesh.computeBoundingSphere()
+  mesh.boundingSphere = channelMesh.boundingSphere.clone()
+  mesh.boundingSphere.radius += 0.2
+  for (const [i, p] of chips.entries()) {
+    shade.setRGB(0.19, 0.105, 0.047).multiplyScalar(0.45 + 1.24 * p.shade)
+    mesh.setColorAt(i, shade)
+  }
+  function update(t) {
+    for (let i = 0; i < chips.length; i++) {
+      const p = chips[i]
+      const d = (p.start + 0.108 * t) % cycle
+      let low = 0,
+        high = last
+      while (high - low > 1) {
+        const mid = (high + low) >> 1
+        if (channelFlow.getX(mid) > d) high = mid
+        else low = mid
+      }
+      const fraction = (d - channelFlow.getX(low)) / (channelFlow.getX(high) - channelFlow.getX(low))
+      const x = T.MathUtils.lerp(position.getX(low), position.getX(high), fraction)
+      const tangent = T.MathUtils.lerp(channelFlow.getZ(low), channelFlow.getZ(high), fraction)
+      const yaw = -Math.atan(tangent) + 0.62 * Math.sin(t * 0.37 + p.phase)
+      const z = branch(x) + p.side + 0.049 * Math.sin(t * 0.49 + p.phase)
+      frame.position.set(x, streamLevel(x) + 0.0009 * Math.sin(t * 3 + p.phase), z)
+      frame.rotation.set(
+        0.12 * Math.sin(t * 2.4 + p.phase),
+        yaw,
+        -0.008 + 0.026 * Math.cos(t * 1.8 + p.phase),
+        'YXZ',
+      )
+      frame.scale.set(p.length, 0.009 + p.width * 0.22, p.width)
+      frame.updateMatrix()
+      mesh.setMatrixAt(i, frame.matrix)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+  }
+  update(0)
+  return { mesh, update }
 }
 
 export function createStream(ground, soil, time, sky) {

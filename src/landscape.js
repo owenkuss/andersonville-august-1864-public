@@ -5,7 +5,7 @@ import { blanketShader } from './shelters.js'
 import { paling, finishPaling, railBoard, railStake, boardSpans } from './palisade.js'
 import { trackTexture, tileMetres } from './tracks.js'
 import { addDriftwood } from './driftwood.js'
-import { createStream } from './stream.js'
+import { createStream, floatingWood } from './stream.js'
 import { addStumps } from './stumps.js'
 import { addSpring } from './spring.js'
 import { wellParts, wellSurface, shaft } from './wells.js'
@@ -274,7 +274,9 @@ export function landscape(scene, world, m, b, time, sky) {
         )
   }
   const updateGround = terrainSurface(scene, terrain, m.ground, wellSurface(m.ground, world.wells[1]))
-  scene.add(createStream(ground, m.ground, time, sky))
+  const stream = createStream(ground, m.ground, time, sky)
+  const drift = floatingWood(stream.geometry)
+  scene.add(stream, drift.mesh)
   addDriftwood(b, m, ground, rand, shadow)
 
   // Remnants of cut timber in the central wet ground. Preserve walking lanes.
@@ -534,5 +536,5 @@ export function landscape(scene, world, m, b, time, sky) {
       )
     }
   }
-  return { guards, ground, updateGround }
+  return { guards, ground, updateGround, updateStream: drift.update }
 }

@@ -236,6 +236,37 @@ test('the distant woodland leaves the clearing open and follows the outer terrai
     assert.ok(h >= 13 && h <= 27)
   }
 })
+import { floatingWood } from '../src/stream.js'
+test('wood fragments ride the current east and follow the waterline through clock jumps', () => {
+  const water = channel(height),
+    { mesh, update } = floatingWood(water)
+  const data = mesh.instanceMatrix.array
+  const first = data.slice()
+  assert.ok(mesh.count < 160 && (mesh.count * mesh.geometry.attributes.position.count) / 3 < 3000)
+  let slow = 0,
+    fast = 0
+  update(1)
+  for (let i = 0; i < mesh.count; i++) {
+    const x = first[16 * i + 12],
+      dx = data[16 * i + 12] - x
+    if (dx < -200) continue
+    assert.ok(dx > 0.05 && dx < 0.14)
+    if (Math.abs(x) < 12 && dx < 0.085) slow++
+    if (Math.abs(x) > 65 && dx > 0.092) fast++
+  }
+  assert.ok(slow > 0 && fast > 0)
+  for (const t of [0, 13.45, 1726, 15023, 1e7]) {
+    update(t)
+    for (let i = 12; i < data.length; i += 16) {
+      const [x, y, z] = data.subarray(i, i + 3)
+      assert.ok(Math.abs(y - streamLevel(x)) < 0.001)
+      assert.ok(height(x, z) < y)
+      assert.ok(Math.abs(z - branch(x)) < 0.39)
+    }
+  }
+  update(0)
+  assert.deepEqual(data, first)
+})
 test('the stream descends east, runs below both banks and covers the channel center', () => {
   const { ground } = makeGround()
   const { position: p, waterDepth: d } = channel(ground).attributes

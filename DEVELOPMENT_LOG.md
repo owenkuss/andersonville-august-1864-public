@@ -774,3 +774,7 @@ Reviewed four more NPS index entries against printed trial testimony. Kept Rober
 ## Preview 0.187.0
 
 Refreshed all eight gallery views from the verified v0.186.0 route and added two close-ups with historical comparisons. The half-canteen dish and suspenders open at their exact viewpoints in the walk. The text and all ten images remain accessible without JavaScript or WebGL.
+
+## Preview 0.188.0
+
+Added small pieces of floating wood to Stockade Branch. They follow the water level, travel downstream with the existing surface flow and slow in wider water. The simulation computes positions from scene time so pauses and shared views remain repeatable.
