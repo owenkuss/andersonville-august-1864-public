@@ -163,12 +163,46 @@ function washedShirt() {
   return geo
 }
 
+// A narrow stick with slightly crooked growth, a knot below centre
+// and rough cuts. Keep the shaft centred where it meets the bindings.
+// The same equations move the rim on both the side and the end cap.
+export function shelterPole(near = true) {
+  const geo = new T.CylinderGeometry(0.46, 0.5, 1, near ? 7 : 3, near ? 4 : 1, !near)
+  const { position: p, normal, uv } = geo.attributes
+  const tint = []
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      z = p.getZ(i),
+      y = p.getY(i)
+    const cap = Math.abs(normal.getY(i)) > 0.95
+    const bow = Math.max(0, 1 - 5.3 * y * y)
+    const grain = Math.sin(11 * x + 6 * z + 2 * y)
+    const knot = Math.max(0, 1 - 8 * Math.abs(y + 0.25)) * Math.max(0, z * 1.9)
+    const swell = 1 + 0.06 * grain + 0.18 * knot
+    const cut = Math.abs(y) > 0.49 ? 0.012 * x - 0.009 * z + 0.004 * grain : 0
+    p.setXYZ(i, x * swell + bow * (0.115 + 0.18 * y), y + cut, z * swell - 0.096 * bow)
+    const light = cap ? 1.88 : 1 + 0.19 * grain - 0.28 * knot
+    tint.push(light, light * (cap ? 1.06 : 0.98), light * (cap ? 1.13 : 0.93))
+    // Keep the end grain at a much smaller scale than the long axis.
+    if (cap) uv.setXY(i, x * 0.15, z * 0.014)
+    else uv.setXY(i, (uv.getX(i) - 0.5) * 0.15, uv.getY(i) * 0.45)
+  }
+  geo.setAttribute('color', new T.Float32BufferAttribute(tint, 3))
+  geo.computeVertexNormals()
+  return geo
+}
 export function shelters(world, m, b, ground = height) {
   const { solid: add, levels } = b
-  const pole = levels(
-    new T.CylinderGeometry(0.46, 0.5, 1, 7),
-    new T.CylinderGeometry(0.46, 0.5, 1, 3, 1, true),
-  )
+  const pole = levels(shelterPole(), shelterPole(false))
+  const stick = m.wood.clone()
+  stick.vertexColors = true
+  stick.onBeforeCompile = (shader) => {
+    m.wood.onBeforeCompile(shader)
+    shader.vertexShader = shader.vertexShader.replace(
+      'vMapUv+=offset;',
+      'offset.x=floor(offset.x*9.)/9.+.004; vMapUv+=offset;',
+    )
+  }
   const fabrics = Array.from({ length: 8 }, (_, i) => levels(drape(i), drape(i, 4, 2)))
   const shirt = levels(washedShirt())
   const clay = levels(clayWall(), clayWall(false), 34)
@@ -203,7 +237,7 @@ export function shelters(world, m, b, ground = height) {
       function post(u, top, diameter) {
         const [px, pz] = local(u, along)
         const base = ground(px, pz) - 0.081
-        add(m.wood, pole, px, (base + top) / 2, pz, diameter, top - base, diameter * 0.93, wood, a)
+        add(stick, pole, px, (base + top) / 2, pz, diameter, top - base, diameter * 0.93, wood, a)
         const joint = top - (u === ridge ? 0.112 : 0.044)
         for (const turn of [-1, 1]) {
           add(
@@ -229,14 +263,14 @@ export function shelters(world, m, b, ground = height) {
         if (k === 4 && seed < 0.34 && h > 1.18 && dir === (seed < 0.17 ? 1 : -1)) {
           const [sx, sz] = local(-w * 0.245, along)
           const bar = top - 0.073
-          add(m.wood, pole, sx, bar, sz, 0.042, w * 0.49 + 0.098, 0.042, wood, a, 0, Math.PI / 2)
+          add(stick, pole, sx, bar, sz, 0.042, w * 0.49 + 0.098, 0.042, wood, a, 0, Math.PI / 2)
           add(linen, shirt, sx, bar, sz, 0.93 + seed * 0.25, 1, 1, seed > 0.17 ? 0x939388 : 0xd6c9b4, a)
         }
       }
     }
     const [px, pz] = local(ridge, 0)
     add(
-      m.wood,
+      stick,
       pole,
       px,
       y + h + 0.03,

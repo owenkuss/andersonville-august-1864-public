@@ -1,11 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { drape, roofFit, blanketShader } from '../src/shelters.js'
+import { shelterPole, drape, roofFit, blanketShader } from '../src/shelters.js'
 import { ShaderLib } from 'three'
 import { makeWorld } from '../src/world.js'
 import { makeGround } from '../src/ground.js'
 import { clayWall, clayCourses, wallTop, wallOffset } from '../src/clay.js'
 
+test('shelter poles keep cut ends on the supports and closed rims at close range', () => {
+  for (const near of [true, false]) {
+    const g = shelterPole(near)
+    const { position: p, normal, color, uv } = g.attributes
+    assert.ok(normal.array.every(Number.isFinite))
+    assert.ok(uv.array.every(Number.isFinite))
+    assert.equal(color.count, p.count)
+    assert.equal(g.index.count / 3, near ? 70 : 6)
+    const edges = new Map()
+    const vertex = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((x) => Math.round(x * 1e5)).join(',')
+    for (let i = 0; i < g.index.count; i++) {
+      const a = g.index.getX(i),
+        b = g.index.getX(i % 3 === 2 ? i - 2 : i + 1)
+      const key = [vertex(a), vertex(b)].sort().join('/')
+      edges.set(key, (edges.get(key) ?? 0) + 1)
+      if (Math.abs(p.getY(a)) > 0.4) {
+        assert.ok(Math.abs(Math.abs(p.getY(a)) - 0.5) < 0.014)
+        assert.ok(Math.hypot(p.getX(a), p.getZ(a)) < 0.54)
+      }
+    }
+    if (near) assert.ok([...edges.values()].every((n) => n === 2))
+  }
+})
 test('the sun and view use the same moving folds, holes and frayed edges', () => {
   const time = { value: 1 },
     stain = {}

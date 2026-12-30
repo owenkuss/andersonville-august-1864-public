@@ -694,3 +694,7 @@ Centralized the record search controls so that opening a biography hides the tri
 ## Preview 0.167.0
 
 Added uneven darkening and reduced roughness where shirts gather moisture around the collar, back and arms. Stains vary by figure and stay with the cloth through seated and walking poses. Added a soft contact shadow under the chin. No change to identity assignments or geometry.
+
+## Preview 0.168.0
+
+Shaped the uprights and crosspieces of blanket shelters with a bowed shaft, a knot, coarse cuts and brighter exposed ends. Limited each stick to one strip of wood grain. The far version retains six triangles. Geometry is illustrative.

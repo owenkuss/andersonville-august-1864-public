@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.167.0
+# Test results · Windows preview 0.168.0
+
+189 Node tests passed. SQLite integrity and the production build passed. Checked closed rims, attachment bounds and both geometry budgets. The Chrome route retained the floor shadow and all 24 named inspections across three presets. Reviewed the close shelter view.
+
+## Earlier baseline · Windows preview 0.167.0
 
 188 Node tests passed. SQLite integrity and the production build passed. Chrome verified 24 linked inspections across Low, Balanced and High and the opening geometry budget. Reviewed the close view of the fatigue cap and shirt. Clothing wear is an interpretation.
 
