@@ -742,3 +742,7 @@ Linked Patrick Bradley, George Conway, Charles E. Tibbles and John H. Goldsmith 
 ## Preview 0.179.0
 
 Added the reviewed witness links to the offline SQLite database. The build now compares each printed name, page range, navigation range and profile link with the source index. A query shows how to keep two similar names separate.
+
+## Preview 0.180.0
+
+Added soft shadows between neighboring treetops beyond the stockade. Each spray samples nearby crown shapes along the scene’s sunlight direction when the forest is built. This preserves the existing mesh and adds no per-frame shadow pass.

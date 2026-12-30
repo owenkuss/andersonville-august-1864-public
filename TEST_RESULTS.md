@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.179.0
+# Test results · Windows preview 0.180.0
+
+200 Node tests passed. SQLite integrity and the production build passed. Verified sun direction, partial shade and overlapping crowns. Chrome saw 6,111 changing canopy samples with none changing on a fixed-time replay. All 28 named inspections passed.
+
+## Earlier baseline · Windows preview 0.179.0
 
 199 Node tests passed. SQLite integrity and the production build passed. The documented SQL returned rows 50 and 93 with a profile only on 50. All 37 reviewed links are present and 17 join to eligible. Tests rejected a shifted row, changed navigation and an extra unreviewed link.
 

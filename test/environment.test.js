@@ -193,7 +193,14 @@ test('distant grass follows the clearing triangles and leaves gate and creek cor
     }
   }
 })
-import { woodlandStand, crownGeometry, crownMaterial, treeGeometry } from '../src/woodland.js'
+import { sunlight as treeSun } from '../src/shadows.js'
+import {
+  crownLight,
+  woodlandStand,
+  crownGeometry,
+  crownMaterial,
+  treeGeometry,
+} from '../src/woodland.js'
 test('each exposed limb connects one trunk to its own lower spray in a single batch', () => {
   const trees = woodlandStand()
   const { stems, crowns } = treeGeometry(trees)
@@ -242,6 +249,19 @@ test('wind moves shoot tips together without shifting roots, even when paused', 
     assert.equal(shader.uniforms.breezeTime, time)
     assert.ok(shader.vertexShader.includes('float gust=gustAt('))
   }
+})
+test('woodland shade follows the sun, keeps ambient light and ignores trees behind the sample', () => {
+  const sample = { x: 0, y: 0, z: 0, h: 18, depth: 8, spread: 4 }
+  const caster = (s) => ({ ...sample, x: treeSun.x * s, y: treeSun.y * s, z: treeSun.z * s })
+  const light = (...others) => crownLight(sample, [sample, ...others])(0, 14, 0)
+  assert.equal(light(), 1)
+  assert.equal(light(caster(-0.1)), 1)
+  assert.equal(light({ ...caster(0.2), z: 20 }), 1)
+  const direct = light(caster(0.2))
+  assert.ok(direct > 0.42 && direct < 0.47)
+  assert.equal(light(caster(0.2), caster(0.25)), direct)
+  const edge = light({ ...caster(0.2), z: caster(0.2).z + 3.2 })
+  assert.ok(edge > direct && edge < 1)
 })
 test('mixed crowns have distinct profiles and share the existing geometry budget', () => {
   const trees = woodlandStand()

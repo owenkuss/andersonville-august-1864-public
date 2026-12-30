@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sunlight } from './shadows.js'
 import { breezeGLSL } from './breeze.js'
 import { X, Z, height, random } from './world.js'
 
@@ -95,6 +96,41 @@ function foliage() {
   return new T.CanvasTexture(canvas)
 }
 
+// The trees are outside the moving shadow map. Approximate each nearby
+// crown as an ellipsoid and bake its soft shade into the colour of a spray.
+// Only compare a limb with other trees. Its own canopy is shaded by height.
+export function crownLight(tree, trees) {
+  const neighbours = []
+  for (const other of trees) {
+    if (other === tree || other.y + other.h < tree.y + tree.h - tree.depth - 2) continue
+    const reach =
+      tree.spread * 1.7 +
+      other.spread * 1.24 +
+      ((other.y + other.h - tree.y - tree.h + tree.depth + 2) * Math.hypot(sunlight.x, sunlight.z)) /
+        sunlight.y
+    if (Math.hypot(tree.x - other.x, tree.z - other.z) > reach) continue
+    const r = 1 / (other.spread * 1.12),
+      v = 2 / other.depth
+    const axis = new T.Vector3(sunlight.x * r, sunlight.y * v, sunlight.z * r).normalize()
+    neighbours.push({ x: other.x, y: other.y + other.h - other.depth * 0.5, z: other.z, r, v, axis })
+  }
+  return (x, y, z) => {
+    let cover = 0
+    for (const c of neighbours) {
+      const a = (c.x - x) * c.r,
+        b = (c.y - y) * c.v,
+        d = (c.z - z) * c.r
+      const along = a * c.axis.x + b * c.axis.y + d * c.axis.z
+      if (along <= 0) continue
+      const dist2 = Math.max(0, a * a + b * b + d * d - along * along)
+      const shade = (1 - T.MathUtils.smoothstep(dist2, 0.04, 1.18)) * Math.min(1, along)
+      // Use the deepest shadow so overlapping crowns retain ambient light.
+      cover = Math.max(cover, shade)
+    }
+    return 1 - 0.56 * cover
+  }
+}
+
 const forks = 5
 export function crownGeometry(trees, addBranch) {
   const rand = random(186404)
@@ -104,7 +140,9 @@ export function crownGeometry(trees, addBranch) {
     colors = [],
     indices = []
   const tint = new T.Color()
-  for (const { x, y, z, h, broad, spread, depth } of trees) {
+  for (const tree of trees) {
+    const { x, y, z, h, broad, spread, depth } = tree
+    const illumination = crownLight(tree, trees)
     const green = rand() * 0.036
     const skew = rand() * Math.PI * 2
     for (let j = 0; j < 32; j++) {
@@ -118,9 +156,10 @@ export function crownGeometry(trees, addBranch) {
       const light = (0.57 + 0.5 * t) * (0.82 + rand() * 0.27 - 0.23 * dx + 0.16 * dz)
       if (broad) tint.setRGB(0.128 + green, 0.163 + green, 0.037 + green)
       else tint.setRGB(0.088 + green, 0.117 + green, 0.044 + green)
-      tint.multiplyScalar(light)
       const w = (broad ? 1.13 : 0.52) + rand() * 0.59,
         lift = rand() * 1.52 - 0.28 + (broad ? (0.53 - t) * 2.3 : 0)
+      const sample = length * 0.83 - 0.31
+      tint.multiplyScalar(light * illumination(x + dx * sample, tip + lift * 0.65, z + dz * sample))
       // Connect the exposed lower sprays to the trunk. Stop the wood
       // inside the foliage so the last part can move freely in the breeze.
       if (addBranch && j < forks) {
