@@ -746,3 +746,7 @@ Added the reviewed witness links to the offline SQLite database. The build now c
 ## Preview 0.180.0
 
 Added soft shadows between neighboring treetops beyond the stockade. Each spray samples nearby crown shapes along the scene’s sunlight direction when the forest is built. This preserves the existing mesh and adds no per-frame shadow pass.
+
+## Preview 0.181.0
+
+Enabled moving shadows from grasses and broadleaf weeds along the rail. The depth shader uses the same breeze, rooted stems and blade variation as the visible leaves. Added a second moving performance route along the western wall with --rail.

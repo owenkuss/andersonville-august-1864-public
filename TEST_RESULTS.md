@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.180.0
+# Test results · Windows preview 0.181.0
+
+201 Node tests passed. SQLite integrity and the production build passed. Chrome at 1280 × 720 on the local Intel GPU averaged about 60 fps on each 5.5-second run along the slope and western wall on Low, Balanced and High. All 28 named inspections passed. Visually checked the grass and rail shadows.
+
+## Earlier baseline · Windows preview 0.180.0
 
 200 Node tests passed. SQLite integrity and the production build passed. Verified sun direction, partial shade and overlapping crowns. Chrome saw 6,111 changing canopy samples with none changing on a fixed-time replay. All 28 named inspections passed.
 

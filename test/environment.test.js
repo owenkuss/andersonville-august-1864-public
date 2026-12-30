@@ -103,6 +103,21 @@ test('the rail vegetation uses backlighting, moving shadow coordinates and the s
   )
   assert.match(shader.vertexShader, /height\*height\*gust/)
 })
+test('the grass depth pass follows the same gusts without fading relative to the sun', () => {
+  const time = { value: 50 }
+  const leaf = leafMaterial(time, { value: 80 })
+  const shadow = leaf.userData.depthMaterial
+  assert.equal(shadow.defines.LEAF_DEPTH, 1)
+  assert.ok(shadow.isMeshDepthMaterial)
+  const movement = (material, shader) => {
+    const sample = { ...shader, uniforms: {} }
+    material.onBeforeCompile(sample)
+    assert.equal(sample.uniforms.breezeTime, time)
+    assert.match(sample.vertexShader, /#ifndef LEAF_DEPTH[\s\S]*cameraPosition.xz[\s\S]*#endif/)
+    return sample.vertexShader.match(/float variation=sin[^]*?drift.y\);/)[0]
+  }
+  assert.equal(movement(leaf, ShaderLib.lambert), movement(shadow, ShaderLib.depth))
+})
 test('weed roots follow sloped terrain and every clump gets a contact shadow', () => {
   const terrain = (x, z) => 0.1 * x - 0.24 * z
   const shapes = new Set()
@@ -111,7 +126,8 @@ test('weed roots follow sloped terrain and every clump gets a contact shadow', (
   vegetation(
     (m) => {
       shapes.add(m.geometry)
-      assert.ok(m.receiveShadow && m.material.isMeshLambertMaterial)
+      assert.ok(m.receiveShadow && m.castShadow && m.material.isMeshLambertMaterial)
+      assert.equal(m.customDepthMaterial, m.material.userData.depthMaterial)
       const a = m.instanceMatrix.array
       for (let j = 0; j < m.count; j++) {
         const i = j * 16

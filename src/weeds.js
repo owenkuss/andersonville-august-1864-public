@@ -138,13 +138,12 @@ export function leafMaterial(time, fadeEnd) {
     'saturate( dot( geometryNormal, directLight.direction ) )',
     '(.19 + .81 * abs(dot(geometryNormal,directLight.direction)))',
   )
-  mat.onBeforeCompile = (shader) => {
+  const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
+  depth.defines = { LEAF_DEPTH: 1 }
+  mat.userData.depthMaterial = depth
+  const motion = (shader) => {
     shader.uniforms.breezeTime = time
     shader.uniforms.fadeEnd = fadeEnd
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <lights_lambert_pars_fragment>',
-      diffuse,
-    )
     shader.vertexShader =
       breezeGLSL +
       'attribute float shoot; uniform float fadeEnd;\n' +
@@ -153,12 +152,16 @@ export function leafMaterial(time, fadeEnd) {
         `
       #include <begin_vertex>
       float phase=dot(instanceMatrix[3].xz,vec2(.73,.45));
+      // The depth pass sees the sun's camera. Its shadows fade by 22 m,
+      // within the full-size range of every preset, so omit distance there.
+      #ifndef LEAF_DEPTH
       // Stagger clumps across the last part of the draw range. Collapse
       // into the root before a whole wall segment leaves the active set.
       float range=distance(cameraPosition.xz,instanceMatrix[3].xz);
       float end=fadeEnd*(.96+.04*sin(phase*11.));
       float growth=1.-smoothstep(end*.73,end,range);
       transformed*=growth;
+      #endif
       // Mix growth and reaction time across one patch. Scale the whole
       // shoot about the root plane to keep its leaves attached.
       float variation=sin(phase*6.7+shoot);
@@ -172,6 +175,14 @@ export function leafMaterial(time, fadeEnd) {
       transformed+=inverse(mat3(instanceMatrix))*vec3(drift.x,0.,drift.y);
     `,
       )
+  }
+  depth.onBeforeCompile = motion
+  mat.onBeforeCompile = (shader) => {
+    motion(shader)
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_lambert_pars_fragment>',
+      diffuse,
+    )
   }
   return mat
 }
@@ -233,7 +244,8 @@ export function vegetation(track, time, ground, shadow) {
       }
       for (const m of mesh)
         if (m.count) {
-          m.receiveShadow = true
+          m.receiveShadow = m.castShadow = true
+          m.customDepthMaterial = mat.userData.depthMaterial
           track(m, 1.6, fadeEnd)
         }
     }

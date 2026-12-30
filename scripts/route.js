@@ -525,38 +525,46 @@ try {
   await page.screenshot({ path: '.cache/view-branch-low.jpg', quality: 88 })
   await page.evaluate(() => window.sim.draw({ x: -108.16, z: -1.91, yaw: 2.986, pitch: -0.5 }, 2.56, 0))
   await page.screenshot({ path: '.cache/view-shelter-low.jpg', quality: 88 })
-  for (const q of process.argv.includes('--views-only') ? [] : [0, 1, 2]) {
-    console.log(
-      'preset',
-      q,
-      await page.evaluate(async (q) => {
-        const sim = window.sim
-        sim.setQuality(q)
-        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
-        let prev = await frame()
-        const start = prev
-        const times = []
-        while (prev - start < 5500) {
-          const t = (prev - start) / 1000
-          sim.draw(
-            { x: 16, z: -132 + t * 1.82, yaw: 3.14 + 0.93 * Math.sin(1.15 * t), pitch: -0.08 },
-            t,
-            0,
-          )
-          const now = await frame()
-          if (t > 1.25) times.push(now - prev)
-          prev = now
-        }
-        times.sort((a, b) => a - b)
-        return {
-          median: times[Math.floor(times.length * 0.5)],
-          p95: times[Math.floor(times.length * 0.95)],
-          meanFPS: (1000 * times.length) / times.reduce((a, b) => a + b, 0),
-          ...sim.stats(),
-        }
-      }, q),
-    )
-  }
+  const routes = process.argv.includes('--rail') ? ['slope', 'rail'] : ['slope']
+  for (const route of routes)
+    for (const q of process.argv.includes('--views-only') ? [] : [0, 1, 2]) {
+      console.log(
+        route,
+        'preset',
+        q,
+        await page.evaluate(
+          async ({ q, route }) => {
+            const sim = window.sim
+            sim.setQuality(q)
+            const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+            let prev = await frame()
+            const start = prev
+            const times = []
+            while (prev - start < 5500) {
+              const t = (prev - start) / 1000
+              sim.draw(
+                route === 'rail'
+                  ? { x: -104, z: -35 + t * 1.82, yaw: 2.16 + 0.65 * Math.sin(1.15 * t), pitch: -0.26 }
+                  : { x: 16, z: -132 + t * 1.82, yaw: 3.14 + 0.93 * Math.sin(1.15 * t), pitch: -0.08 },
+                t,
+                0,
+              )
+              const now = await frame()
+              if (t > 1.25) times.push(now - prev)
+              prev = now
+            }
+            times.sort((a, b) => a - b)
+            return {
+              median: times[Math.floor(times.length * 0.5)],
+              p95: times[Math.floor(times.length * 0.95)],
+              meanFPS: (1000 * times.length) / times.reduce((a, b) => a + b, 0),
+              ...sim.stats(),
+            }
+          },
+          { q, route },
+        ),
+      )
+    }
   assert.deepEqual(problems, [])
 } finally {
   await browser.close()
