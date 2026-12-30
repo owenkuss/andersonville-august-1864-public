@@ -288,7 +288,12 @@ function displayRegister(value) {
   )
   if (!rows.length) $('status').textContent += ' · Try another section or spelling.'
 }
-function queryHints() {
+function updateSearchControls() {
+  $('sectionPicker').hidden = scope.value !== 'sections'
+  $('dayPicker').hidden = scope.value !== 'august'
+  $('unitPicker').hidden = scope.value !== 'units'
+  $('trialPicker').hidden = scope.value !== 'trial'
+
   const trial = scope.value === 'trial'
   const units = scope.value === 'units'
   $('queryLabel').textContent = trial
@@ -307,14 +312,10 @@ function queryHints() {
 }
 function search(value, refocus = false, preserveProfiles = false) {
   $('sources').replaceChildren()
-  queryHints()
+  updateSearchControls()
   if (!preserveProfiles) field.value = value
   if (refocus) field.focus()
   const all = scope.value === 'all'
-  $('sectionPicker').hidden = scope.value !== 'sections'
-  $('dayPicker').hidden = scope.value !== 'august'
-  $('unitPicker').hidden = scope.value !== 'units'
-  $('trialPicker').hidden = scope.value !== 'trial'
   for (const id of preserveProfiles ? ['ransom', 'atwater'] : ['profiles', 'trial', 'ransom', 'atwater'])
     $(id).replaceChildren()
   const name = value.trim()
@@ -471,12 +472,9 @@ function restore() {
   if (params.has('ocr')) return openRow(params.get('ocr'), 'atwater')
   const id = params.get('profile')
   if (id !== null) {
-    $('sectionPicker').hidden = true
-    $('dayPicker').hidden = true
-    $('unitPicker').hidden = true
     const p = people.find((p) => p.id === id)
     scope.value = 'all'
-    queryHints()
+    updateSearchControls()
     if (!p) {
       search('')
       $('status').textContent =

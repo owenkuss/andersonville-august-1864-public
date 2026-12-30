@@ -686,3 +686,7 @@ Auto keeps the two-second response to poor performance. If a newly restored pres
 The grass strip now keeps the same pattern of dried straw and greener pockets on the ground as on the stems. This preserves colour variation when individual blades fade out. The colour field uses the existing placement mask and adds no geometry or texture loads.
 
 Fixed the v0.164.0 dependency lock regression. The application and @oxc-project/types shared version 0.163.0, and a global replacement changed both. Restored all dependency entries from v0.163.0 and changed only the root versions. Verify future releases with an isolated npm ci.
+
+## Preview 0.166.0
+
+Centralized the record search controls so that opening a biography hides the trial filter too. On the public site, fragment navigation changed the URL before the record list. Wait for the new scope and verify the ration group through browser Back and Forward as well as the direct link.

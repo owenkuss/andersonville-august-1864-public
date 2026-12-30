@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.165.0
+# Test results · Windows preview 0.166.0
+
+188 Node tests passed. SQLite integrity and the production build passed. Five live navigation probes showed three old entries after the fragment changed, then five when the handler ran. The updated Chrome suite passed on the local production build including the direct link, Back and Forward, the focused result status, and the trial picker on both sides of a biography link.
+
+## Earlier baseline · Windows preview 0.165.0
 
 188 Node tests passed. SQLite integrity and the production build passed. An isolated npm ci with scripts disabled passed. Only the two project version fields in the lockfile differ from v0.163.0. This corrects the clean install failure on GitHub for v0.164.0. Chrome verified 24 named views across all three quality levels. The ground test keeps the strip outside the paths, gates and water.
 
