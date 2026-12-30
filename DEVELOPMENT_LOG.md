@@ -762,3 +762,7 @@ Made the 158 NPS witness index entries directly addressable by row. Biographies 
 ## Preview 0.184.0
 
 Replaced cylindrical palms and straight fingers on nearby figures with a flatter palm, shaped thumb and continuous bends at the finger joints. Kept the load-bearing palm and the grip around the pail handle separate. Reused the wrist frames for both sides.
+
+## Preview 0.185.0
+
+Gave the webbing on existing suspenders a worn edge, woven ribs and local contact shade. Blended the front and back strap paths at the shoulder. Added small adjustment frames to some pairs using a separate 1865 NPS archaeology report as a period comparison. The form and distribution are interpretive.

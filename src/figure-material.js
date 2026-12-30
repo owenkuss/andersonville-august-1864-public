@@ -181,13 +181,35 @@ export function animateMaterial(mat, time, palette, wearMap, faces, tones) {
               -seam*(.32-.38*stitch)-.21*sideSeam*(1.-smoothstep(1.19,1.34,p.y)));
             float slope=smoothstep(.936,1.36,p.y);
             float path=.076+.024*cut.x+.033*slope+.007*sin(14.*p.y+wear+sign(p.x)*cut.y);
-            if(p.z<0.)path*=mix(.26+.61*cut.y,1.,slope);
+            float rear=1.-smoothstep(-.05,.04,p.z);
+            path*=mix(1.,.26+.61*cut.y,rear*(1.-slope));
             float strap=abs(abs(p.x)-path);
             float band=.009+.008*cut.y;
             float strapMask=(1.-smoothstep(band-.002,band+.002,strap))*straps;
             vec3 webbing=mix(vec3(.068,.043,.026),vec3(.26,.207,.145),cut.x)*value;
-            webbing*=1.-.36*smoothstep(band-.004,band,strap)+fine*.14*thread;
+            if(straps>.5 && strap<band+.013 && fine>0.){
+              // Give the webbing a raised edge and compress the shirt beneath it.
+              float lip=1.-smoothstep(.0004,.0024,abs(strap-band+.003));
+              float shadowEdge=abs(abs(p.x-.003)-path);
+              float indent=1.-smoothstep(band-.002,band+.008,shadowEdge);
+              diffuseColor.rgb*=1.-fine*indent*.39;
+              float rib=cos((p.y+grain*.004)*842.+wear);
+              webbing*=1.+fine*(lip*(.28*thread-.17)+rib*.064-.26*grime);
+            }
+            webbing*=1.-.35*smoothstep(band-.004,band,strap);
             diffuseColor.rgb=mix(diffuseColor.rgb,webbing,strapMask);
+            if(straps>.5 && p.z>.035 && strap<band+.008 && cut.y>.25){
+              // A small adjustment frame. The source establishes only period hardware.
+              float buckleY=1.068+.135*cut.x+.013*sign(p.x)*(cut.y-.5);
+              float rise=p.y-buckleY+.09*(abs(p.x)-path);
+              float bar=max(strap-band-.0015,abs(rise)-.009);
+              float centre=max(strap-band,abs(rise)-.0006);
+              float metal=1.-smoothstep(.0007,.0025,min(abs(bar),centre));
+              float visible=1.-smoothstep(1.6,4.6,length(vViewPosition));
+              vec3 patina=mix(vec3(.113,.068,.033),vec3(.43,.31,.16),clamp(grain+.16-wear*.23,0.,1.));
+              patina*=.79+.64*smoothstep(-.002,.006,rise);
+              diffuseColor.rgb=mix(diffuseColor.rgb,patina,visible*metal);
+            }
             float opening=1.-smoothstep(.001,.006,edge-max(0.,p.y-1.27-.07*cut.y)*(.08+wear*.15));
             opening*=smoothstep(1.247,1.318,p.y);
             diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.29,.23,.18),front*opening);
