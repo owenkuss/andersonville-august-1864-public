@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.177.0
+# Test results · Windows preview 0.178.0
+
+198 Node tests passed. SQLite integrity and the production build passed. Checked uncertain dates, burial duty and the October arrival. All 37 links point to testimony in the indexed page spans. Chrome verified all 28 named inspections and completed the three graphics presets.
+
+## Earlier baseline · Windows preview 0.177.0
 
 197 Node tests passed. SQLite integrity and the production build passed. Chrome completed the production walkthrough, including a shared view, invalid same-tab address, browser Back, preserved plan marker, title reset and graphics recovery.
 

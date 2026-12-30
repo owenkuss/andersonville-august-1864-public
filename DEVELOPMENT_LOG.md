@@ -734,3 +734,7 @@ Added a dented half-canteen dish based on Ransom’s May account, using a surviv
 ## Preview 0.177.0
 
 Made the title follow viewpoint links pasted into the same tab and browser Back. Changing the address during a walk changes only the next entrance, never the observer’s current position. Added a browser regression covering an invalid fragment, Back, and a return to title.
+
+## Preview 0.178.0
+
+Linked Patrick Bradley, George Conway, Charles E. Tibbles and John H. Goldsmith to the NPS witness index and the trial scans. Bradley and Conway have interval evidence. Burial duty and a later arrival keep Tibbles and Goldsmith out of the walk. Reused two existing seats and kept the total at 32,500.

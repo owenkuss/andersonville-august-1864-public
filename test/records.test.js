@@ -63,6 +63,19 @@ test('testimony separates prisoners on outside details from two stays inside the
   assert.equal(lookup('Smith Sidney').reviewed[0].regiment, '14th Connecticut')
   assert.equal(lookup('Younker').reviewed[0].state, null)
 })
+test('a length of stay, dated testimony, burial duty and October arrival have different evidentiary limits', () => {
+  const bradley = present.find((p) => p.id === 'bradley-p')
+  assert.deepEqual([bradley.capture, bradley.arrival, bradley.departure], ['1864-04-20', null, null])
+  assert.match(bradley.note, /five and seven months/)
+  const conway = present.find((p) => p.id === 'conway-g')
+  assert.deepEqual([conway.arrival, conway.departure], ['1864-03-17', '1864-09-07'])
+  const tibbles = profileGroup('detail').find((p) => p.id === 'tibbles-ce')
+  assert.equal(tibbles.departure, null)
+  assert.match(tibbles.note, /September 7 or 8/)
+  const goldsmith = profileGroup('excluded').find((p) => p.id === 'goldsmith-jh')
+  assert.equal(goldsmith.arrival, '1864-10-11')
+  assert.ok(!present.includes(goldsmith) && !present.includes(tibbles))
+})
 test('Crouse dates his stay, with trips beyond the gate and no exact August 17 location', () => {
   const p = present.find((p) => p.id === 'crouse-w')
   assert.equal(p.basis, 'interval')
@@ -75,7 +88,7 @@ test('Crouse dates his stay, with trips beyond the gate and no exact August 17 l
   assert.equal(p.location, null)
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 26)
+  assert.equal(present.length, 28)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -466,10 +479,10 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 3,
-    interval: 23,
-    detail: 13,
+    interval: 25,
+    detail: 14,
     unknown: 43,
-    excluded: 5,
+    excluded: 6,
   })) {
     const group = profileGroup(basis)
     assert.ok(reasons[basis])

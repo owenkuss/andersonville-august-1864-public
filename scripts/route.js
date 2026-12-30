@@ -200,6 +200,8 @@ try {
     'pond-ls',
     'smith-s',
     'horne-th',
+    'bradley-p',
+    'conway-g',
   ]) {
     const result = await page.evaluate(async (id) => {
       const { entryView } = await import('/src/entry-view.js')

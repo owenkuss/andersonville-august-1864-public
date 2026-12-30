@@ -1805,5 +1805,90 @@
       "WT357",
       "NWT"
     ]
+  },
+  {
+    "id": "bradley-p",
+    "name": "Patrick Bradley",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "2nd Massachusetts",
+    "company": null,
+    "state": "Massachusetts",
+    "capture": "1864-04-20",
+    "location": "Plymouth, North Carolina",
+    "arrival": null,
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Bradley said he reached Andersonville in the same month he was captured and stayed between five and seven months. Even the shorter estimate extends beyond August 17. He gave no exact arrival or departure day.",
+    "sources": [
+      "WT316",
+      "NWT"
+    ]
+  },
+  {
+    "id": "conway-g",
+    "name": "George Conway",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "3rd New York Artillery",
+    "company": null,
+    "state": "New York",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-03-17",
+    "departure": "1864-09-07",
+    "outcome": "Survived to testify at the trial.",
+    "basis": "interval",
+    "note": "Conway recalled arriving at night on March 17. He described the difficulty of getting water from the brook with a cup. His dates span August 17 without placing him in a specific part of the stockade that day.",
+    "sources": [
+      "WT361",
+      "NWT"
+    ]
+  },
+  {
+    "id": "goldsmith-jh",
+    "name": "John H. Goldsmith",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "14th Illinois Infantry",
+    "company": null,
+    "state": "Illinois",
+    "capture": "1864-10-04",
+    "location": "Atwood, Georgia (as printed)",
+    "arrival": "1864-10-11",
+    "departure": "1865-03-18",
+    "outcome": "Survived to testify at the trial.",
+    "basis": "excluded",
+    "note": "Goldsmith dated his capture and arrival to October. His testimony about issuing rations concerns a later period. The park index omits the middle initial printed in the trial.",
+    "sources": [
+      "WT336",
+      "NWT"
+    ]
+  },
+  {
+    "id": "tibbles-ce",
+    "name": "Charles E. Tibbles",
+    "birth": null,
+    "age": null,
+    "rank": null,
+    "regiment": "4th Iowa Infantry",
+    "company": null,
+    "state": "Iowa",
+    "capture": null,
+    "location": null,
+    "arrival": "1864-03-28",
+    "departure": null,
+    "outcome": "Survived to testify at the trial.",
+    "basis": "detail",
+    "note": "Tibbles recalled working on a burial detail from June 23 until September 7 or 8, when he escaped. He also described being brought back. His account leaves the precise dates of departure and return uncertain.",
+    "sources": [
+      "WT332",
+      "WT336",
+      "NWT"
+    ]
   }
 ]
