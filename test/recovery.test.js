@@ -1,9 +1,30 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { recoveryView } from '../src/recovery.js'
+import { recoveryView, viewpointLink, readViewpoint } from '../src/recovery.js'
 import { START, LIMIT_X, LIMIT_Z } from '../src/world.js'
 
 const saved = { ...START, time: 25.77, version: 1 }
+test('a viewpoint round trips without settings, near-zero angles or edge positions being rounded away', () => {
+  const pos = { ...START, x: -LIMIT_X + 1e-9, yaw: 1e-8, quality: 2, person: 'unused' }
+  const url = new URL(viewpointLink(pos, 1.625), 'https://example.org/camp/?near=example')
+  assert.equal(url.pathname, '/camp/')
+  assert.equal(url.search, '')
+  assert.deepEqual(recoveryView(readViewpoint(url.hash)), {
+    view: { ...START, x: pos.x, yaw: pos.yaw },
+    time: 1.625,
+  })
+  for (const s of [
+    '1,,,,,',
+    '1,1,2,3,0,0,1',
+    '2,1,2,3,0,1',
+    '1,0,0,NaN,0,1',
+    '1,1e900,2,3,0,1',
+    '1,0,0,1,0,-1',
+    '1,0,300,1,0,1',
+    '1,0,0,1,1.4,1',
+  ])
+    assert.equal(readViewpoint('#view=' + s), null)
+})
 test('restoring graphics copies just the camera and elapsed time', () => {
   const next = recoveryView(
     { ...saved, unexpected: true },

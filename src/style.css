@@ -633,6 +633,12 @@ dialog:has(#plan:not([hidden])) {
   font-size: 15px;
   text-underline-offset: 3px;
 }
+#plan .guide #viewLink {
+  display: block;
+  width: fit-content;
+  color: var(--gold);
+  padding-block: 5px;
+}
 #plan #distance {
   color: #a6e0df;
   font-weight: 600;

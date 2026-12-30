@@ -1,4 +1,4 @@
-import { recoveryView } from './recovery.js'
+import { recoveryView, viewpointLink, readViewpoint } from './recovery.js'
 import { Walking } from './walking.js'
 import { tapAction, touchControls } from './touch.js'
 import { KeyboardLook } from './keyboard.js'
@@ -16,19 +16,23 @@ const canvas = $('scene'),
   audio = new Soundscape()
 const requested = new URLSearchParams(location.search).get('near')
 const person = present.find((p) => p.id === requested)
-if (person) {
-  document.querySelector('.lead').textContent =
-    'Begin near ' +
-    person.name +
-    '. ' +
-    (person.basis === 'entry' ? 'Dated entry. ' : 'Presence inferred. ') +
-    'The position and appearance are reconstructed.'
+const viewpoint = person ? null : readViewpoint(location.hash)
+if (person || viewpoint) {
+  document.querySelector('.lead').textContent = viewpoint
+    ? 'Begin at a shared viewpoint in the reconstruction. Positions and appearances are approximate.'
+    : 'Begin near ' +
+      person.name +
+      '. ' +
+      (person.basis === 'entry' ? 'Dated entry. ' : 'Presence inferred. ') +
+      'The position and appearance are reconstructed.'
   const usual = document.createElement('a')
   usual.textContent = 'Use the north slope entrance'
   usual.href = './'
   usual.id = 'standardEntry'
   document.querySelector('.lead').append(' ', usual)
-  document.querySelector('.recordsLink').href = './records.html#profile=' + encodeURIComponent(person.id)
+  if (person)
+    document.querySelector('.recordsLink').href =
+      './records.html#profile=' + encodeURIComponent(person.id)
 }
 const enterLabel = $('enter').querySelector('span')
 const defaultLabel = enterLabel.textContent
@@ -239,6 +243,7 @@ function show(id, title) {
   for (const key of ['settings', 'help', 'paused', 'record', 'plan', 'evidence', 'unavailable'])
     $(key).hidden = key !== id
   if (id === 'plan') {
+    $('viewLink').href = viewpointLink(pos, elapsed)
     plan($('plan').querySelector('svg'), pos, sim.world.wells)
     updateLandmark($('plan'), pos, sim.world.wells)
     const offset = pos.z - branch(pos.x)
@@ -347,7 +352,10 @@ $('enter').onclick = async (event) => {
     status.textContent = 'Preparing the first view…'
     await new Promise((resolve) => requestAnimationFrame(resolve))
     if (generation !== lossCount || recovery.open) return
-    const entry = recoveryView(saved, sim.world) ?? entryView(sim.world, person?.id)
+    const entry =
+      recoveryView(saved, sim.world) ??
+      recoveryView(viewpoint, sim.world) ??
+      entryView(sim.world, person?.id)
     const start = entry?.view ?? START
     const time = entry?.time ?? 0
     sim.draw(start, time, 0)
@@ -365,8 +373,10 @@ $('enter').onclick = async (event) => {
     elapsed = lookAt = beganAt = time
     walking.reset()
     status.textContent = ''
-    if (!panel.open) resume()
-    else {
+    if (!panel.open) {
+      resume()
+      if (viewpoint && !entry) hint('That viewpoint is no longer clear. Starting on the north slope.')
+    } else {
       active = true
       body.hidden = false
       $('cover').hidden = true

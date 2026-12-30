@@ -246,7 +246,7 @@ try {
   ]) {
     await page.selectOption('#place', { label })
     assert.ok((await page.innerText('#account')).length > 40)
-    assert.match(await page.getAttribute('#plan a', 'href'), /^https:\/\//)
+    assert.match(await page.getAttribute('#landmarkSource', 'href'), /^https:\/\//)
     assert.equal(await page.getAttribute('[data-marker]', 'transform'), marker)
   }
   assert.equal(await page.locator('[data-well]').count(), 2)
@@ -650,6 +650,8 @@ try {
     return page.getAttribute('[data-marker]', 'transform')
   }
   const beforeLoss = await recoveryMarker()
+  const shared = await page.locator('#viewLink').evaluate((a) => a.href)
+  assert.ok(!shared.includes('near=') && shared.includes('#view=1,'))
   await lose(false)
   await page.click('#reloadWalk')
   await page.getByRole('button', { name: 'Resume walk' }).waitFor()
@@ -657,6 +659,12 @@ try {
   await page.waitForSelector('#walk')
   assert.equal(await recoveryMarker(), beforeLoss)
   assert.equal(await page.evaluate(() => history.state?.walkRecovery), null)
+  await page.goto(shared)
+  await page.waitForSelector('#standardEntry')
+  assert.match(await page.innerText('.lead'), /shared viewpoint/)
+  await page.click('#enter')
+  await page.waitForSelector('#walk')
+  assert.equal(await recoveryMarker(), beforeLoss)
   assert.deepEqual(failures, [])
 } catch (error) {
   console.error(

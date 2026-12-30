@@ -124,7 +124,7 @@ export function updateLandmark(panel, pos, wells = []) {
         : Math.round(metres) + ' m ' + direction + ' · ' + degrees + '° from north'
     panel.querySelector('#account').textContent = place.evidence
     panel.querySelector('#estimate').textContent = place.estimate
-    const link = panel.querySelector('a')
+    const link = panel.querySelector('#landmarkSource')
     link.href = place.source[1]
     link.textContent = place.source[0] + ' ↗'
   }

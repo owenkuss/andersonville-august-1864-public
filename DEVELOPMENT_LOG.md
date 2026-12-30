@@ -710,3 +710,7 @@ Added wind-driven high clouds sampled on a horizontal plane in world space. The 
 ## Preview 0.171.0
 
 Added a release command that validates the next tag and changes the two package roots and README marker. Tests cover the v0.164.0 dependency collision and reject stale or skipped releases. Updated the Windows release instructions.
+
+## Preview 0.172.0
+
+Added shareable viewpoints on the paused stockade plan. A versioned URL fragment holds the camera and time with no profile, audio or personal settings. Entry validates bounds and tests collisions against the current world. A blocked position returns to the standard entrance. Interrupted-session recovery takes precedence.
