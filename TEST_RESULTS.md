@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.196.0
+# Test results · Windows preview 0.197.0
+
+212 Node tests passed. SQLite integrity and the production build passed. The published copy was built from scratch and reopened read-only. Chrome at 320 pixels with JavaScript disabled downloaded the file, checked version and profile counts, validated all foreign keys and passed SQLite integrity. Ordinary page loads did not request the database.
+
+## Earlier baseline · Windows preview 0.196.0
 
 212 Node tests passed. SQLite integrity and the production build passed. Verified 86 references to 84 distinct biographies plus 72 contextual entries. SQLite and the production build include 137 profiles. Chrome checked both Crandall links, the unlinked group and every one of the 41 inspection positions at all quality levels.
 

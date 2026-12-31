@@ -42,6 +42,7 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/records.html
+          test -s dist/andersonville.sqlite
           test -s dist/views.html
           for notice in Three EB-Garamond Source-Sans-3; do
             cmp "public/licenses/$notice.txt" "dist/licenses/$notice.txt"

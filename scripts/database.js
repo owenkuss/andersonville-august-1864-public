@@ -1,5 +1,5 @@
 import { verifyEvidence, verifyWitnessLinks } from './evidence.js'
-import { reviewedWitnesses } from '../src/trial.js'
+import { reviewedWitnesses, referenceNote } from '../src/trial.js'
 import { readTrial } from './trial.js'
 import { variants } from '../src/profile-names.js'
 import './data.js'
@@ -7,10 +7,14 @@ import assert from 'node:assert/strict'
 import { rows, atwater } from './lists.js'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
+import pkg from '../package.json' with { type: 'json' }
 import { people, sources, date, age, present } from '../src/identity.js'
 
 mkdirSync('.cache', { recursive: true })
-const db = new DatabaseSync('.cache/andersonville.sqlite')
+// Never copy the local research database into the public site. A fresh
+// in-memory build can only contain the data inserted below.
+const publish = process.argv.includes('--publish')
+const db = new DatabaseSync(publish ? ':memory:' : '.cache/andersonville.sqlite')
 db.exec(`
   BEGIN;
   CREATE TABLE IF NOT EXISTS source(id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL) STRICT;
@@ -48,6 +52,17 @@ db.exec(`
     row_number INTEGER PRIMARY KEY REFERENCES trial_index(row_number),
     profile TEXT NOT NULL REFERENCES person(id)
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS trial_context(
+    row_number INTEGER PRIMARY KEY REFERENCES trial_index(row_number), note TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS release_info(version TEXT PRIMARY KEY, scene_date TEXT NOT NULL) STRICT;
+  CREATE VIEW IF NOT EXISTS grave_counts AS
+    SELECT grave, sum(r) AS ransom_rows, sum(a) AS atwater_lines FROM (
+      SELECT grave, 1 AS r, 0 AS a FROM register
+      UNION ALL SELECT grave_ocr, 0, 1 FROM atwater_ocr
+    ) WHERE grave IS NOT NULL AND grave <> '' GROUP BY grave;
+  DELETE FROM release_info;
+  DELETE FROM trial_context;
   DELETE FROM trial_profile;
   DELETE FROM trial_index;
   CREATE TABLE IF NOT EXISTS name_variant(
@@ -111,6 +126,9 @@ for (const r of trial)
     r.pages,
     r.navigation,
   )
+db.prepare('INSERT INTO release_info VALUES(?,?)').run(pkg.version, date)
+const context = db.prepare('INSERT INTO trial_context VALUES(?,?)')
+for (const r of trial) if (!reviewedWitnesses.has(r.row)) context.run(r.row, referenceNote(r))
 const linkWitness = db.prepare('INSERT INTO trial_profile(row_number,profile) VALUES(?,?)')
 for (const [row, profile] of reviewedWitnesses) linkWitness.run(row, profile)
 for (const [n, ...values] of rows) {
@@ -129,6 +147,18 @@ try {
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM trial_index').get().n, trial.length)
   verifyEvidence(db, people, sources)
   verifyWitnessLinks(db, trial, reviewedWitnesses)
+  assert.deepEqual(
+    db
+      .prepare('SELECT row_number,note FROM trial_context ORDER BY row_number')
+      .all()
+      .map((r) => [r.row_number, r.note]),
+    trial.filter((r) => !reviewedWitnesses.has(r.row)).map((r) => [r.row, referenceNote(r)]),
+  )
+  const counts = db
+    .prepare('SELECT sum(ransom_rows) AS r,sum(atwater_lines) AS a FROM grave_counts')
+    .get()
+  assert.equal(counts.r, rows.filter((r) => r[2]).length)
+  assert.equal(counts.a, atwater.filter((r) => r[2]).length)
   const aliases = db.prepare('SELECT profile,name,citation FROM name_variant ORDER BY rowid').all()
   assert.deepEqual(
     aliases.map((v) => [v.profile, v.name, v.citation]),
@@ -157,4 +187,32 @@ for (const table of [
   'trial_profile',
 ])
   console.log(table, db.prepare('SELECT COUNT(*) AS n FROM ' + table).get().n)
+if (publish) {
+  // Vite clears dist before each build. VACUUM INTO refuses to overwrite
+  // a populated file if this step is run out of sequence.
+  const path = 'dist/andersonville.sqlite'
+  db.prepare('VACUUM INTO ?').run(path)
+  const copy = new DatabaseSync(path, { readOnly: true })
+  try {
+    assert.equal(copy.prepare('PRAGMA integrity_check').get().integrity_check, 'ok')
+    assert.deepEqual(copy.prepare('PRAGMA foreign_key_check').all(), [])
+    assert.equal(copy.prepare('SELECT version FROM release_info').get().version, pkg.version)
+    for (const [table, count] of Object.entries({
+      person: people.length,
+      eligible: present.length,
+      register: rows.length,
+      atwater_ocr: atwater.length,
+      trial_index: trial.length,
+      trial_profile: reviewedWitnesses.size,
+      trial_context: trial.length - reviewedWitnesses.size,
+    })) {
+      assert.equal(copy.prepare('SELECT count(*) AS n FROM ' + table).get().n, count, table)
+    }
+    verifyEvidence(copy, people, sources)
+    verifyWitnessLinks(copy, trial, reviewedWitnesses)
+    console.log('Verified public database', pkg.version)
+  } finally {
+    copy.close()
+  }
+}
 db.close()

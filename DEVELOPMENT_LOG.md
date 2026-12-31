@@ -810,3 +810,7 @@ Let paired anonymous figures sometimes turn toward each other at the height and 
 ## Preview 0.196.0
 
 Screened all 158 park index rows as a batch. Linked 86 appearances to 84 distinct profiles and added context for the other 72. Kept both appearances of Crandall and Kellogg, the separately headed testimony of Martin E. Hogan and the park’s original spellings. Added 42 biographies with printed page links, including 12 new interval assignments. All 32,500 positions are retained.
+
+## Preview 0.197.0
+
+Added one offline SQLite download to the published records page. The production build creates a fresh database in memory, checks all tables and reopens the finished file. Added release metadata, notes for unlinked trial references and counts from both transcriptions by grave number.

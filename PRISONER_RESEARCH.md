@@ -1,5 +1,22 @@
 # Finding Andersonville prisoners for August 17, 1864
 
+## Download the published records
+
+[Download the SQLite database](https://owenkuss.github.io/andersonville-august-1864-public/andersonville.sqlite) or choose **Download all records** in Prisoner records. The file includes the reviewed biographies, source links, name variants, both burial transcriptions and the full trial index. It covers the material published here. The park holds additional research files.
+
+Open the file in a SQLite reader. Check the release in `release_info`. The `eligible` view lists the profiles used in the walk. Join `person.id` to `evidence.profile` and `evidence.citation` to `source.id` to read the citations. The table `trial_context` explains rows with no linked prisoner profile.
+
+To find grave numbers with more than one reading in either list, run
+
+```sql
+SELECT grave, ransom_rows, atwater_lines
+FROM grave_counts
+WHERE ransom_rows > 1 OR atwater_lines > 1
+ORDER BY CAST(grave AS INTEGER)
+```
+
+Counts refer to transcribed rows. A shared number cannot establish a shared identity. Unnumbered entries remain in the original tables.
+
 ## Check an August entry in the walk
 
 In **Prisoner records**, choose **Ransom by August day** and leave the search field empty to browse a day. For an example, select August 17 and search for **Frisbie**. The row for Levi Frisbie has no explicit year. Open [page 194](https://www.gutenberg.org/cache/epub/71609/pg71609-images.html#Page_194) to inspect the transcription and select **#5913** to compare readings under that number. A shared number alone cannot identify a person.

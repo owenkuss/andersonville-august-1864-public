@@ -205,6 +205,17 @@ details a {
   margin: 8px 0;
 }
 details p,
+.offline {
+  font-size: 16px;
+  margin-block: 14px;
+}
+.offline span {
+  display: block;
+  color: #574c3e;
+}
+.offline[data-mode='development'] {
+  display: none;
+}
 footer p {
   margin: 8px 0;
 }

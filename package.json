@@ -1,11 +1,11 @@
 {
   "name": "andersonville-august-1864",
   "private": true,
-  "version": "0.196.0",
+  "version": "0.197.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "node scripts/data.js && vite build --base=./",
+    "build": "node scripts/data.js && vite build --base=./ && node scripts/database.js --publish",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test",
     "smoke": "node scripts/browser.js",

@@ -2,6 +2,9 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import pkg from '../package.json' with { type: 'json' }
+import { people, present } from '../src/identity.js'
 mkdirSync('.cache', { recursive: true })
 const live = process.argv.includes('--public')
 const server = live ? null : await preview({ preview: { host: '127.0.0.1', port: 4219 } })
@@ -76,6 +79,25 @@ try {
   await page.goBack()
   await page.click('nav a[href="./records.html"]')
   await page.waitForURL('**/records.html')
+  assert.ok(!requests.some((url) => url.endsWith('/andersonville.sqlite')))
+  await plain.goto(site + 'records.html')
+  const link = plain.getByRole('link', { name: 'Download all records (SQLite)' })
+  assert.ok(await link.isVisible())
+  assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  const [download] = await Promise.all([plain.waitForEvent('download'), link.click()])
+  assert.equal(download.suggestedFilename(), 'andersonville.sqlite')
+  const db = new DatabaseSync(await download.path(), { readOnly: true })
+  try {
+    db.exec('PRAGMA trusted_schema=OFF')
+    assert.equal(db.prepare('SELECT version FROM release_info').get().version, pkg.version)
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM person').get().n, people.length)
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM eligible').get().n, present.length)
+    assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok')
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+    console.log('Downloaded and verified SQLite', pkg.version)
+  } finally {
+    db.close()
+  }
   assert.deepEqual(errors, [])
   console.log('Passed WebGL unavailable, retry, no JavaScript, images and records link', site)
 } finally {
