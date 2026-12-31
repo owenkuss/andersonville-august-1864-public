@@ -822,3 +822,7 @@ Replaced the fixed highlights on distant figures with sunlight that follows thei
 ## Preview 0.199.0
 
 Added a complete comparison of the two burial transcriptions. Grouped 12,164 distinct numbers by coverage and repetition. Searching a spelling in either list keeps every reading on that number. Added bookmarkable filters, return focus and an explicit unavailable state when either source fails.
+
+## Preview 0.200.0
+
+Showed the Ransom entry and Atwater reading in parallel columns, stacking them on small screens. Included the recorded date fields, unit and section. Missing readings are labeled explicitly.

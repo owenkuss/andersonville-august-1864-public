@@ -183,16 +183,27 @@ function list(id, rows, title, sub, selected) {
         }
       } else el('span', 'Grave unknown', li)
       if (id === 'comparisons') {
-        for (const [row, section, , printed] of r.ransom) {
-          const line = el('span', null, li)
+        const pair = el('div', null, li)
+        pair.className = 'readings'
+        const left = el('div', null, pair),
+          right = el('div', null, pair)
+        if (!r.ransom.length) el('span', 'No indexed Ransom reading', left)
+        if (!r.atwater.length) el('span', 'No indexed Atwater reading', right)
+        for (const [row, section, , printed, arm, unit, date, year] of r.ransom) {
+          const line = el('span', null, left)
           el('a', 'Ransom · Row ' + row, line).href = '#row=' + row
           el('strong', printed, line)
-          el('small', section, line)
+          el(
+            'small',
+            [section, arm, unit, date, year && 'Year mark ' + year].filter(Boolean).join(' · '),
+            line,
+          )
         }
-        for (const [scan, line, , entry] of r.atwater) {
-          const item = el('span', null, li)
+        for (const [scan, line, , entry, date] of r.atwater) {
+          const item = el('span', null, right)
           el('a', 'Atwater · Scan ' + scan + ', line ' + line, item).href = '#ocr=' + scan + '-' + line
           el('strong', entry, item)
+          el('small', date || 'Date unclear', item)
         }
         continue
       }

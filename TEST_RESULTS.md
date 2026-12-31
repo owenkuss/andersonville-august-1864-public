@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.199.0
+# Test results · Windows preview 0.200.0
+
+213 Node tests passed. SQLite integrity and the production build passed. Chrome verified paired columns at 1280 pixels and stacked readings at 320 pixels without horizontal overflow, including return focus and reload. The published database passed integrity and citation checks.
+
+## Earlier baseline · Windows preview 0.199.0
 
 213 Node tests passed. SQLite integrity and the production build passed. Chrome verified a bookmarked comparison, links to both original rows, focus on return and a partial transfer. Tests account for all 12,415 numbered Ransom readings and 10,707 Atwater lines with no number shared between groups.
 
