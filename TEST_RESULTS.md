@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.193.0
+# Test results · Windows preview 0.194.0
+
+210 Node tests passed. SQLite integrity and the production build passed. For all eight roofs, four wind phases and two mesh resolutions, the light directions matched a fresh normal calculation within 0.000003. Chrome passed 29 named inspection views, shadow, canopy and quality checks.
+
+## Earlier baseline · Windows preview 0.193.0
 
 209 Node tests passed. SQLite integrity and the production build passed. Chrome checked both gates, the rail bearing, photo link removal on other landmarks and a 390-pixel plan. The Balanced walk measured 16.7 ms median and 16.8 ms at the 95th percentile.
 

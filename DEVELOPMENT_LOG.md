@@ -798,3 +798,7 @@ Verified Samuel J. Gibson’s handwritten August 17 entry in the Library of Cong
 ## Preview 0.193.0
 
 Linked the August 17 photographs of ration distribution and the deadline from the paused plan. The main-gate caption is shared by both gates and the rail comparison identifies the later print. Restored the browser check for the actual rail bearing.
+
+## Preview 0.194.0
+
+Made the light on shelter blankets follow their moving folds. Precomputed the changing normals for each of eight roofs at both detail levels, sharing the original movement between the visible surface and shadow. No extra triangles or per-frame mesh rebuilds.

@@ -8,7 +8,7 @@ import {
   roofFit,
   blanketShader,
 } from '../src/shelters.js'
-import { ShaderLib } from 'three'
+import { ShaderLib, Vector4 } from 'three'
 import { makeWorld } from '../src/world.js'
 import { makeGround } from '../src/ground.js'
 import { clayWall, clayCourses, wallTop, wallOffset } from '../src/clay.js'
@@ -56,6 +56,47 @@ test('drying shirts rest on their pole and share a fixed fold across light and s
     if (kind === 'standard') assert.match(shader.vertexShader, /objectNormal.yz=laundryBend/)
   }
 })
+test('the baked light response matches a fresh normal calculation on each windblown roof', () => {
+  for (let id = 0; id < 8; id++)
+    for (const detail of [
+      [10, 6],
+      [4, 2],
+    ]) {
+      const geo = drape(id, ...detail)
+      const { normal, lift, foldX, foldZ, uv } = geo.attributes
+      for (const wave of [0, 1.04, -3.47, 21.35]) {
+        const wind = new Vector4(
+          Math.sin(wave),
+          Math.cos(wave),
+          Math.sin(2.8 * wave),
+          Math.cos(2.8 * wave),
+        ).multiplyScalar(0.79)
+        const moved = geo.clone()
+        const p = moved.attributes.position
+        const dot = (attr, i) => new Vector4().fromBufferAttribute(attr, i).dot(wind)
+        for (let i = 0; i < p.count; i++) {
+          const slack = Math.hypot(lift.getX(i), lift.getY(i))
+          const rise =
+            0.79 *
+            slack *
+            (Math.sin(wave + uv.getY(i) * 3.7) +
+              0.31 * Math.sin(2.8 * wave + uv.getX(i) * 4 + uv.getY(i) * 8))
+          assert.ok(Math.abs(rise - dot(lift, i)) < 1e-7)
+          p.setY(i, p.getY(i) + rise)
+        }
+        moved.computeVertexNormals()
+        for (let i = 0; i < p.count; i++) {
+          const predicted = new Vector3()
+            .fromBufferAttribute(normal, i)
+            .add(new Vector3(dot(foldX, i), 0, dot(foldZ, i)))
+            .normalize()
+          const measured = new Vector3().fromBufferAttribute(moved.attributes.normal, i)
+          assert.ok(predicted.distanceTo(measured) < 3e-6)
+        }
+      }
+    }
+})
+
 test('the sun and view use the same moving folds, holes and frayed edges', () => {
   const time = { value: 1 },
     stain = {}
@@ -64,7 +105,9 @@ test('the sun and view use the same moving folds, holes and frayed edges', () =>
     blanketShader(shader, stain, time)
     assert.equal(shader.uniforms.breezeTime, time)
     assert.equal(shader.uniforms.stain.value, stain)
-    assert.match(shader.vertexShader, /slack\*gustAt/)
+    assert.match(shader.vertexShader, /transformed.y\+=dot\(lift,wind\)/)
+    if (material === ShaderLib.standard)
+      assert.match(shader.vertexShader, /objectNormal=normalize\(objectNormal.*dot\(foldZ,wind\)/)
     assert.match(shader.fragmentShader, /fray<.*discard/)
   }
   for (let id = 0; id < 8; id++)
@@ -72,11 +115,11 @@ test('the sun and view use the same moving folds, holes and frayed edges', () =>
       [10, 6],
       [4, 2],
     ]) {
-      const { uv, slack } = drape(id, ...detail).attributes
+      const { uv, lift } = drape(id, ...detail).attributes
       let moving = 0
       for (let i = 0; i < uv.count; i++) {
         const x = uv.getX(i),
-          s = slack.getX(i)
+          s = Math.hypot(lift.getX(i), lift.getY(i))
         if (x === 0 || x === 1 || (![2, 5, 6].includes(id) && x === 0.5)) assert.equal(s, 0)
         assert.ok(s >= 0 && s < 0.0171)
         if (s > 0) moving++

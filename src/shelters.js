@@ -11,24 +11,29 @@ export function blanketShader(shader, stain, time) {
   shader.uniforms.breezeTime = time
   shader.vertexShader =
     breezeGLSL +
-    'attribute float slack; varying vec2 fibers,repair;\n' +
+    'attribute vec4 lift,foldX,foldZ; varying vec2 fibers,repair;\n' +
     shader.vertexShader
       .replace(
         '#include <uv_vertex>',
         `
+      float phase=dot(instanceMatrix[3].xz,vec2(.73,.45));
+      float wave=phase*.36-breezeTime*1.28;
+      vec4 wind=gustAt(phase)*vec4(sin(wave),cos(wave),sin(2.8*wave),cos(2.8*wave));
       fibers=uv;
       repair=fract(instanceMatrix[3].xz*vec2(.791,.373));
       #include <uv_vertex>
     `,
       )
       .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        objectNormal=normalize(objectNormal+vec3(dot(foldX,wind),0.,dot(foldZ,wind)));`,
+      )
+      .replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
-      float phase=dot(instanceMatrix[3].xz,vec2(.73,.45));
-      float wave=phase*.36-breezeTime*1.28;
-      float flutter=sin(wave+uv.y*3.7)+.31*sin(2.8*wave+uv.x*4.+uv.y*8.);
-      transformed.y+=slack*gustAt(phase)*flutter;
+      transformed.y+=dot(lift,wind);
     `,
       )
   shader.fragmentShader =
@@ -51,6 +56,59 @@ export function blanketShader(shader, stain, time) {
 const palette = [
   0xf7dfbb, 0xd8ccb6, 0xa5a096, 0x776654, 0xe3d2ab, 0x6c6861, 0xa48569, 0xbbac97, 0x7d8181, 0x494951,
 ]
+
+// The breeze raises vertices only along y. Each triangle's area normal
+// therefore changes linearly with lift. Bake its four sine/cosine responses
+// once, retaining the original area weighting even at ridges and pinned edges.
+function foldResponse(geo, slack) {
+  const { position: p, uv } = geo.attributes
+  const lift = new Float32Array(4 * p.count)
+  const foldX = new Float32Array(lift.length),
+    foldZ = new Float32Array(lift.length)
+  const area = Array.from({ length: p.count }, () => new T.Vector3())
+  for (let i = 0; i < p.count; i++) {
+    const slow = uv.getY(i) * 3.7,
+      fast = uv.getX(i) * 4 + uv.getY(i) * 8
+    lift.set(
+      [
+        slack[i] * Math.cos(slow),
+        slack[i] * Math.sin(slow),
+        0.31 * slack[i] * Math.cos(fast),
+        0.31 * slack[i] * Math.sin(fast),
+      ],
+      4 * i,
+    )
+  }
+  const at = (i) => new T.Vector3().fromBufferAttribute(p, i)
+  for (let k = 0; k < geo.index.count; k += 3) {
+    const a = geo.index.getX(k),
+      b = geo.index.getX(k + 1),
+      c = geo.index.getX(k + 2)
+    const v = at(a),
+      ab = at(b).sub(v),
+      ac = at(c).sub(v)
+    const normal = new T.Vector3().crossVectors(ab, ac)
+    for (const i of [a, b, c]) {
+      area[i].add(normal)
+      for (let j = 0; j < 4; j++) {
+        const dyAB = lift[4 * b + j] - lift[4 * a + j],
+          dyAC = lift[4 * c + j] - lift[4 * a + j]
+        foldX[4 * i + j] += dyAB * ac.z - ab.z * dyAC
+        foldZ[4 * i + j] += ab.x * dyAC - dyAB * ac.x
+      }
+    }
+  }
+  for (let i = 0; i < p.count; i++) {
+    const length = area[i].length() || 1
+    for (let j = 4 * i; j < 4 * i + 4; j++) {
+      foldX[j] /= length
+      foldZ[j] /= length
+    }
+  }
+  geo.setAttribute('lift', new T.BufferAttribute(lift, 4))
+  geo.setAttribute('foldX', new T.BufferAttribute(foldX, 4))
+  geo.setAttribute('foldZ', new T.BufferAttribute(foldZ, 4))
+}
 
 // One loosely stretched blanket per mesh, rigged to an uneven ridge or a single slope.
 export function drape(id, cols = 10, rows = 6) {
@@ -106,7 +164,7 @@ export function drape(id, cols = 10, rows = 6) {
     const patch = (id % 2 && u > 0.59 && t < 0.4) || (id === 6 && t > 0.7)
     colors.push(value, value * (patch ? 0.83 : 1), value * (patch ? 0.61 : 1))
   }
-  geo.setAttribute('slack', new T.BufferAttribute(slack, 1))
+  foldResponse(geo, slack)
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.computeVertexNormals()
   return geo
