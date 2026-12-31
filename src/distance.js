@@ -46,7 +46,7 @@ export function distantSlots(geo, people) {
 export function distantCrowd(scene, people, palette, tones) {
   const geo = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1))
   const update = distantSlots(geo, people)
-  const { bodies, details, limbs } = filteredViews()
+  const { bodies, details, limbs, surface } = filteredViews()
   const cutoff = { value: 0 }
   const mat = new T.ShaderMaterial({
     uniforms: {
@@ -56,6 +56,7 @@ export function distantCrowd(scene, people, palette, tones) {
       bodies: { value: bodies },
       details: { value: details },
       limbs: { value: limbs },
+      surface: { value: surface },
     },
     alphaToCoverage: true,
     vertexShader: `
@@ -67,7 +68,7 @@ export function distantCrowd(scene, people, palette, tones) {
     uniform sampler2D palette;
     varying vec3 tileUV;
     varying mat3 cloth;
-    varying vec3 hair,hatTint;
+    varying vec3 hair,hatTint,sunLocal;
     varying vec4 exposed;
     vec3 fabric(float id){
       return texture2D(palette,vec2((id+.5)/11.,(style.x+.5)/34.)).rgb;
@@ -89,7 +90,10 @@ export function distantCrowd(scene, people, palette, tones) {
       tileUV=vec3(uvLocal,(posture*3.+hat)*float(${views})+side);
       float cut=fract(style.z*19.431+.35);
       exposed=vec4(float(cut<.215),float(cut<=.73),float(fract(style.z*8.03)>.829),float(fract(style.z*17.481)<.265));
-      float tone=.57+.33*fract(style.z*7.);
+      // Inverse of the figure's rotation about world Y. Match the outer 3D ring.
+      float c=cos(heading),s=sin(heading);
+      sunLocal=vec3(-.552*c-.376*s,.743,.376*c-.552*s);
+      float tone=.97+.06*fract(style.z*7.);
       cloth=mat3(fabric(1.),fabric(2.),tones[faceIndex(style.x,style.z)])*tone;
       hair=fabric(4.)*tone;
       hatTint=fabric(5.)*tone;
@@ -98,10 +102,10 @@ export function distantCrowd(scene, people, palette, tones) {
       gl_Position=projectionMatrix*viewMatrix*vec4(base,1.);
     }`,
     fragmentShader: `
-    uniform highp sampler2DArray bodies,details,limbs;
+    uniform highp sampler2DArray bodies,details,limbs,surface;
     varying vec3 tileUV;
     varying mat3 cloth;
-    varying vec3 hair,hatTint;
+    varying vec3 hair,hatTint,sunLocal;
     varying vec4 exposed;
     void main(){
       // Clamp the filter footprint for the most distant heads on the slope.
@@ -117,7 +121,13 @@ export function distantCrowd(scene, people, palette, tones) {
       trim.a+=covered.a;
       vec3 lit=cloth*body.rgb+hair*trim.r+hatTint*trim.g;
       lit+=vec3(.026,.039,.065)*trim.b+vec3(.039,.026,.019)*trim.a;
-      gl_FragColor=vec4(lit/body.a,smoothstep(.12,.72,body.a));
+      // Unpremultiply coverage but keep the averaged normal length.
+      // A small, mixed patch should not flash as its texels change.
+      vec4 mean=textureLod(surface,tileUV,lod);
+      vec3 n=2.*mean.rgb/max(mean.a,.001)-1.;
+      float sun=max(0.,dot(n,sunLocal));
+      float shade=.36+.12*n.y+.62*sun;
+      gl_FragColor=vec4(lit*shade/body.a,smoothstep(.12,.72,body.a));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,

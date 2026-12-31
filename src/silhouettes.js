@@ -3,8 +3,8 @@ import { figure } from './figure.js'
 import { stances } from './postures.js'
 
 // Eight orthographic views of each posture, bare, broad-brimmed and capped.
-// Store palette indices and a shading factor, so the same sheet can
-// represent every wardrobe. Only these two bytes are needed per texel.
+// Keep palette weights and local surface normals separate. The direction
+// of sunlight on a figure depends on his heading, not the viewer's.
 export const views = 8,
   size = 48,
   span = 2.4
@@ -12,6 +12,7 @@ export function silhouetteSheet() {
   const cols = views * size,
     rows = stances.length * size * 3
   const data = new Uint8Array(cols * rows * 2),
+    normals = new Uint8Array(cols * rows * 4),
     depth = new Float32Array(size * size)
   const scale = size / span
   for (let pose = 0; pose < stances.length; pose++) {
@@ -70,11 +71,6 @@ export function silhouetteSheet() {
             right = Math.min(size - 1, Math.floor(Math.max(x, xs[j], xs[l])))
           const bottom = Math.max(0, Math.floor(Math.min(y, ys[j], ys[l]))),
             top = Math.min(size - 1, Math.floor(Math.max(y, ys[j], ys[l])))
-          const light = Math.max(
-            0,
-            normal.getY(i) * 0.69 + (normal.getX(i) * s + normal.getZ(i) * c) * 0.46,
-          )
-          const shade = Math.min(255, Math.round(color.getX(i) * (135 + light * 105)))
           for (let v = bottom; v <= top; v++)
             for (let u = left; u <= right; u++) {
               const dx = u + 0.5 - x,
@@ -88,14 +84,29 @@ export function silhouetteSheet() {
               depth[index] = z
               const start = (origin + v * cols + u) * 2
               data[start] = id + 1
-              data[start + 1] = shade
+              const a = 1 - b - d
+              const tone = a * color.getX(i) + b * color.getX(j) + d * color.getX(l)
+              const floor = 0.58 + 0.42 * T.MathUtils.smoothstep((v - 0.5) / scale, 0.018, 0.66)
+              data[start + 1] = Math.min(255, Math.max(1, Math.round(255 * tone * floor)))
+              const nx = a * normal.getX(i) + b * normal.getX(j) + d * normal.getX(l)
+              const ny = a * normal.getY(i) + b * normal.getY(j) + d * normal.getY(l)
+              const nz = a * normal.getZ(i) + b * normal.getZ(j) + d * normal.getZ(l)
+              const length = Math.hypot(nx, ny, nz)
+              const tile = (pose * 3 + hat) * views + side
+              const target = (tile * size * size + index) * 4
+              normals[target] = Math.round(127.5 * (1 + (length ? nx / length : 0)))
+              normals[target + 1] = Math.round(127.5 * (1 + (length ? ny / length : 1)))
+              normals[target + 2] = Math.round(127.5 * (1 + (length ? nz / length : 0)))
+              normals[target + 3] = 255
             }
         }
       }
     }
     geo.dispose()
   }
-  return new T.DataTexture(data, cols, rows, T.RGFormat)
+  const sheet = new T.DataTexture(data, cols, rows, T.RGFormat)
+  sheet.userData.normals = normals
+  return sheet
 }
 
 // Palette IDs cannot be interpolated. Instead store eleven independently
@@ -104,8 +115,8 @@ export function silhouetteSheet() {
 export function filteredViews(sheet = silhouetteSheet()) {
   const { width, data } = sheet.image
   const count = stances.length * 3 * views
-  const texture = () => {
-    const array = new T.DataArrayTexture(new Uint8Array(size * size * count * 4), size, size, count)
+  const texture = (pixels = new Uint8Array(size * size * count * 4)) => {
+    const array = new T.DataArrayTexture(pixels, size, size, count)
     array.generateMipmaps = true
     array.minFilter = T.LinearMipmapLinearFilter
     array.magFilter = T.LinearFilter
@@ -134,5 +145,5 @@ export function filteredViews(sheet = silhouetteSheet()) {
       }
   }
   sheet.dispose()
-  return { bodies, details, limbs }
+  return { bodies, details, limbs, surface: texture(sheet.userData.normals) }
 }

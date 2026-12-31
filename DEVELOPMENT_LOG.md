@@ -814,3 +814,7 @@ Screened all 158 park index rows as a batch. Linked 86 appearances to 84 distinc
 ## Preview 0.197.0
 
 Added one offline SQLite download to the published records page. The production build creates a fresh database in memory, checks all tables and reopens the finished file. Added release metadata, notes for unlinked trial references and counts from both transcriptions by grave number.
+
+## Preview 0.198.0
+
+Replaced the fixed highlights on distant figures with sunlight that follows their heading and the same sun as the last 3D ring. Interpolated the surface normals and garment shading across each triangle and preserved partial coverage through all mip levels.

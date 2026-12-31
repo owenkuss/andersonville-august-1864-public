@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.197.0
+# Test results · Windows preview 0.198.0
+
+212 Node tests passed. SQLite integrity and the production build passed. Chrome verified 41 named views and two moving routes at all three presets. Mean rates were 57.4 to 60.0 fps. Tests check the filtered coverage, neutral empty pixels and unit normals of every populated texel.
+
+## Earlier baseline · Windows preview 0.197.0
 
 212 Node tests passed. SQLite integrity and the production build passed. The published copy was built from scratch and reopened read-only. Chrome at 320 pixels with JavaScript disabled downloaded the file, checked version and profile counts, validated all foreign keys and passed SQLite integrity. Ordinary page loads did not request the database.
 

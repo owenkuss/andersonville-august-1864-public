@@ -388,7 +388,8 @@ test('toe inclination reverses on turning around and stays scale independent', (
 test('filtered silhouettes preserve occupancy and lighting without interpolating wardrobe IDs', () => {
   const sheet = silhouetteSheet(),
     { data, width } = sheet.image
-  const { bodies, details, limbs } = filteredViews(sheet)
+  const { bodies, details, limbs, surface } = filteredViews(sheet)
+  assert.ok(surface.generateMipmaps)
   assert.equal(bodies.image.depth, stances.length * 3 * views)
   assert.ok(bodies.generateMipmaps && details.generateMipmaps && limbs.generateMipmaps)
   const c = limbs.image.data
@@ -402,6 +403,16 @@ test('filtered silhouettes preserve occupancy and lighting without interpolating
     const y = Math.floor(tile / views) * size + (Math.floor(pixel / size) % size)
     const source = (y * width + x) * 2
     assert.equal(a[i + 3], data[source] ? 255 : 0)
+    const normals = surface.image.data
+    assert.equal(normals[i + 3], a[i + 3])
+    if (a[i + 3]) {
+      const length = Math.hypot(
+        normals[i] / 127.5 - 1,
+        normals[i + 1] / 127.5 - 1,
+        normals[i + 2] / 127.5 - 1,
+      )
+      assert.ok(Math.abs(length - 1) < 0.007)
+    } else assert.equal(normals[i] + normals[i + 1] + normals[i + 2], 0)
     for (let k = 0; k < 4; k++) {
       if (c[i + k]) assert.equal(data[source], k + 12)
       totals[k] += c[i + k]
