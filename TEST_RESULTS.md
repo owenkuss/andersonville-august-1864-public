@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.189.0
+# Test results · Windows preview 0.190.0
+
+207 Node tests passed. SQLite integrity and the production build passed. Compared the results of --row 50 and --row 93, checked page queries, and verified that a malformed row exits with an error.
+
+## Earlier baseline · Windows preview 0.189.0
 
 206 Node tests passed. SQLite integrity and the production build passed. Chrome verified live device preference changes, explicit override persistence, legacy settings and a full walk. Touch emulation passed after widening the control to show the selected device setting at 320 px.
 

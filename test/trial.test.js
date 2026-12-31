@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { extractTrial, readTrial } from '../scripts/trial.js'
+import { extractTrial, readTrial, trialResults } from '../scripts/trial.js'
 import { people, sources } from '../src/identity.js'
 import {
   reviewedWitnesses,
@@ -61,6 +61,18 @@ test('witness links preserve the NPS row order and distinguish repeated appearan
   assert.deepEqual(ids('145'), [143, 144, 145, 146, 147])
   for (const key of ['', '050', '-2', '159', '5.0', 'Smith']) assert.deepEqual(ids(key), [])
   for (const r of index) assert.ok(nearbyWitnesses(index, String(r.row)).includes(r))
+})
+test('the offline lookup keeps printed pages separate from exact NPS rows and reports only reviewed matches', () => {
+  const [smith] = trialResults(index, ['--row', '50'])
+  assert.deepEqual([smith.profile, smith.basis], ['smith-s', 'interval'])
+  assert.equal(trialResults(index, ['--row', '93'])[0].profile, null)
+  assert.equal(trialResults(index, ['--row', '109'])[0].basis, 'excluded')
+  assert.deepEqual(
+    trialResults(index, ['50']).map((r) => r.row),
+    searchTrial(index, '50').map((r) => r.row),
+  )
+  for (const args of [[], ['0'], ['050'], ['159'], ['1', '2']])
+    assert.throws(() => trialResults(index, ['--row', ...args]), /NPS row/)
 })
 test('separate page ranges link to the first scan and keep gaps out of results', () => {
   const row = index[25]

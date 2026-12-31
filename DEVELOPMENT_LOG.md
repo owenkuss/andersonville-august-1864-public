@@ -782,3 +782,7 @@ Added small pieces of floating wood to Stockade Branch. They follow the water le
 ## Preview 0.189.0
 
 Replaced the saved Reduce motion checkbox with a Head bob setting that follows device changes by default. Explicit On and Off choices persist across visits. Older saved reductions keep the camera steady, and the menu shows the effective device setting.
+
+## Preview 0.190.0
+
+Added exact NPS witness row lookup to the offline command. Displayed the linked profile and evidence category alongside ordinary search results, and the reviewed note and direct public link for a single row. Printed page numbers retain their existing search behavior.
