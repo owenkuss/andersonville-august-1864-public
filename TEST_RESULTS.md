@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.194.0
+# Test results · Windows preview 0.195.0
+
+211 Node tests passed. SQLite integrity and the production build passed. Chrome passed the new fixed view and all 29 named views. Three quality presets averaged 57.9 to 60.0 fps on the slope and 59.3 to 60.0 fps at the rail on this machine. Tests cover relative height, bearings, gradual turns and replay.
+
+## Earlier baseline · Windows preview 0.194.0
 
 210 Node tests passed. SQLite integrity and the production build passed. For all eight roofs, four wind phases and two mesh resolutions, the light directions matched a fresh normal calculation within 0.000003. Chrome passed 29 named inspection views, shadow, canopy and quality checks.
 

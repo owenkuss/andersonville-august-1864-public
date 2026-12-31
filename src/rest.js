@@ -15,7 +15,7 @@ function hold(phase, time, period, duration) {
   const from = sample(phase, beat)
   return from + (sample(phase, beat + 1) - from) * blend((time - beat * period) / duration)
 }
-export function restAt(person, seconds, out) {
+export function restAt(person, seconds, out, restingPitch = 0) {
   const phase = person.phase
   const t = seconds + phase * 47
   const transfer = hold(phase, t, 6.5 + 4.5 * sample(phase, 103), 2.45)
@@ -25,7 +25,18 @@ export function restAt(person, seconds, out) {
   out[0] = 0.096 * (transfer - 0.5)
   out[1] = 0.061 * lean
   out[2] = (glance - 0.5) * (person.peer == null ? 0.85 : 0.32)
-  out[3] = lowered * lowered * 0.235
+  out[3] = restingPitch + lowered * lowered * 0.235
+  if (person.peerTurn != null) {
+    // Independent intervals of attention, evaluated from the scene clock
+    // so neither visibility nor the observer's path affects a pair.
+    const interval = 3.7 + 2.1 * sample(phase, 123)
+    const beat = Math.floor(t / interval)
+    const start = Number(sample(phase + 6, beat) > 0.51)
+    const end = Number(sample(phase + 6, beat + 1) > 0.51)
+    const focus = start + (end - start) * blend((t - beat * interval) / 1.36)
+    out[2] += (person.peerTurn - out[2]) * focus
+    out[3] += (person.peerPitch - out[3]) * focus
+  }
   return out
 }
 

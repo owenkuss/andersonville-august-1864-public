@@ -64,6 +64,26 @@ test('standing movement has rests, gradual transfers and stable phase after long
     assert.deepEqual(restAt(p, 60, []), prev)
   }
 })
+test('pairs alternate looking away and facing each other without moving their feet', () => {
+  const p = { phase: 1.61, peer: 0, peerTurn: 0.36, peerPitch: -0.19 }
+  let direct = 0,
+    away = 0,
+    previous = restAt(p, 0, [], 0.2)
+  for (let frame = 1; frame <= 3600; frame++) {
+    const t = frame / 60,
+      pose = restAt(p, t, [], 0.2)
+    const still = restAt({ phase: p.phase, peer: 0 }, t, [], 0.2)
+    assert.deepEqual(pose.slice(0, 2), still.slice(0, 2))
+    if (Math.abs(pose[2] - p.peerTurn) < 1e-7 && Math.abs(pose[3] - p.peerPitch) < 1e-7) direct++
+    if (pose[2] === still[2] && pose[3] === still[3]) away++
+    for (const i of [2, 3]) assert.ok(Math.abs(pose[i] - previous[i]) < 0.026)
+    previous = pose
+  }
+  assert.ok(direct > 600 && away > 600)
+  restAt(p, 1e5, [], 0.2)
+  assert.deepEqual(restAt(p, 60, [], 0.2), previous)
+})
+
 test('paired men keep a narrower field of gaze, including pairs with index zero', () => {
   const paired = { phase: 2.7, peer: 0 }
   for (let t = 0; t < 50; t += 0.1) {

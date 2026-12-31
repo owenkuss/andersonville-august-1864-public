@@ -264,6 +264,11 @@ test('staged groups and chores leave historical assignments and walker paths alo
   for (const p of paired) {
     const q = people[p.peer]
     assert.equal(q.peer, p.id)
+    assert.ok(Math.abs(p.peerPitch + q.peerPitch) < 1e-12)
+    const bearing = Math.atan2(q.x - p.x, q.z - p.z)
+    assert.ok(Math.cos(p.angle - p.peerTurn - bearing) > 1 - 1e-10)
+    assert.ok(Math.abs(p.peerPitch) <= 0.22)
+    assert.equal(Math.sign(p.peerPitch), Math.sign(p.y - q.y + 1.59 * (p.scale - q.scale)))
     assert.ok(!p.profile && p.pose === 0 && Math.hypot(q.x - p.x, q.z - p.z) < 2)
   }
 })

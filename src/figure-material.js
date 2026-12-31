@@ -514,7 +514,7 @@ varying float coverage;
           nod=stride.w+.009*breath;
         }else if(persona.z==0.){
           turn=stride.z+.018*sin(.43*wave);
-          nod=.057+.13*wear+stride.w+.016*breath+bodyLean*.54;
+          nod=stride.w+.016*breath;
         }
         if(style==7.){
           turn=(.29*sin(wave*.267)+.22*(seed-.5))*.21;

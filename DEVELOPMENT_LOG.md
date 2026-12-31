@@ -802,3 +802,7 @@ Linked the August 17 photographs of ration distribution and the deadline from th
 ## Preview 0.194.0
 
 Made the light on shelter blankets follow their moving folds. Precomputed the changing normals for each of eight roofs at both detail levels, sharing the original movement between the visible surface and shadow. No extra triangles or per-frame mesh rebuilds.
+
+## Preview 0.195.0
+
+Let paired anonymous figures sometimes turn toward each other at the height and direction of the other face. Each man looks away and back independently. Distant meshes now follow the same standing head angles. Added a fixed view of a pair and checks for continuous movement and exact replay.

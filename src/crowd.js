@@ -5,6 +5,7 @@ import { skinPalette } from './complexion.js'
 import { meshRadius, outerMaterial } from './outer-crowd.js'
 import * as T from 'three'
 import {
+  lean,
   stanceFor,
   stances,
   gaitAt,
@@ -118,7 +119,12 @@ export class Crowd {
     if (pose === 0) {
       // Keep the step array at zero for the sole contact solver.
       const balance = p
-        ? restAt(p, this.seconds, this.balance)
+        ? restAt(
+            p,
+            this.seconds,
+            this.balance,
+            0.057 + 0.13 * ((phase * 3.59) % 1) + lean[stance] * 0.54,
+          )
         : watchAt(phase, this.seconds, this.balance)
       motion.setXYZW(i, balance[0], balance[1], balance[2], balance[3])
     } else if (pose === 1 && stance !== 7) {

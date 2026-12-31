@@ -42,8 +42,14 @@ export function arrangeActivity(people, spacing, branch, blocked) {
     })
     if (peer) {
       const direction = Math.atan2(peer.x - p.x, peer.z - p.z)
-      p.angle = direction + 0.33 * Math.sin(p.phase)
-      peer.angle = direction + Math.PI + 0.36 * Math.sin(peer.phase)
+      // Positive local head rotation cancels the same amount of body yaw.
+      p.peerTurn = 0.33 * Math.sin(p.phase)
+      peer.peerTurn = 0.36 * Math.sin(peer.phase)
+      p.angle = direction + p.peerTurn
+      peer.angle = direction + Math.PI + peer.peerTurn
+      const drop = p.y - peer.y + 1.59 * (p.scale - peer.scale)
+      p.peerPitch = Math.min(0.22, Math.max(-0.22, Math.atan2(drop, best)))
+      peer.peerPitch = -p.peerPitch
       p.peer = peer.id
       peer.peer = p.id
       grouped.add(p.id)
