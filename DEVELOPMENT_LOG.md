@@ -786,3 +786,7 @@ Replaced the saved Reduce motion checkbox with a Head bob setting that follows d
 ## Preview 0.190.0
 
 Added exact NPS witness row lookup to the offline command. Displayed the linked profile and evidence category alongside ordinary search results, and the reviewed note and direct public link for a single row. Printed page numbers retain their existing search behavior.
+
+## Preview 0.191.0
+
+Fitted the drying shirt to its crossbar and connected both free panels to the shelter breeze. Rotated the visible surface, its normals and its shadow with the same bend while keeping the fold on the pole. Added a fixed view beside the shelter for inspection.

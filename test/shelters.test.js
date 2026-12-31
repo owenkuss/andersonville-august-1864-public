@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { shelterPole, drape, roofFit, blanketShader } from '../src/shelters.js'
+import {
+  washedShirt,
+  laundryShader,
+  shelterPole,
+  drape,
+  roofFit,
+  blanketShader,
+} from '../src/shelters.js'
 import { ShaderLib } from 'three'
 import { makeWorld } from '../src/world.js'
 import { makeGround } from '../src/ground.js'
@@ -27,6 +34,26 @@ test('shelter poles keep cut ends on the supports and closed rims at close range
       }
     }
     if (near) assert.ok([...edges.values()].every((n) => n === 2))
+  }
+})
+test('drying shirts rest on their pole and share a fixed fold across light and shadow passes', () => {
+  const { position: p, uv } = washedShirt().attributes
+  let top = 0
+  for (let i = 0; i < p.count; i++) {
+    if (uv.getY(i) === 0.5) {
+      assert.ok(Math.abs(p.getY(i) - 0.024) < 1e-6 && !p.getZ(i))
+      top++
+    }
+    assert.ok(Math.hypot(p.getY(i), p.getZ(i)) > 0.021)
+  }
+  assert.equal(top, 25)
+  const time = { value: 1 }
+  for (const kind of ['depth', 'standard']) {
+    const shader = { ...ShaderLib[kind], uniforms: {} }
+    laundryShader(shader, time)
+    assert.equal(shader.uniforms.breezeTime, time)
+    assert.match(shader.vertexShader, /transformed.yz=laundryBend\(position\)/)
+    if (kind === 'standard') assert.match(shader.vertexShader, /objectNormal.yz=laundryBend/)
   }
 })
 test('the sun and view use the same moving folds, holes and frayed edges', () => {

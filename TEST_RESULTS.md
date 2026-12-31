@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.190.0
+# Test results · Windows preview 0.191.0
+
+208 Node tests passed. SQLite integrity and the production build passed. Checked crossbar contact and matching wind deformation in the color and depth passes. Chrome rendered the drying view, verified 29 named inspections and completed the three graphics presets.
+
+## Earlier baseline · Windows preview 0.190.0
 
 207 Node tests passed. SQLite integrity and the production build passed. Compared the results of --row 50 and --row 93, checked page queries, and verified that a malformed row exits with an error.
 

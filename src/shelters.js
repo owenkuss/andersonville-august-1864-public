@@ -136,7 +136,7 @@ export function roofFit(hut, ground) {
 
 // A folded shirt drying across a short shelter pole. Both sides curl over
 // the top so it holds its shape from either opening.
-function washedShirt() {
+export function washedShirt() {
   const columns = 24,
     rows = 20
   const geo = new T.PlaneGeometry(1, 1, columns, rows)
@@ -151,16 +151,48 @@ function washedShirt() {
     const length = (t < 0 ? 0.384 : 0.348) * (1 - 0.61 * arm)
     const x = u * (0.318 - 0.035 * arm + 0.009 * hang)
     const y =
-      0.038 * Math.cos(curve * Math.PI * 0.5) -
+      0.024 * Math.cos(curve * Math.PI * 0.5) -
       Math.max(0, hang - 1 / 6) * length -
-      0.125 * arm +
+      0.125 * arm * curve * curve +
       0.012 * hang * fold
     const z =
-      Math.sign(t) * (0.037 * Math.sin(curve * Math.PI * 0.5) + hang * 0.029) + 0.022 * hang * fold
+      Math.sign(t) * (0.029 * Math.sin(curve * Math.PI * 0.5) + hang * 0.047) + 0.016 * hang * fold
     position.setXYZ(i, x, y, z)
   }
   geo.computeVertexNormals()
   return geo
+}
+
+// Rotate both hanging panels together. The fold around the pole stays
+// fixed, and the longer side responds more strongly at its lower edge.
+export function laundryShader(shader, time) {
+  shader.uniforms.breezeTime = time
+  shader.vertexShader =
+    breezeGLSL +
+    `
+   mat2 laundryBend(vec3 p){
+     float phase=dot(instanceMatrix[3].xz,vec2(.73,.45));
+     float wave=phase*.36-breezeTime*1.28+p.x*3.1;
+     float freeCloth=smoothstep(.045,.345,-p.y);
+     float tilt=freeCloth*gustAt(phase)*(.105*sin(wave)+.024*sin(2.8*wave+6.*p.y));
+     return mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt));
+   }
+ ` +
+    shader.vertexShader
+      .replace(
+        '#include <beginnormal_vertex>',
+        `
+ #include <beginnormal_vertex>
+ objectNormal.yz=laundryBend(position)*objectNormal.yz;
+ `,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `
+ #include <begin_vertex>
+ transformed.yz=laundryBend(position)*transformed.yz;
+ `,
+      )
 }
 
 // A narrow stick with slightly crooked growth, a knot below centre
@@ -191,7 +223,7 @@ export function shelterPole(near = true) {
   geo.computeVertexNormals()
   return geo
 }
-export function shelters(world, m, b, ground = height) {
+export function shelters(world, m, b, ground = height, time = { value: 0 }) {
   const { solid: add, levels } = b
   const pole = levels(shelterPole(), shelterPole(false))
   const stick = m.wood.clone()
@@ -217,6 +249,9 @@ export function shelters(world, m, b, ground = height) {
     side: T.DoubleSide,
     roughness: 0.97,
   })
+  const linenShadow = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
+  linen.onBeforeCompile = linenShadow.onBeforeCompile = (shader) => laundryShader(shader, time)
+  linen.userData.depthMaterial = linenShadow
   const roll = levels(bedroll(), null, 40),
     wool = blanketMaterial(m.cloth)
   const ladle = levels(spoon(), null, 32)

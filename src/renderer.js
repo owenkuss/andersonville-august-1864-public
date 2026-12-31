@@ -36,7 +36,7 @@ export async function createRenderer(canvas, quality, progress) {
   await new Promise((r) => setTimeout(r, 20))
   const batches = batchFactory(scene)
   const { guards, ground, updateGround, updateStream } = landscape(scene, world, m, batches, time, light)
-  shelters(world, m, batches, ground)
+  shelters(world, m, batches, ground, time)
   batches.finish()
   const crowd = new Crowd(scene, world, guards, time, m.ground.map, m.faceMap, ground, batches.sight)
   fadeShadows(scene)
