@@ -429,7 +429,10 @@ test('new witness dates distinguish a hospital transfer, return stay and late ca
 })
 test('park ranks and conflicting Library of Congress accounts preserve placement limits', () => {
   const gibson = people.find((p) => p.id === 'gibson-sj')
-  assert.deepEqual(gibson.sources, ['SG', 'SGB'])
+  assert.deepEqual(gibson.sources, ['SG17', 'SG11', 'SG', 'SGB'])
+  assert.ok(profileGroup('entry').includes(gibson))
+  assert.equal(new URL(sources.SG17[1]).searchParams.get('sp'), '48')
+  assert.equal(new URL(sources.SG11[1]).searchParams.get('sp'), '52')
   assert.match(gibson.note, /1832.*1833/)
   assert.equal(age(gibson), null)
   assert.equal(gibson.departure, null)
@@ -492,8 +495,8 @@ test('the trial distinguishes arrival, return home and approximate hospital timi
 test('August evidence groups partition all records without adding work details to the walk', () => {
   const seen = new Set()
   for (const [basis, n] of Object.entries({
-    entry: 3,
-    interval: 26,
+    entry: 4,
+    interval: 25,
     detail: 16,
     unknown: 43,
     excluded: 7,

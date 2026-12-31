@@ -49,13 +49,14 @@ try {
   assert.equal(await page.innerText('#heading'), 'Why August 17?')
   assert.ok(await page.isVisible('#evidence'))
   const links = await page.locator('#evidence a').evaluateAll((nodes) => nodes.map((n) => n.href))
-  assert.equal(links.length, 5)
+  assert.equal(links.length, 6)
   assert.ok(
     links[0].endsWith('#page=4') &&
       links[1].endsWith('#Page_92') &&
       links[2].endsWith('Shatzel_CWDiary.pdf#page=45') &&
-      links[3].includes('2017650849') &&
-      links[4].endsWith('#page=3'),
+      links[3].endsWith('mss5241_01_001_089/?sp=48') &&
+      links[4].includes('2017650849') &&
+      links[5].endsWith('#page=3'),
   )
   await snap('evidence')
   await press('Escape')
@@ -476,12 +477,13 @@ try {
   await page.waitForFunction(() => document.querySelector('#unit').value === '1st Vermont Cavalry')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   await page.selectOption('#scope', 'entry')
-  assert.equal(await page.locator('#profiles summary').count(), 3)
+  assert.equal(await page.locator('#profiles summary').count(), 4)
   assert.match(await page.innerText('#profiles'), /Albert Harry Shatzel/)
+  assert.match(await page.innerText('#profiles'), /Samuel J. Gibson/)
   await page.locator('#profiles summary').filter({ hasText: 'Shatzel' }).click()
   await page.click('#profiles .rationGroup')
   // Native fragment navigation updates the URL before the hashchange
-  // handler has replaced the previous three dated biographies.
+  // handler has replaced the previous four dated biographies.
   await page.waitForURL(/#scope=rations$/)
   await page.waitForFunction(() => document.querySelector('#scope').value === 'rations')
   assert.equal(await page.locator('#profiles summary').count(), 5)
@@ -493,7 +495,7 @@ try {
   await snap('rations')
   await page.goBack()
   await page.waitForFunction(() => document.querySelector('#scope').value === 'entry')
-  assert.equal(await page.locator('#profiles summary').count(), 3)
+  assert.equal(await page.locator('#profiles summary').count(), 4)
   await page.goForward()
   await page.waitForFunction(() => document.querySelector('#scope').value === 'rations')
   assert.equal(await page.locator('#profiles summary').count(), 5)

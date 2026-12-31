@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.191.0
+# Test results · Windows preview 0.192.0
+
+208 Node tests passed. SQLite integrity and the production build passed. Chrome checked the four dated profiles and the new evidence link on the title screen. Profile totals and assignments stayed unchanged.
+
+## Earlier baseline · Windows preview 0.191.0
 
 208 Node tests passed. SQLite integrity and the production build passed. Checked crossbar contact and matching wind deformation in the color and depth passes. Chrome rendered the drying view, verified 29 named inspections and completed the three graphics presets.
 

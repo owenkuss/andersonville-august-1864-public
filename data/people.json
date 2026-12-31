@@ -55,9 +55,11 @@
     "arrival": "1864-05-03",
     "departure": null,
     "outcome": "Transferred to Florence, South Carolina. Boarded a federal steamer at Charleston on December 16, 1864. Discharged March 14, 1865.",
-    "basis": "interval",
-    "note": "Diary entries for August 12 and 27 bracket the date. The Library of Congress biography gives 1832 as his birth year, while its diary essay gives 1833. His age and the date he left Andersonville remain unresolved.",
+    "basis": "entry",
+    "note": "On August 17 Gibson described intense heat, rising deaths and inadequate rations. The same diary spread names Camp Sumter at Andersonville. His September 11 entry describes leaving at night after the previous day’s entry. The Library of Congress biography gives 1832 as his birth year and its diary essay gives 1833. His age remains uncertain.",
     "sources": [
+      "SG17",
+      "SG11",
       "SG",
       "SGB"
     ]

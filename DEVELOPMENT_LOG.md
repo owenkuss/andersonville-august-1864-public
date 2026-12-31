@@ -790,3 +790,7 @@ Added exact NPS witness row lookup to the offline command. Displayed the linked 
 ## Preview 0.191.0
 
 Fitted the drying shirt to its crossbar and connected both free panels to the shelter breeze. Rotated the visible surface, its normals and its shadow with the same bend while keeping the fold on the pole. Added a fixed view beside the shelter for inspection.
+
+## Preview 0.192.0
+
+Verified Samuel J. Gibson’s handwritten August 17 entry in the Library of Congress diary. Promoted his existing profile from interval evidence to a dated entry. Included the September 11 transport account without asserting an exact departure day. Updated the date panel, records and research notes.
