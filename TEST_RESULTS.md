@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.192.0
+# Test results · Windows preview 0.193.0
+
+209 Node tests passed. SQLite integrity and the production build passed. Chrome checked both gates, the rail bearing, photo link removal on other landmarks and a 390-pixel plan. The Balanced walk measured 16.7 ms median and 16.8 ms at the 95th percentile.
+
+## Earlier baseline · Windows preview 0.192.0
 
 208 Node tests passed. SQLite integrity and the production build passed. Chrome checked the four dated profiles and the new evidence link on the title screen. Profile totals and assignments stayed unchanged.
 

@@ -794,3 +794,7 @@ Fitted the drying shirt to its crossbar and connected both free panels to the sh
 ## Preview 0.192.0
 
 Verified Samuel J. Gibson’s handwritten August 17 entry in the Library of Congress diary. Promoted his existing profile from interval evidence to a dated entry. Included the September 11 transport account without asserting an exact departure day. Updated the date panel, records and research notes.
+
+## Preview 0.193.0
+
+Linked the August 17 photographs of ration distribution and the deadline from the paused plan. The main-gate caption is shared by both gates and the rail comparison identifies the later print. Restored the browser check for the actual rail bearing.

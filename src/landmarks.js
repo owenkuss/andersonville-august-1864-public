@@ -13,6 +13,11 @@ const history = [
   'NPS · Prison history',
   'https://www.nps.gov/ande/learn/historyculture/camp_sumter_history.htm',
 ]
+const gatePhoto = [
+  'Rations at the main gate',
+  'https://www.loc.gov/pictures/item/2017650850/',
+  'Look for the crowd in front of the sutler’s building. The caption calls this the main gate without specifying north or south.',
+]
 const gateSource = [
   'NPS · Cultural landscape report (PDF)',
   'https://irma.nps.gov/DataStore/FileSource/Get/2233553?filename=ANDE+CLR+final+June+2015.pdf#page=30',
@@ -48,6 +53,7 @@ export const landmarks = [
       (i ? 'southern' : 'northern') +
       ' approach and the placement of its timber doors are approximate.',
     source: gateSource,
+    photo: gatePhoto,
   })),
   {
     name: 'Nearest deadline rail',
@@ -62,6 +68,11 @@ export const landmarks = [
     estimate:
       'The dashed line marks this boundary. The walk stops just short of it. Individual rails and posts are reconstructed.',
     source: history,
+    photo: [
+      'Southwest view of the deadline',
+      'https://www.loc.gov/item/2013645525/',
+      'Compare the low rail with the taller stockade behind it. This later print shows one stretch of the boundary.',
+    ],
   },
   {
     name: 'Nearest guard post',
@@ -141,6 +152,13 @@ export function updateLandmark(panel, pos, wells = []) {
     const link = panel.querySelector('#landmarkSource')
     link.href = place.source[1]
     link.textContent = place.source[0] + ' ↗'
+    const comparison = panel.querySelector('#comparison')
+    const photo = comparison.querySelector('a')
+    comparison.hidden = !place.photo
+    if (place.photo) photo.href = place.photo[1]
+    else photo.removeAttribute('href')
+    photo.textContent = place.photo ? 'August 17 photo · ' + place.photo[0] + ' ↗' : ''
+    comparison.querySelector('p').textContent = place.photo?.[2] ?? ''
   }
   select.onchange = show
   show()

@@ -3,6 +3,19 @@ import assert from 'node:assert/strict'
 import { landmarks, locate, wellLandmarks, relativeBearing } from '../src/landmarks.js'
 import { START, X, Z, LINE, branch, GATES } from '../src/world.js'
 
+test('gate and rail comparisons preserve the limits of the photograph captions', () => {
+  const comparisons = landmarks.filter((p) => p.photo)
+  assert.deepEqual(
+    comparisons.map((p) => p.name),
+    ['North gate', 'South gate', 'Nearest deadline rail'],
+  )
+  const [north, south, rail] = comparisons
+  assert.deepEqual(north.photo, south.photo)
+  assert.match(north.photo[2], /without specifying north or south/)
+  assert.match(rail.photo[2], /later print/)
+  assert.notEqual(north.photo[1], rail.photo[1])
+})
+
 test('well landmarks follow the simulated coordinates and distinguish the two sources', () => {
   const wells = [
     [51, 7],

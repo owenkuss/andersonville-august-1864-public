@@ -248,13 +248,22 @@ try {
     await page.selectOption('#place', { label })
     assert.ok((await page.innerText('#account')).length > 40)
     assert.match(await page.getAttribute('#landmarkSource', 'href'), /^https:\/\//)
+    const rail = label === 'Nearest deadline rail'
+    if (rail) assert.match(await page.innerText('#distance'), /270° from north · 90° to your right/)
+    const expected = rail
+      ? 'https://www.loc.gov/item/2013645525/'
+      : label.endsWith(' gate')
+        ? 'https://www.loc.gov/pictures/item/2017650850/'
+        : null
+    assert.equal(await page.isVisible('#comparison a'), Boolean(expected))
+    assert.equal(await page.getAttribute('#comparison a', 'href'), expected)
+    if (expected)
+      assert.match(await page.innerText('#comparison p'), rail ? /later print/ : /north or south/)
     assert.equal(await page.getAttribute('[data-marker]', 'transform'), marker)
   }
   assert.equal(await page.locator('[data-well]').count(), 2)
   for (const [index, label] of ['Covered well', 'Open well'].entries()) {
     await page.selectOption('#place', { label })
-    if (label === 'Nearest deadline rail')
-      assert.match(await page.innerText('#distance'), /270° from north · 90° to your right/)
     for (const attr of ['cx', 'cy'])
       assert.equal(
         await page.getAttribute('[data-landmark]', attr),
@@ -266,6 +275,10 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.locator('#plan').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await snap('plan-phone')
+  await page.selectOption('#place', { label: 'North gate' })
+  assert.ok(await page.locator('#plan').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  await snap('plan-gate-phone')
+  await page.selectOption('#place', { label: 'Providence Spring' })
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.focus('#place')
   await press('ArrowDown')
