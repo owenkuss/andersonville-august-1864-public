@@ -1,5 +1,9 @@
 # Finding Andersonville prisoners for August 17, 1864
 
+## Compare burial lists
+
+Open [shared numbers with repeated readings](https://owenkuss.github.io/andersonville-august-1864-public/records.html#scope=compare&group=multiple) to compare both transcriptions. There are 1,128 shared numbers with repeated readings and 8,266 with one line in each. Another 2,438 numbers appear in Ransom alone and 332 in the indexed Atwater text alone. These counts describe the available readings. They cannot tell us how many individuals are missing. Search by either spelling to retain all readings for a number. Choose the number to compare the entries or follow a row or scan link to see its neighbors.
+
 ## Download the published records
 
 [Download the SQLite database](https://owenkuss.github.io/andersonville-august-1864-public/andersonville.sqlite) or choose **Download all records** in Prisoner records. The file includes the reviewed biographies, source links, name variants, both burial transcriptions and the full trial index. It covers the material published here. The park holds additional research files.

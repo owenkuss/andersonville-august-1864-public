@@ -818,3 +818,7 @@ Added one offline SQLite download to the published records page. The production 
 ## Preview 0.198.0
 
 Replaced the fixed highlights on distant figures with sunlight that follows their heading and the same sun as the last 3D ring. Interpolated the surface normals and garment shading across each triangle and preserved partial coverage through all mip levels.
+
+## Preview 0.199.0
+
+Added a complete comparison of the two burial transcriptions. Grouped 12,164 distinct numbers by coverage and repetition. Searching a spelling in either list keeps every reading on that number. Added bookmarkable filters, return focus and an explicit unavailable state when either source fails.

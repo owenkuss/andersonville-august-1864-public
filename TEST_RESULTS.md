@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.198.0
+# Test results · Windows preview 0.199.0
+
+213 Node tests passed. SQLite integrity and the production build passed. Chrome verified a bookmarked comparison, links to both original rows, focus on return and a partial transfer. Tests account for all 12,415 numbered Ransom readings and 10,707 Atwater lines with no number shared between groups.
+
+## Earlier baseline · Windows preview 0.198.0
 
 212 Node tests passed. SQLite integrity and the production build passed. Chrome verified 41 named views and two moving routes at all three presets. Mean rates were 57.4 to 60.0 fps. Tests check the filtered coverage, neutral empty pixels and unit normals of every populated texel.
 

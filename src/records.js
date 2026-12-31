@@ -1,6 +1,13 @@
 import { reasons, profileGroup, people, age, sources, serviceUnits, present } from './identity.js'
 import { ransomURL as sourcePage, nearbyRows, nearbyReadings } from './registers.js'
-import { augustRows, sectionRows, normalize, checkedList, searchReadings } from './registers.js'
+import {
+  graveGroups,
+  augustRows,
+  sectionRows,
+  normalize,
+  checkedList,
+  searchReadings,
+} from './registers.js'
 import { namesFor, profileMatcher } from './profile-names.js'
 import ransomURL from '../data/register.tsv?url'
 import atwaterURL from '../data/atwater.tsv?url'
@@ -25,6 +32,7 @@ for (const row of trialRows) {
 const $ = (id) => document.getElementById(id)
 const scope = $('scope'),
   witness = $('witness'),
+  comparison = $('comparison'),
   unit = $('unit'),
   day = $('day'),
   section = $('section'),
@@ -174,6 +182,20 @@ function list(id, rows, title, sub, selected) {
           visit('#' + r.grave, true)
         }
       } else el('span', 'Grave unknown', li)
+      if (id === 'comparisons') {
+        for (const [row, section, , printed] of r.ransom) {
+          const line = el('span', null, li)
+          el('a', 'Ransom · Row ' + row, line).href = '#row=' + row
+          el('strong', printed, line)
+          el('small', section, line)
+        }
+        for (const [scan, line, , entry] of r.atwater) {
+          const item = el('span', null, li)
+          el('a', 'Atwater · Scan ' + scan + ', line ' + line, item).href = '#ocr=' + scan + '-' + line
+          el('strong', entry, item)
+        }
+        continue
+      }
       el('strong', r.printed || r.entry, li)
       if (id === 'ransom') {
         el(
@@ -306,6 +328,7 @@ function displayRegister(value) {
 }
 function updateSearchControls() {
   $('sectionPicker').hidden = scope.value !== 'sections'
+  $('comparisonPicker').hidden = scope.value !== 'compare'
   $('dayPicker').hidden = scope.value !== 'august'
   $('unitPicker').hidden = scope.value !== 'units'
   $('trialPicker').hidden = scope.value !== 'trial'
@@ -332,7 +355,9 @@ function search(value, refocus = false, preserveProfiles = false) {
   if (!preserveProfiles) field.value = value
   if (refocus) field.focus()
   const all = scope.value === 'all'
-  for (const id of preserveProfiles ? ['ransom', 'atwater'] : ['profiles', 'trial', 'ransom', 'atwater'])
+  for (const id of preserveProfiles
+    ? ['ransom', 'atwater', 'comparisons']
+    : ['profiles', 'trial', 'ransom', 'atwater', 'comparisons'])
     $(id).replaceChildren()
   const name = value.trim()
   if (scope.value === 'trial') {
@@ -360,6 +385,27 @@ function search(value, refocus = false, preserveProfiles = false) {
   }
   if ((name && !normalize(name)) || (name.startsWith('#') && !/^#\d+$/.test(name))) {
     $('status').textContent = 'Use a surname or a grave number such as #3664.'
+    return
+  }
+  if (scope.value === 'compare') {
+    if (!loaded('ransom') || !loaded('atwater')) {
+      $('status').textContent =
+        'Comparison needs both lists. Ransom ' + state.ransom + ' · Atwater ' + state.atwater + '.'
+      return
+    }
+    const groups = graveGroups(a, b, comparison.value, name)
+    $('status').textContent =
+      groups.length.toLocaleString('en-US') +
+      (groups.length === 1 ? ' grave number' : ' grave numbers') +
+      ' · ' +
+      comparison.selectedOptions[0].textContent
+    if (!groups.length) $('status').textContent += ' · Try another group or spelling.'
+    list(
+      'comparisons',
+      groups,
+      'Burial list comparison',
+      'Each number groups all readings, including different names. A number alone cannot identify a person. Missing OCR lines may still be present in the original. Unnumbered entries remain in the register.',
+    )
     return
   }
   if (scope.value === 'sections' || scope.value === 'august') return displayRegister(name)
@@ -443,6 +489,7 @@ function visit(value, refocus = false) {
   const params = new URLSearchParams()
   if (scope.value !== 'all') params.set('scope', scope.value)
   if (scope.value === 'sections' && section.value) params.set('section', section.value)
+  if (scope.value === 'compare') params.set('group', comparison.value)
   if (scope.value === 'august') params.set('day', day.value)
   if (scope.value === 'trial' && witness.value) params.set('witness', witness.value)
   if (scope.value === 'units' && unit.value) params.set('unit', unit.value)
@@ -488,7 +535,7 @@ function openTrialRow(key) {
   scope.value = 'trial'
   witness.value = ''
   updateSearchControls()
-  for (const section of ['sources', 'profiles', 'trial', 'ransom', 'atwater'])
+  for (const section of ['sources', 'profiles', 'trial', 'ransom', 'atwater', 'comparisons'])
     $(section).replaceChildren()
   const rows = nearbyWitnesses(trialRows, key)
   const current = rows.find((r) => String(r.row) === key)
@@ -528,7 +575,8 @@ function restore() {
     }
     field.value = p.name
     $('sources').replaceChildren()
-    for (const section of ['profiles', 'trial', 'ransom', 'atwater']) $(section).replaceChildren()
+    for (const section of ['profiles', 'trial', 'ransom', 'atwater', 'comparisons'])
+      $(section).replaceChildren()
     $('status').textContent = 'Reviewed biography · Search this name to compare the burial lists.'
     profile(p)
     const card = $('profiles').querySelector('details')
@@ -539,10 +587,16 @@ function restore() {
   }
   const filter = params.get('scope')
   scope.value =
-    filter === 'sections' || filter === 'august' || filter === 'trial' || Object.hasOwn(reasons, filter)
+    filter === 'compare' ||
+    filter === 'sections' ||
+    filter === 'august' ||
+    filter === 'trial' ||
+    Object.hasOwn(reasons, filter)
       ? filter
       : 'all'
   day.value = filter === 'august' ? (params.get('day') ?? '17') : '17'
+  comparison.value = filter === 'compare' ? params.get('group') || 'multiple' : 'multiple'
+  if (!comparison.value) comparison.value = 'multiple'
   const selectedGroup = params.get('witness')
   witness.value = filter === 'trial' && trialGroups.has(selectedGroup) ? selectedGroup : ''
   const requestedUnit = params.get('unit') || ''
@@ -570,7 +624,8 @@ form.onsubmit = (e) => {
   e.preventDefault()
   visit(field.value)
 }
-day.onchange =
+comparison.onchange =
+  day.onchange =
   witness.onchange =
   unit.onchange =
   section.onchange =
@@ -617,7 +672,7 @@ async function loadLists() {
     }
     section.disabled = false
   }
-  if (scope.value === 'sections' || scope.value === 'august') {
+  if (scope.value === 'compare' || scope.value === 'sections' || scope.value === 'august') {
     const params = new URLSearchParams(location.hash.slice(1))
     const key = params.get('section')
     section.value = counts.has(key) ? key : ''
@@ -644,7 +699,7 @@ retry.onclick = loadLists
 $('search').disabled = scope.disabled = false
 for (const button of form.querySelectorAll('[data-term]'))
   button.onclick = () => {
-    if (scope.value !== 'trial') scope.value = 'all'
+    if (scope.value !== 'trial' && scope.value !== 'compare') scope.value = 'all'
     visit(button.textContent, true)
   }
 restore()

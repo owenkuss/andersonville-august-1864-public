@@ -54,6 +54,37 @@ export function byGrave(rows) {
   }
   return index
 }
+// Keep every transcription. A hit on either side retrieves the full group,
+// including differently spelled names at that number. Blank numbers must never
+// match each other and are browsable separately in the Ransom rows.
+export function graveGroups(rows, ocr, kind, name = '') {
+  const r = byGrave(rows),
+    a = byGrave(ocr)
+  const match = nameMatcher(name)
+  const result = []
+  for (const grave of new Set([...r.keys(), ...a.keys()])) {
+    const ransom = r.get(grave) ?? [],
+      atwater = a.get(grave) ?? []
+    const key = !ransom.length
+      ? 'atwater'
+      : !atwater.length
+        ? 'ransom'
+        : ransom.length === 1 && atwater.length === 1
+          ? 'both'
+          : 'multiple'
+    if (key !== kind) continue
+    if (
+      name &&
+      (name.startsWith('#')
+        ? name.slice(1) !== grave
+        : !ransom.some((row) => match(row[3])) && !atwater.some((row) => match(row[3])))
+    )
+      continue
+    result.push({ grave, ransom, atwater })
+  }
+  return result.sort((x, y) => Number(x.grave) - Number(y.grave))
+}
+
 export function compareGraves(ransom, atwater) {
   const earlier = byGrave(atwater),
     later = byGrave(ransom)

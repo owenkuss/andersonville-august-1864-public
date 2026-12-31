@@ -25,6 +25,7 @@
           <label for="scope">Search in</label>
           <select id="scope" disabled>
             <option value="all">All records</option>
+            <option value="compare">Compare burial lists</option>
             <option value="sections">Ransom by section</option>
             <option value="august">Ransom by August day</option>
             <option value="walk">Profiles in the walk</option>
@@ -45,6 +46,15 @@
           <label for="section">1881 section</label>
           <select id="section" disabled>
             <option value="">Choose a section</option>
+          </select>
+        </div>
+        <div class="scope" id="comparisonPicker" hidden>
+          <label for="comparison">Grave numbers</label>
+          <select id="comparison">
+            <option value="multiple">Shared with repeated readings</option>
+            <option value="both">One reading in each list</option>
+            <option value="ransom">Only in Ransom</option>
+            <option value="atwater">Only in Atwater OCR</option>
           </select>
         </div>
         <div class="scope" id="dayPicker" hidden>
@@ -95,6 +105,7 @@
       </p>
       <section id="profiles"></section>
       <section id="trial"></section>
+      <section id="comparisons"></section>
       <section id="ransom"></section>
       <section id="atwater"></section>
       <footer>

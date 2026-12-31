@@ -233,6 +233,17 @@ li button {
   margin-right: 14px;
   min-height: 34px;
 }
+#comparisons li span {
+  margin-block: 6px;
+  line-height: 1.45;
+}
+#comparisons small {
+  margin-inline-start: 10px;
+}
+#comparisons a {
+  display: inline-block;
+  padding-block: 5px;
+}
 #trial li a {
   display: inline-block;
   padding: 5px 0;

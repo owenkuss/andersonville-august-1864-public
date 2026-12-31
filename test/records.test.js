@@ -176,7 +176,36 @@ test('research searches retain uncertain evidence, duplicate graves and empty fi
   assert.throws(() => lookup('#abc'))
 })
 import { extract } from '../scripts/atwater.js'
-import { table, compareGraves, ransomPage, ransomURL } from '../src/registers.js'
+import { table, graveGroups, compareGraves, ransomPage, ransomURL } from '../src/registers.js'
+test('grave groups cover every numbered reading once and keep different names together', () => {
+  const rows = table(readFileSync('data/register.tsv', 'utf8')),
+    ocr = table(readFileSync('data/atwater.tsv', 'utf8'))
+  const groups = []
+  for (const [key, n] of Object.entries({ both: 8266, multiple: 1128, ransom: 2438, atwater: 332 })) {
+    const found = graveGroups(rows, ocr, key)
+    assert.equal(found.length, n)
+    groups.push(...found)
+  }
+  assert.equal(new Set(groups.map((g) => g.grave)).size, groups.length)
+  assert.deepEqual(new Set(groups.flatMap((g) => g.ransom)), new Set(rows.filter((r) => r[2])))
+  assert.deepEqual(new Set(groups.flatMap((g) => g.atwater)), new Set(ocr))
+  assert.equal(graveGroups(rows, ocr, 'both', '#3664')[0].ransom[0][3], 'Baty John')
+  const group = graveGroups(
+    [
+      ['1', 'A', '4', 'North'],
+      ['2', 'A', '4', 'West'],
+      ['3', 'A', '', 'East'],
+    ],
+    [['2', '1', '4', 'South']],
+    'multiple',
+    'South',
+  )
+  assert.deepEqual(
+    group[0].ransom.map((r) => r[3]),
+    ['North', 'West'],
+  )
+})
+
 test('each Ransom transcription links to an edition page even if the grave is blank', () => {
   const rows = table(readFileSync('data/register.tsv', 'utf8'))
   const pages = rows.map((r) => ransomPage(r[0]))
