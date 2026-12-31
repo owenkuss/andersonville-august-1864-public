@@ -268,6 +268,18 @@ export function makeWorld(count = TOTAL) {
     ['bradley-p', 12088],
     ['conway-g', 13330],
     ['gray-gw', 9995],
+    ['corbett-b', 15943],
+    ['way-tn', 25514],
+    ['marshall-je', 27881],
+    ['walker-jb', 14349],
+    ['snee-hr', 17137],
+    ['riker-sm', 18384],
+    ['alden-je', 19186],
+    ['guscetti-f', 20748],
+    ['fechtner-gw', 28192],
+    ['harris-ms', 8330],
+    ['roth-f', 14643],
+    ['hille-fw', 11210],
   ])
   for (const p of present) {
     if (anchors.has(p.id)) continue

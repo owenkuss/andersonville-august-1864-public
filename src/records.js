@@ -6,17 +6,22 @@ import ransomURL from '../data/register.tsv?url'
 import atwaterURL from '../data/atwater.tsv?url'
 
 import trialText from '../data/trial.tsv?raw'
-import { trialIndex, searchTrial, reviewedWitnesses, nearbyWitnesses } from './trial.js'
+import { trialIndex, searchTrial, reviewedWitnesses, nearbyWitnesses, referenceNote } from './trial.js'
 const trialRows = trialIndex(trialText)
 const witnessesInWalk = new Set(present.map((p) => p.id))
 const trialGroups = new Map([
   ['', trialRows],
   ['reviewed', trialRows.filter((row) => reviewedWitnesses.has(row.row))],
+  ['other', trialRows.filter((row) => referenceNote(row))],
   ['walk', trialRows.filter((row) => witnessesInWalk.has(reviewedWitnesses.get(row.row)))],
 ])
-const testimonyByProfile = new Map(
-  trialRows.filter((r) => reviewedWitnesses.has(r.row)).map((r) => [reviewedWitnesses.get(r.row), r]),
-)
+const testimonyByProfile = new Map()
+for (const row of trialRows) {
+  const id = reviewedWitnesses.get(row.row)
+  if (!id) continue
+  if (!testimonyByProfile.has(id)) testimonyByProfile.set(id, [])
+  testimonyByProfile.get(id).push(row)
+}
 const $ = (id) => document.getElementById(id)
 const scope = $('scope'),
   witness = $('witness'),
@@ -86,8 +91,7 @@ function profile(p, match) {
     group.href = '#' + new URLSearchParams({ scope: 'units', unit: p.regiment })
     group.className = 'unitGroup'
   }
-  const testimony = testimonyByProfile.get(p.id)
-  if (testimony) {
+  for (const testimony of testimonyByProfile.get(p.id) ?? []) {
     const ref = el('a', 'Witness index · ' + testimony.name + ' · row ' + testimony.row, d)
     ref.className = 'witnessLink'
     ref.href = '#trialRow=' + testimony.row
@@ -115,11 +119,15 @@ function trialRow(li, r) {
     link(li, (page.first === page.last ? 'Page ' : 'Pages ') + page.label + ' ↗', page.source)
   const witness = people.find((p) => p.id === reviewedWitnesses.get(r.row))
   if (witness) {
+    el('small', labels[witness.basis], li)
     const ref = el('a', 'Biography · ' + witness.name, li)
     ref.className = 'trialProfile'
     ref.href = '#profile=' + encodeURIComponent(witness.id)
     if (r.row === 56) el('small', 'The index gives New York. The testimony gives New Jersey.', li)
     if (r.row === 9) el('small', 'The index shortens the name. Check the printed heading.', li)
+  } else {
+    el('small', referenceNote(r), li)
+    if (r.row === 11) el('a', 'Separate testimony · Martin E. Hogan', li).href = '#profile=hogan-me'
   }
 }
 function trialList(rows) {
@@ -339,7 +347,9 @@ function search(value, refocus = false, preserveProfiles = false) {
         ? ' linked to figures in the walk'
         : witness.value === 'reviewed'
           ? ' with biographies'
-          : '') +
+          : witness.value === 'other'
+            ? ' without a prisoner biography'
+            : '') +
       (!results.length
         ? witness.value
           ? ' · Try All references or a different spelling.'

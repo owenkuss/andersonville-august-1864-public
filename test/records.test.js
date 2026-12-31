@@ -102,7 +102,7 @@ test('Crouse dates his stay, with trips beyond the gate and no exact August 17 l
   assert.equal(p.location, null)
 })
 test('presences have retrievable source keys, eligibility and uncertainty', () => {
-  assert.equal(present.length, 29)
+  assert.equal(present.length, 41)
   assert.equal(present.find((p) => p.id === 'lull-hc').basis, 'interval')
   for (const id of ['gibson-h', 'hanaford-fe', 'maile-jl', 'maddox-f', 'atwater-d'])
     assert.ok(!present.some((p) => p.id === id))
@@ -496,10 +496,10 @@ test('August evidence groups partition all records without adding work details t
   const seen = new Set()
   for (const [basis, n] of Object.entries({
     entry: 4,
-    interval: 25,
-    detail: 16,
-    unknown: 43,
-    excluded: 7,
+    interval: 37,
+    detail: 28,
+    unknown: 58,
+    excluded: 10,
   })) {
     const group = profileGroup(basis)
     assert.ok(reasons[basis])

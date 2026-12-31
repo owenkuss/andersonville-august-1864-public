@@ -361,10 +361,11 @@ try {
   await page.reload()
   await page.waitForSelector('#trial li')
   assert.equal(await page.inputValue('#witness'), 'walk')
-  const linked = new Set(reviewedWitnesses.values())
-  const expected = present
-    .filter((p) => linked.has(p.id))
-    .map((p) => '#profile=' + p.id)
+  const moreTrial = page.getByRole('button', { name: /more from Wirz trial/ })
+  if (await moreTrial.count()) await moreTrial.click()
+  const expected = [...reviewedWitnesses.values()]
+    .filter((id) => present.some((p) => p.id === id))
+    .map((id) => '#profile=' + id)
     .sort()
   assert.deepEqual(
     (await page.locator('.trialProfile').evaluateAll((nodes) => nodes.map((a) => a.hash))).sort(),
@@ -372,6 +373,10 @@ try {
   )
   assert.ok(expected.includes('#profile=pond-ls'))
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.selectOption('#witness', 'other')
+  assert.match(await page.innerText('#status'), /of 72 trial references without a prisoner biography/)
+  assert.equal(await page.locator('#trial .trialProfile').count(), 0)
+  assert.match(await page.innerText('#trial'), /Annapolis/)
   await page.selectOption('#witness', '')
   assert.equal(await page.locator('#trial li').count(), 25)
   await page.getByRole('button', { name: /Show 25 more from Wirz trial/ }).press('Enter')
@@ -415,6 +420,12 @@ try {
   await page.reload()
   await page.waitForSelector('#trial [aria-current]:focus')
   assert.equal(await page.inputValue('#query'), 'Smith, Charles E.')
+  await page.goto(site + 'records.html#profile=crandall-ww')
+  await page.waitForSelector('#profiles .witnessLink')
+  assert.deepEqual(await page.locator('.witnessLink').evaluateAll((links) => links.map((a) => a.hash)), [
+    '#trialRow=64',
+    '#trialRow=113',
+  ])
   await page.goto(site + 'records.html#trialRow=93')
   await page.waitForSelector('#trial [aria-current]:has-text("NPS row 93")')
   assert.equal(await page.locator('#trial [aria-current] .trialProfile').count(), 0)
@@ -485,7 +496,7 @@ try {
   assert.equal(await page.locator('#profiles summary').count(), 2)
   await snap('units')
   await page.selectOption('#unit', 'unknown')
-  assert.equal(await page.locator('#profiles summary').count(), 9)
+  assert.equal(await page.locator('#profiles summary').count(), 10)
   await page.goBack()
   await page.waitForFunction(() => document.querySelector('#unit').value === '1st Vermont Cavalry')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)

@@ -18,5 +18,35 @@
     "profile": "jennings-wh",
     "name": "William C. Jennings",
     "source": "NIS42"
+  },
+  {
+    "profile": "pasque-j",
+    "name": "John Pasgue",
+    "source": "WT288"
+  },
+  {
+    "profile": "brunner-g",
+    "name": "Grotfeld Brunner",
+    "source": "NWT"
+  },
+  {
+    "profile": "bardo-v",
+    "name": "Giuseppe Bardo",
+    "source": "NWT"
+  },
+  {
+    "profile": "fechtner-gw",
+    "name": "Charles W. Ross",
+    "source": "WT595"
+  },
+  {
+    "profile": "kellogg-rh",
+    "name": "Robert H. Kellog",
+    "source": "WT689"
+  },
+  {
+    "profile": "kellogg-rh",
+    "name": "Robert K. Kellogg",
+    "source": "WT99"
   }
 ]

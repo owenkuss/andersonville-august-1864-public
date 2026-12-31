@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { trialHeader, trialIndex, searchTrial, reviewedWitnesses } from '../src/trial.js'
+import { trialHeader, trialIndex, searchTrial, reviewedWitnesses, referenceNote } from '../src/trial.js'
 import { people, sources } from '../src/identity.js'
 
 const file = new URL('../data/trial.tsv', import.meta.url)
@@ -68,9 +68,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           'https://owenkuss.github.io/andersonville-august-1864-public/records.html#trialRow=' + r.row,
         )
         const person = people.find((p) => p.id === r.profile)
-        console.log(
-          person ? person.name + ' · ' + person.note : 'No reviewed biography linked to this row.',
-        )
+        console.log(person ? person.name + ' · ' + person.note : referenceNote(r))
       }
     }
   }

@@ -203,6 +203,18 @@ try {
     'bradley-p',
     'conway-g',
     'gray-gw',
+    'corbett-b',
+    'way-tn',
+    'marshall-je',
+    'walker-jb',
+    'snee-hr',
+    'riker-sm',
+    'alden-je',
+    'guscetti-f',
+    'fechtner-gw',
+    'harris-ms',
+    'roth-f',
+    'hille-fw',
   ]) {
     const result = await page.evaluate(async (id) => {
       const { entryView } = await import('/src/entry-view.js')

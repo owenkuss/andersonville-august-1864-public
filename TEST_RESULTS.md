@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.195.0
+# Test results · Windows preview 0.196.0
+
+212 Node tests passed. SQLite integrity and the production build passed. Verified 86 references to 84 distinct biographies plus 72 contextual entries. SQLite and the production build include 137 profiles. Chrome checked both Crandall links, the unlinked group and every one of the 41 inspection positions at all quality levels.
+
+## Earlier baseline · Windows preview 0.195.0
 
 211 Node tests passed. SQLite integrity and the production build passed. Chrome passed the new fixed view and all 29 named views. Three quality presets averaged 57.9 to 60.0 fps on the slope and 59.3 to 60.0 fps at the rail on this machine. Tests cover relative height, bearings, gradual turns and replay.
 

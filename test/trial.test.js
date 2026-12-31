@@ -4,6 +4,7 @@ import { extractTrial, readTrial, trialResults } from '../scripts/trial.js'
 import { people, sources } from '../src/identity.js'
 import {
   reviewedWitnesses,
+  referenceNote,
   trialPdf,
   pageRanges,
   searchTrial,
@@ -15,13 +16,13 @@ import { readFileSync } from 'node:fs'
 
 const index = readTrial()
 test('each linked witness cites a scan inside the correct testimony and can be found by the index name', () => {
-  assert.equal(reviewedWitnesses.size, 41)
-  assert.equal(new Set(reviewedWitnesses.values()).size, reviewedWitnesses.size)
+  assert.equal(reviewedWitnesses.size, 86)
+  assert.equal(new Set(reviewedWitnesses.values()).size, 84)
   for (const [row, id] of reviewedWitnesses) {
     const p = people.find((p) => p.id === id)
     const r = index[row - 1]
     assert.equal(r.row, row)
-    assert.ok(p.name.endsWith(r.name.split(',')[0]), id)
+    assert.ok(p.name.replaceAll('’', "'").endsWith(r.name.split(',')[0]), id)
     assert.ok(searchTrial(index, r.name).includes(r))
     const matches = p.sources.some((key) => {
       const url = sources[key][1]
@@ -35,6 +36,30 @@ test('each linked witness cites a scan inside the correct testimony and can be f
   assert.equal(reviewedWitnesses.get(9), 'brown-jd')
   assert.equal(reviewedWitnesses.get(56), 'williams-ct')
   assert.equal(reviewedWitnesses.has(23), false)
+})
+test('every trial reference has a cited profile or a contextual note, including repeated appearances', () => {
+  const unlinked = index.filter((row) => !reviewedWitnesses.has(row.row))
+  assert.equal(unlinked.length, 72)
+  for (const row of index) {
+    if (reviewedWitnesses.has(row.row)) assert.equal(referenceNote(row), null)
+    else assert.ok(referenceNote(row)?.length > 15, row.name)
+  }
+  assert.deepEqual(
+    [...reviewedWitnesses].filter(([, id]) => id === 'crandall-ww').map(([r]) => r),
+    [64, 113],
+  )
+  assert.deepEqual(
+    [...reviewedWitnesses].filter(([, id]) => id === 'kellogg-rh').map(([r]) => r),
+    [5, 145],
+  )
+  assert.match(referenceNote(index[10]), /Hogan/)
+  assert.ok(![...reviewedWitnesses.values()].includes('hogan-me'))
+  assert.equal(people.find((p) => p.id === 'hogan-me').basis, 'detail')
+  for (const id of ['brunner-g', 'burns-jh', 'pasque-j', 'way-tn']) {
+    const p = people.find((x) => x.id === id)
+    assert.equal(p.arrival, null)
+    assert.ok(p.sources.includes('NPS24'))
+  }
 })
 const raw = readFileSync(new URL('../data/trial.tsv', import.meta.url), 'utf8')
 test('trial index preserves repeat listings, units and non-witness material', () => {

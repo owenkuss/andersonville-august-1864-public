@@ -806,3 +806,7 @@ Made the light on shelter blankets follow their moving folds. Precomputed the ch
 ## Preview 0.195.0
 
 Let paired anonymous figures sometimes turn toward each other at the height and direction of the other face. Each man looks away and back independently. Distant meshes now follow the same standing head angles. Added a fixed view of a pair and checks for continuous movement and exact replay.
+
+## Preview 0.196.0
+
+Screened all 158 park index rows as a batch. Linked 86 appearances to 84 distinct profiles and added context for the other 72. Kept both appearances of Crandall and Kellogg, the separately headed testimony of Martin E. Hogan and the park’s original spellings. Added 42 biographies with printed page links, including 12 new interval assignments. All 32,500 positions are retained.
