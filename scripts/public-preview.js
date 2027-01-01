@@ -37,6 +37,18 @@ export function checkPaths(paths) {
       throw Error('Review release file ' + path)
   }
 }
+// Use the signed-in publisher's GitHub identity without copying a personal
+// email address or author information from the private commit.
+export function publisherIdentity({ login, id }) {
+  if (
+    typeof login !== 'string' ||
+    !/^[a-z0-9][a-z0-9-]{0,38}$/i.test(login) ||
+    !Number.isSafeInteger(id) ||
+    id <= 0
+  )
+    throw Error('Check GitHub publisher identity')
+  return { name: login, email: id + '+' + login + '@users.noreply.github.com' }
+}
 function publish(tag) {
   const match = /^v0\.(\d+)\.0$/.exec(tag)
   if (!match || Number(match[1]) <= 110) throw Error('Expected a preview after v0.110.0')
@@ -80,11 +92,14 @@ function publish(tag) {
   }
   requireEqual(refs(url, previous)['refs/tags/' + previous], tip, 'prior public tag')
   requireEqual(tree(tip), tree(previous), 'prior public snapshot')
+  const publisher = publisherIdentity(
+    JSON.parse(run('gh', 'api', '--hostname', 'github.com', 'user', '--jq', '{login,id}')),
+  )
   const next = git(
     '-c',
-    'user.name=Andersonville Walk',
+    'user.name=' + publisher.name,
     '-c',
-    'user.email=preview@andersonville.invalid',
+    'user.email=' + publisher.email,
     'commit-tree',
     snapshot,
     '-p',
@@ -93,6 +108,11 @@ function publish(tag) {
     'Andersonville, August 17, 1864 - Public preview ' + tag,
   )
   requireEqual(git('rev-parse', next + '^'), tip, 'snapshot parent')
+  requireEqual(
+    git('show', '-s', '--format=%ae %ce', next),
+    publisher.email + ' ' + publisher.email,
+    'public author and committer',
+  )
   git('push', '--atomic', '--no-follow-tags', url, next + ':refs/heads/main', next + ':refs/tags/' + tag)
   const published = refs(url, tag)
   for (const name of ['refs/heads/main', 'refs/tags/' + tag])

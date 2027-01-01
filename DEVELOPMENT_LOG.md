@@ -826,3 +826,7 @@ Added a complete comparison of the two burial transcriptions. Grouped 12,164 dis
 ## Preview 0.200.0
 
 Showed the Ransom entry and Atwater reading in parallel columns, stacking them on small screens. Included the recorded date fields, unit and section. Missing readings are labeled explicitly.
+
+## Preview 0.201.0
+
+Replaced the placeholder public commit identity with the publishing GitHub account’s noreply address. Both author and committer addresses are checked before publication. Preserved the separate repository histories and all prior tags.

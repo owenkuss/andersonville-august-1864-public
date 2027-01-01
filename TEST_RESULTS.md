@@ -1,4 +1,8 @@
-# Test results · Windows preview 0.200.0
+# Test results · Windows preview 0.201.0
+
+214 Node tests passed. SQLite integrity and the production build passed. The publisher identity tests cover noreply formatting, omission of private email and malformed API responses. Chrome verified the no-WebGL fallback and downloaded database with JavaScript disabled.
+
+## Earlier baseline · Windows preview 0.200.0
 
 213 Node tests passed. SQLite integrity and the production build passed. Chrome verified paired columns at 1280 pixels and stacked readings at 320 pixels without horizontal overflow, including return focus and reload. The published database passed integrity and citation checks.
 

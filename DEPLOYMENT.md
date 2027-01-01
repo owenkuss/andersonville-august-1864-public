@@ -31,6 +31,8 @@ From the private development checkout, check every changed file for public suita
 node scripts/public-preview.js (git describe --tags --exact-match HEAD)
 ```
 
+Public snapshots credit the GitHub account signed in to the GitHub CLI on github.com. Check the active account with `gh api user --jq .login` before publishing. The script uses the account’s numeric ID and login to form its GitHub noreply address. It verifies the author and committer addresses before pushing.
+
 The script checks both repositories, the public chain from its first snapshot, and the previous version. It creates a new commit from the current tree with only the previous public commit as parent. It pushes only that commit and the corresponding public tag. It can safely recheck a completed release. Never push the development branch, development tags or a mirror directly to the public remote. Verify both Actions builds.
 
 ## Public preview and licensed release
